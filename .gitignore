@@ -10,12 +10,16 @@ build/
 
 # Environment & local secrets
 .env
+.env.local
 .env*.local
 
 # Database & backups
 prisma/dev.db
 prisma/dev.db-journal
 prisma/*.db
+prisma/*.db-wal
+prisma/*.db-shm
+*.sqlite
 storage/backups/
 
 # Private customer uploads and production artwork (never commit!)
@@ -25,6 +29,7 @@ storage/private/
 *.log
 *.tmp
 .vybex-access-check.tmp
+tsconfig.tsbuildinfo
 
 # Testing artifacts
 coverage/
