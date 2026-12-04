@@ -1,0 +1,72 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261204184356
+Username: BEAST\akhil
+RunAs User: BEAST\akhil
+Configuration Name: 
+Machine: BEAST (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\apply-fixes.ps1
+Process ID: 38344
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Backup saved to: C:\Users\akhil\Downloads\Untitled Project\vybex-backup-20261204-184356
+Using fixes from: C:\Users\akhil\Downloads\Untitled Project\vybex\vybex-fixes
+copied next.config.ts
+copied prisma\seed.ts
+copied src\app\api\admin\orders\[id]\route.ts
+copied src\app\api\orders\route.ts
+copied src\app\api\orders\track\route.ts
+copied src\app\api\uploads\preview\[token]\route.ts
+copied src\app\track-order\page.tsx
+copied src\lib\constants.ts
+copied src\lib\http.ts
+AUTH_SECRET: new secret generated
+SEED_ADMIN_PASSWORD: new password generated (open .env to read it)
+removed prisma\dev.db
+
+=== npm install ===
+
+
+=== prisma generate ===
+
+
+=== prisma migrate deploy ===
+
+
+=== db seed ===
+
+
+=== typecheck ===
+
+
+=== unit tests ===
+
+
+=== production build ===
+
+
+=========== SUMMARY ===========
+Backup                    PASS
+Apply fixed files         PASS (9 files)
+.env secrets              PASS
+npm install               PASS
+prisma generate           PASS
+prisma migrate deploy     PASS
+db seed                   PASS
+typecheck                 FAIL (exit 2)
+unit tests                PASS
+production build          FAIL (exit 1)
+
+Admin login: email and password are in your .env (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD). Change the password after the first login.
+Log saved to phase0-log.txt (it does not contain your passwords).
+**********************
+Windows PowerShell transcript end
+End time: 20261204184715
+**********************

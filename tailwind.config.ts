@@ -23,6 +23,9 @@ const config: Config = {
         ash: "#66676D",
         "border-light": "#E1E1E6",
         "border-dark": "#26272E",
+        "wood-dark": "#2A190E",
+        wood: "#593B25",
+        "wood-light": "#D4B483",
       },
       fontFamily: {
         display: ["var(--font-space-grotesk)", "system-ui", "sans-serif"],
