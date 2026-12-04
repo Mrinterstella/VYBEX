@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FBFBF9;
+    color: #0A0A0C;
+  }
+
+  body {
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    background-color: #FBFBF9;
+    color: #0A0A0C;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  ::selection {
+    background-color: #0A0A0C;
+    color: #FBFBF9;
+  }
+}
+
+@layer utilities {
+  .bg-pearl-studio {
+    background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F4F3EF 58%, #EAEAEF 100%);
+  }
+
+  .bg-chrome-surface {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F1F2F6 45%, #E3E5EC 100%);
+  }
+
+  .bg-chrome-dark {
+    background: linear-gradient(145deg, #17181E 0%, #0D0D10 55%, #070709 100%);
+  }
+
+  .chrome-hairline {
+    border-color: rgba(138, 142, 153, 0.28);
+  }
+
+  .metallic-text {
+    background: linear-gradient(135deg, #0A0A0C 0%, #484A52 48%, #0A0A0C 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-grid-pattern {
+    background-image: linear-gradient(to right, rgba(10, 10, 12, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(10, 10, 12, 0.045) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .bg-grid-pattern-dark {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@keyframes vybex-bag-bounce {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.16) translateY(3px); }
+  65% { transform: scale(0.95) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.animate-bag-bounce {
+  animation: vybex-bag-bounce 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

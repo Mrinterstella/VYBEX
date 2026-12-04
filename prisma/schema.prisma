@@ -1,0 +1,406 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id                     String           @id @default(cuid())
+  slug                   String           @unique
+  name                   String
+  subtitle               String
+  description            String
+  category               String           @default("T-Shirts")
+  fabricGsmLabel         String           @default("TBD — Pending Fabric Confirmation (Configure in Admin)")
+  cottonCompositionLabel String           @default("Cotton-based (Exact % blend TBD in Admin)")
+  fabricIsPlaceholder    Boolean          @default(true)
+  basePriceMinor         Int              @default(99900)
+  priceIsPlaceholder     Boolean          @default(true)
+  customizable           Boolean          @default(true)
+  active                 Boolean          @default(true)
+  featured               Boolean          @default(false)
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  variants               ProductVariant[]
+  cartItems              CartItem[]
+  orderItems             OrderItem[]
+}
+
+model GarmentColor {
+  id        String           @id @default(cuid())
+  code      String           @unique
+  name      String
+  hex       String
+  isDark    Boolean          @default(false)
+  active    Boolean          @default(true)
+  sortOrder Int              @default(0)
+  variants  ProductVariant[]
+}
+
+model FitType {
+  id              String            @id @default(cuid())
+  code            String            @unique
+  name            String
+  description     String
+  priceDeltaMinor Int               @default(0)
+  silhouetteScale Float             @default(1.0)
+  active          Boolean           @default(true)
+  sortOrder       Int               @default(0)
+  variants        ProductVariant[]
+  measurements    SizeMeasurement[]
+}
+
+model SizeOption {
+  id              String            @id @default(cuid())
+  code            String            @unique
+  name            String
+  priceDeltaMinor Int               @default(0)
+  sortOrder       Int               @default(0)
+  active          Boolean           @default(true)
+  variants        ProductVariant[]
+  measurements    SizeMeasurement[]
+}
+
+model SizeMeasurement {
+  id            String     @id @default(cuid())
+  fitId         String
+  sizeId        String
+  chestCm       Float
+  lengthCm      Float
+  shoulderCm    Float
+  sleeveCm      Float
+  isPlaceholder Boolean    @default(true)
+  note          String     @default("Placeholder measurements — update from verified physical garment sample")
+  fit           FitType    @relation(fields: [fitId], references: [id], onDelete: Cascade)
+  size          SizeOption @relation(fields: [sizeId], references: [id], onDelete: Cascade)
+
+  @@unique([fitId, sizeId])
+}
+
+model ProductVariant {
+  id                 String       @id @default(cuid())
+  productId          String
+  colorId            String
+  fitId              String
+  sizeId             String
+  sku                String       @unique
+  priceOverrideMinor Int?
+  stockQty           Int          @default(100)
+  inStock            Boolean      @default(true)
+  product            Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color              GarmentColor @relation(fields: [colorId], references: [id], onDelete: Cascade)
+  fit                FitType      @relation(fields: [fitId], references: [id], onDelete: Cascade)
+  size               SizeOption   @relation(fields: [sizeId], references: [id], onDelete: Cascade)
+  cartItems          CartItem[]
+
+  @@unique([productId, colorId, fitId, sizeId])
+}
+
+model DesignAsset {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  category        String
+  description     String
+  filePath        String
+  mimeType        String   @default("image/svg+xml")
+  defaultWidthCm  Float    @default(24)
+  defaultHeightCm Float    @default(24)
+  recommendedOn   String   @default("both")
+  tags            String   @default("")
+  active          Boolean  @default(true)
+  featured        Boolean  @default(false)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ArtworkUpload {
+  id                 String          @id @default(cuid())
+  sessionToken       String
+  originalFilename   String
+  storagePath        String
+  previewToken       String          @unique
+  mimeType           String
+  byteSize           Int
+  pixelWidth         Int
+  pixelHeight        Int
+  hasAlpha           Boolean         @default(false)
+  opaqueBoxSuspected Boolean         @default(false)
+  avgLuminance       Float?
+  rightsDeclared     Boolean         @default(false)
+  rightsDeclaredAt   DateTime?
+  createdAt          DateTime        @default(now())
+  productionJobs     ProductionJob[]
+
+  @@index([sessionToken])
+}
+
+model Cart {
+  id           String     @id @default(cuid())
+  sessionToken String     @unique
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  items        CartItem[]
+}
+
+model CartItem {
+  id                  String         @id @default(cuid())
+  cartId              String
+  productId           String
+  variantId           String
+  quantity            Int            @default(1)
+  customConfigJson    String
+  frontPreviewDataUrl String?
+  backPreviewDataUrl  String?
+  rightsDeclared      Boolean        @default(false)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  cart                Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product             Product        @relation(fields: [productId], references: [id])
+  variant             ProductVariant @relation(fields: [variantId], references: [id])
+}
+
+model Order {
+  id              String               @id @default(cuid())
+  reference       String               @unique
+  customerName    String
+  customerPhone   String
+  customerEmail   String               @default("")
+  shippingAddress String
+  city            String
+  state           String
+  postalCode      String
+  country         String               @default("India")
+  customerNotes   String               @default("")
+  subtotalMinor   Int
+  shippingMinor   Int
+  totalMinor      Int
+  currencyCode    String               @default("INR")
+  status          String               @default("RECEIVED")
+  paymentStatus   String               @default("UNPAID")
+  whatsappUrl     String               @default("")
+  whatsappSummary String               @default("")
+  adminNotes      String               @default("")
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  items           OrderItem[]
+  statusHistory   OrderStatusHistory[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id               String          @id @default(cuid())
+  orderId          String
+  productId        String
+  productName      String
+  sku              String
+  colorCode        String
+  colorName        String
+  fitCode          String
+  fitName          String
+  sizeCode         String
+  quantity         Int
+  unitPriceMinor   Int
+  lineTotalMinor   Int
+  customConfigJson String
+  frontPreviewPath String?
+  backPreviewPath  String?
+  hasCustomFront   Boolean         @default(false)
+  hasCustomBack    Boolean         @default(false)
+  rightsDeclared   Boolean         @default(false)
+  rightsDeclaredAt DateTime?
+  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product          Product         @relation(fields: [productId], references: [id])
+  productionJobs   ProductionJob[]
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  status    String
+  note      String   @default("")
+  changedBy String   @default("system")
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model ProductionJob {
+  id                  String         @id @default(cuid())
+  orderItemId         String
+  side                String
+  sourceType          String
+  artworkUploadId     String?
+  designAssetSlug     String?
+  qcStatus            String         @default("PENDING_REVIEW")
+  physicalWidthCm     Float
+  physicalHeightCm    Float
+  effectiveDpi        Float
+  dpiStatus           String
+  hasAlpha            Boolean        @default(true)
+  transparencyWarning String?
+  contrastWarning     String?
+  rightsVerified      Boolean        @default(false)
+  productionFilePath  String?
+  productionPixelW    Int?
+  productionPixelH    Int?
+  rollWidthSnapshotCm Float
+  rollBatchCode       String?
+  reviewerNotes       String         @default("")
+  reviewedBy          String?
+  reviewedAt          DateTime?
+  exportedAt          DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  orderItem           OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  artworkUpload       ArtworkUpload? @relation(fields: [artworkUploadId], references: [id], onDelete: SetNull)
+
+  @@index([qcStatus])
+  @@index([orderItemId])
+}
+
+model CustomerEnquiry {
+  id           String   @id @default(cuid())
+  type         String
+  name         String
+  email        String
+  phone        String
+  companyName  String   @default("")
+  estimatedQty Int?
+  message      String
+  status       String   @default("NEW")
+  adminNotes   String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([type, status])
+}
+
+model BusinessSetting {
+  id                         String   @id @default("default")
+  brandName                  String   @default("VYBEX")
+  legalEntityName            String   @default("VYBEX Apparel (Legal Name TBD in Admin)")
+  taxIdPlaceholder           String   @default("GST/Tax ID Pending Configuration")
+  whatsappNumber             String   @default("")
+  supportEmail               String   @default("support@vybex.placeholder")
+  supportPhone               String   @default("Pending Phone Confirmation")
+  businessAddress            String   @default("Studio Address Pending Configuration in Admin")
+  currencyCode               String   @default("INR")
+  currencySymbol             String   @default("₹")
+  shippingFlatMinor          Int      @default(9900)
+  freeShippingThresholdMinor Int      @default(249900)
+  dualSidePrintFeeMinor      Int      @default(25000)
+  shippingIsPlaceholder      Boolean  @default(true)
+  paymentGatewayEnabled      Boolean  @default(false)
+  paymentProviderName        String   @default("Manual WhatsApp Confirmation (Gateway Deferred)")
+  enquiryDisclaimer          String   @default("Pricing, garment specs, and artwork are manually confirmed via WhatsApp before final payment.")
+  updatedAt                  DateTime @updatedAt
+}
+
+model ProductionSetting {
+  id                     String   @id @default("default")
+  dtfRollWidthCm         Float    @default(58.0)
+  rollSafeMarginCm       Float    @default(1.5)
+  maxSinglePrintHeightCm Float    @default(45.0)
+  frontZoneWidthCm       Float    @default(28.0)
+  frontZoneHeightCm      Float    @default(36.0)
+  backZoneWidthCm        Float    @default(30.0)
+  backZoneHeightCm       Float    @default(40.0)
+  targetPrintDpi         Int      @default(300)
+  minAcceptableDpi       Int      @default(150)
+  recommendedDpi         Int      @default(300)
+  mirrorOutputForFilm    Boolean  @default(true)
+  blankGarmentCostMinor  Int      @default(35000)
+  dtfCostPerSqCmMinor    Float    @default(15.0)
+  heatPressNotes         String   @default("TBD — Enter verified DTF film & heat-press parameters after supplier testing.")
+  settingsArePlaceholder Boolean  @default(true)
+  updatedAt              DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  role         String    @default("ADMIN")
+  passwordHash String
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actorEmail  String?
+  action      String
+  entityType  String
+  entityId    String?
+  detailsJson String   @default("{}")
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Customer {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  active       Boolean       @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  savedDesigns SavedDesign[]
+}
+
+model SavedDesign {
+  id               String               @id @default(cuid())
+  customerId       String?
+  customer         Customer?            @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  guestToken       String?
+  shareToken       String               @unique
+  shareEnabled     Boolean              @default(false)
+  name             String
+  category         String               @default("DRAFT") // DRAFT | COMPLETED
+  isFavorite       Boolean              @default(false)
+  productId        String?
+  productSlug      String               @default("vybex-core-tee")
+  colorCode        String               @default("BLK")
+  fitCode          String               @default("REGULAR")
+  sizeCode         String               @default("M")
+  customConfigJson String
+  previewFrontUrl  String?
+  previewBackUrl   String?
+  activeVersionNum Int                  @default(1)
+  lastEditedAt     DateTime             @default(now())
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  versions         SavedDesignVersion[]
+
+  @@index([customerId, lastEditedAt])
+  @@index([guestToken, lastEditedAt])
+}
+
+model SavedDesignVersion {
+  id               String      @id @default(cuid())
+  savedDesignId    String
+  savedDesign      SavedDesign @relation(fields: [savedDesignId], references: [id], onDelete: Cascade)
+  versionNumber    Int
+  label            String      @default("Snapshot")
+  colorCode        String
+  fitCode          String
+  sizeCode         String
+  customConfigJson String
+  createdAt        DateTime    @default(now())
+
+  @@unique([savedDesignId, versionNumber])
+  @@index([savedDesignId, createdAt])
+}

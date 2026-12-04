@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 540" fill="none">
+  <rect x="20" y="20" width="460" height="500" fill="#0A0A0A" stroke="#C8FF00" stroke-width="10"/>
+  <polygon points="250,90 390,340 110,340" stroke="#F5F4F0" stroke-width="12"/>
+  <polygon points="250,170 330,310 170,310" fill="#C8FF00"/>
+  <text x="250" y="425" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="52" font-weight="900" fill="#F5F4F0" letter-spacing="10">VYBEX</text>
+  <text x="250" y="468" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#C8FF00" letter-spacing="4">HEAVYWEIGHT EDITION</text>
+</svg>

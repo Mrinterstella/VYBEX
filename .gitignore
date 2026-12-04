@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build output
+.next/
+out/
+build/
+
+# Environment & local secrets
+.env
+.env*.local
+
+# Database & backups
+prisma/dev.db
+prisma/dev.db-journal
+prisma/*.db
+storage/backups/
+
+# Private customer uploads and production artwork (never commit!)
+storage/private/
+
+# Logs & temporary files
+*.log
+*.tmp
+.vybex-access-check.tmp
+
+# Testing artifacts
+coverage/
+playwright-report/
+test-results/
+
+# OS files
+.DS_Store
+Thumbs.db

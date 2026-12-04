@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none">
+  <circle cx="250" cy="250" r="218" stroke="#C8FF00" stroke-width="8"/>
+  <path d="M55 210C120 140 190 280 250 210C310 140 380 280 445 210" stroke="#F5F4F0" stroke-width="12" stroke-linecap="round"/>
+  <path d="M55 260C120 190 190 330 250 260C310 190 380 330 445 260" stroke="#C8FF00" stroke-width="12" stroke-linecap="round"/>
+  <path d="M55 310C120 240 190 380 250 310C310 240 380 380 445 310" stroke="#0A0A0A" stroke-width="8" stroke-linecap="round"/>
+  <text x="250" y="420" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="28" fill="#C8FF00" letter-spacing="8">FREQUENCY</text>
+</svg>

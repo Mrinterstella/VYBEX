@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" fill="none">
+  <rect x="16" y="16" width="568" height="318" stroke="#C8FF00" stroke-width="6"/>
+  <rect x="34" y="34" width="120" height="22" fill="#C8FF00"/>
+  <text x="42" y="50" font-family="Arial Black, sans-serif" font-size="14" font-weight="900" fill="#0A0A0A" letter-spacing="2">SERIES 01</text>
+  <text x="300" y="196" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="112" font-weight="900" fill="#F5F4F0" stroke="#0A0A0A" stroke-width="4" letter-spacing="10">VYBEX</text>
+  <line x1="34" y1="242" x2="566" y2="242" stroke="#C8FF00" stroke-width="4"/>
+  <text x="34" y="286" font-family="monospace" font-size="22" font-weight="700" fill="#C8FF00" letter-spacing="4">DTF STUDIO // ROLL EDITION</text>
+  <circle cx="542" cy="54" r="14" stroke="#C8FF00" stroke-width="4"/>
+</svg>

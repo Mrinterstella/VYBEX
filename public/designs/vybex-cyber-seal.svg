@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <circle cx="200" cy="200" r="180" stroke="#C8FF00" stroke-width="10"/>
+  <circle cx="200" cy="200" r="142" stroke="#F5F4F0" stroke-width="4" stroke-dasharray="14 10"/>
+  <circle cx="200" cy="200" r="96" fill="#0A0A0A" stroke="#C8FF00" stroke-width="6"/>
+  <text x="200" y="192" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="42" font-weight="900" fill="#C8FF00" letter-spacing="4">VYBEX</text>
+  <text x="200" y="232" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#F5F4F0" letter-spacing="3">EST. STUDIO</text>
+</svg>

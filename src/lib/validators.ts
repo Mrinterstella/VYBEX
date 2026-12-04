@@ -1,0 +1,208 @@
+import { z } from "zod";
+import {
+  ENQUIRY_STATUSES,
+  ORDER_STATUSES,
+  PAYMENT_STATUSES,
+  QC_STATUSES,
+} from "@/lib/constants";
+
+export const sideArtworkSchema = z.object({
+  sourceType: z.enum(["none", "library", "upload"]),
+  designSlug: z.string().nullable(),
+  designTitle: z.string().nullable(),
+  designPath: z.string().nullable(),
+  uploadId: z.string().nullable(),
+  uploadPreviewUrl: z.string().nullable(),
+  uploadFilename: z.string().nullable(),
+  nativeWidthPx: z.number().positive().nullable(),
+  nativeHeightPx: z.number().positive().nullable(),
+  hasAlpha: z.boolean(),
+  opaqueBoxSuspected: z.boolean(),
+  avgLuminance: z.number().min(0).max(1).nullable(),
+  xPercent: z.number().min(0).max(1),
+  yPercent: z.number().min(0).max(1),
+  widthCm: z.number().min(1).max(120),
+  heightCm: z.number().min(1).max(150),
+  rotationDeg: z.number().min(-180).max(180),
+});
+
+export const sideTextSchema = z.object({
+  enabled: z.boolean(),
+  text: z.string().max(120),
+  fontFamily: z.string().min(1).max(80),
+  fontWeight: z.number().int().min(300).max(900),
+  colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  fontSizeCm: z.number().min(1).max(20),
+  letterSpacingEm: z.number().min(-0.1).max(0.5),
+  xPercent: z.number().min(0).max(1),
+  yPercent: z.number().min(0).max(1),
+  rotationDeg: z.number().min(-180).max(180),
+});
+
+export const layerCropSchema = z.object({
+  x: z.number().min(0).max(0.95),
+  y: z.number().min(0).max(0.95),
+  w: z.number().min(0.05).max(1),
+  h: z.number().min(0.05).max(1),
+});
+
+export const studioLayerSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).max(120),
+  kind: z.enum(["artwork", "sticker", "text", "design"]),
+  surface: z.enum(["front", "back", "leftSleeve", "rightSleeve"]),
+  xPercent: z.number().min(0).max(1),
+  yPercent: z.number().min(0).max(1),
+  widthCm: z.number().min(1).max(120),
+  heightCm: z.number().min(1).max(150),
+  defaultWidthCm: z.number().min(1).max(120).optional(),
+  defaultHeightCm: z.number().min(1).max(150).optional(),
+  rotationDeg: z.number().min(-180).max(180),
+  visible: z.boolean(),
+  locked: z.boolean(),
+  flipX: z.boolean().optional(),
+  flipY: z.boolean().optional(),
+  groupId: z.string().max(64).nullable().optional(),
+  crop: layerCropSchema.nullable().optional(),
+  src: z.string().nullable().optional(),
+  designSlug: z.string().nullable().optional(),
+  uploadId: z.string().nullable().optional(),
+  uploadFilename: z.string().nullable().optional(),
+  text: z.string().max(120).optional(),
+  fontFamily: z.string().max(80).optional(),
+  fontWeight: z.number().int().optional(),
+  colorHex: z.string().max(12).optional(),
+  fontSizeCm: z.number().min(0.5).max(20).optional(),
+  nativeWidthPx: z.number().positive().nullable().optional(),
+  nativeHeightPx: z.number().positive().nullable().optional(),
+  hasAlpha: z.boolean().optional(),
+  avgLuminance: z.number().min(0).max(1).nullable().optional(),
+});
+
+export const printSideSchema = z.object({
+  artwork: sideArtworkSchema,
+  text: sideTextSchema,
+  layers: z.array(studioLayerSchema).max(30).optional(),
+});
+
+export const customConfigSchema = z.object({
+  front: printSideSchema,
+  back: printSideSchema,
+  leftSleeve: printSideSchema.optional(),
+  rightSleeve: printSideSchema.optional(),
+  rightsDeclared: z.boolean(),
+  rightsDeclaredAt: z.string().nullable(),
+  customerPrintNotes: z.string().max(400).default(""),
+});
+
+export const addToCartSchema = z.object({
+  productId: z.string().min(1),
+  variantId: z.string().min(1),
+  quantity: z.number().int().min(1).max(200),
+  customConfig: customConfigSchema,
+  frontPreviewDataUrl: z.string().max(3000000).nullable().optional(),
+  backPreviewDataUrl: z.string().max(3000000).nullable().optional(),
+});
+
+export const updateCartItemSchema = z.object({
+  itemId: z.string().min(1),
+  quantity: z.number().int().min(1).max(200),
+  variantId: z.string().min(1).optional(),
+  customConfig: customConfigSchema.optional(),
+  frontPreviewDataUrl: z.string().max(3000000).nullable().optional(),
+  backPreviewDataUrl: z.string().max(3000000).nullable().optional(),
+});
+
+export const customerRegisterSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(160),
+  password: z.string().min(6).max(200),
+});
+
+export const customerLoginSchema = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(6).max(200),
+});
+
+export const savedDesignUpsertSchema = z.object({
+  savedId: z.string().min(1).optional(),
+  name: z.string().trim().min(1).max(100).default("Untitled VYBEX Tee"),
+  category: z.enum(["DRAFT", "COMPLETED"]).default("DRAFT"),
+  isFavorite: z.boolean().optional(),
+  productId: z.string().nullable().optional(),
+  productSlug: z.string().min(1).max(100).default("vybex-core-tee"),
+  colorCode: z.string().min(1).max(16).default("BLK"),
+  fitCode: z.string().min(1).max(24).default("REGULAR"),
+  sizeCode: z.string().min(1).max(12).default("M"),
+  customConfig: customConfigSchema,
+  previewFrontUrl: z.string().max(3000000).nullable().optional(),
+  previewBackUrl: z.string().max(3000000).nullable().optional(),
+  createVersionLabel: z.string().trim().max(80).optional(),
+});
+
+export const savedDesignPatchSchema = z.object({
+  name: z.string().trim().min(1).max(100).optional(),
+  category: z.enum(["DRAFT", "COMPLETED"]).optional(),
+  isFavorite: z.boolean().optional(),
+  shareEnabled: z.boolean().optional(),
+  colorCode: z.string().min(1).max(16).optional(),
+  fitCode: z.string().min(1).max(24).optional(),
+  sizeCode: z.string().min(1).max(12).optional(),
+  customConfig: customConfigSchema.optional(),
+  previewFrontUrl: z.string().max(3000000).nullable().optional(),
+  previewBackUrl: z.string().max(3000000).nullable().optional(),
+  restoreVersionId: z.string().min(1).optional(),
+  renameVersionId: z.string().min(1).optional(),
+  renameVersionLabel: z.string().trim().min(1).max(80).optional(),
+  deleteVersionId: z.string().min(1).optional(),
+  createVersionLabel: z.string().trim().max(80).optional(),
+});
+
+export const createOrderSchema = z.object({
+  customerName: z.string().trim().min(2).max(120),
+  customerPhone: z.string().trim().min(7).max(24),
+  customerEmail: z.string().trim().email().or(z.literal("")).default(""),
+  shippingAddress: z.string().trim().min(5).max(300),
+  city: z.string().trim().min(2).max(80),
+  state: z.string().trim().min(2).max(80),
+  postalCode: z.string().trim().min(3).max(20),
+  country: z.string().trim().min(2).max(80).default("India"),
+  customerNotes: z.string().trim().max(500).default(""),
+});
+
+export const enquirySchema = z.object({
+  type: z.enum(["CONTACT", "BULK"]),
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email(),
+  phone: z.string().trim().min(7).max(24),
+  companyName: z.string().trim().max(120).optional().default(""),
+  estimatedQty: z.number().int().min(1).max(100000).nullable().optional(),
+  message: z.string().trim().min(5).max(2000),
+});
+
+export const adminLoginSchema = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(6).max(200),
+});
+
+export const adminOrderPatchSchema = z.object({
+  status: z.enum(ORDER_STATUSES).optional(),
+  paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
+  subtotalMinor: z.number().int().min(0).optional(),
+  shippingMinor: z.number().int().min(0).optional(),
+  adminNotes: z.string().max(2000).optional(),
+  statusNote: z.string().max(500).optional(),
+});
+
+export const adminProductionPatchSchema = z.object({
+  jobId: z.string().min(1),
+  qcStatus: z.enum(QC_STATUSES),
+  reviewerNotes: z.string().max(1000).optional(),
+  rollBatchCode: z.string().max(80).optional(),
+});
+
+export const adminEnquiryPatchSchema = z.object({
+  enquiryId: z.string().min(1),
+  status: z.enum(ENQUIRY_STATUSES),
+  adminNotes: z.string().max(1500).optional(),
+});

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 640" fill="none">
+  <rect x="24" y="24" width="552" height="592" stroke="#F5F4F0" stroke-width="4"/>
+  <path d="M24 140H576M24 260H576M24 380H576M24 500H576" stroke="#F5F4F0" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M160 24V616M300 24V616M440 24V616" stroke="#F5F4F0" stroke-opacity="0.35" stroke-width="2"/>
+  <polygon points="300,82 470,260 300,438 130,260" stroke="#C8FF00" stroke-width="10"/>
+  <polygon points="300,152 400,260 300,368 200,260" fill="#C8FF00"/>
+  <text x="300" y="274" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="44" font-weight="900" fill="#0A0A0A" letter-spacing="4">VBX</text>
+  <text x="300" y="558" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#F5F4F0" letter-spacing="8">PRECISION PRINT ARCHITECTURE</text>
+</svg>

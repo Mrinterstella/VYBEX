@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 720" fill="none">
+  <rect x="20" y="20" width="320" height="680" stroke="#C8FF00" stroke-width="6"/>
+  <rect x="64" y="64" width="232" height="36" fill="#C8FF00"/>
+  <text x="180" y="89" text-anchor="middle" font-family="monospace" font-size="20" font-weight="700" fill="#0A0A0A" letter-spacing="4">ROLL SPEC // 05</text>
+  <rect x="96" y="150" width="168" height="24" fill="#F5F4F0"/>
+  <rect x="64" y="200" width="232" height="24" fill="#C8FF00"/>
+  <rect x="120" y="250" width="120" height="24" fill="#F5F4F0"/>
+  <rect x="48" y="300" width="264" height="24" fill="#C8FF00"/>
+  <rect x="100" y="350" width="160" height="24" fill="#F5F4F0"/>
+  <text x="180" y="540" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="68" font-weight="900" fill="#F5F4F0" letter-spacing="6">STATIC</text>
+  <text x="180" y="610" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="68" font-weight="900" fill="#C8FF00" letter-spacing="6">PULSE</text>
+</svg>
