@@ -3,8 +3,8 @@ import { prisma } from "@/lib/db";
 import { PlaceholderNotice } from "@/components/PlaceholderNotice";
 
 export const metadata: Metadata = {
-  title: "Size Guide — Regular & Oversized Fit",
-  description: "VYBEX garment measurements for Regular and Oversized cotton tees across sizes S to XXL.",
+  title: "Size Guide — Regular Fit",
+  description: "VYBEX Regular Fit garment measurements across sizes S to XXL.",
 };
 
 export default async function SizeGuidePage() {
@@ -13,7 +13,7 @@ export default async function SizeGuidePage() {
       include: { fit: true, size: true },
       orderBy: [{ fit: { sortOrder: "asc" } }, { size: { sortOrder: "asc" } }],
     }),
-    prisma.fitType.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.fitType.findMany({ where: { active: true, code: "regular" }, orderBy: { sortOrder: "asc" } }),
     prisma.sizeOption.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
   ]);
 
@@ -41,9 +41,6 @@ export default async function SizeGuidePage() {
           <div key={fit.id} className="space-y-4">
             <h2 className="font-display text-2xl font-bold text-obsidian flex items-center gap-3">
               {fit.name}
-              {fit.code === "oversized" && (
-                <span className="font-mono text-xs bg-obsidian text-acid-lime px-2 py-0.5">BOXY STREETWEAR DROP</span>
-              )}
             </h2>
             <p className="text-sm text-ash">{fit.description}</p>
 
@@ -87,7 +84,7 @@ export default async function SizeGuidePage() {
           <li><strong>Sleeve:</strong> From shoulder seam to end of cuff.</li>
         </ul>
         <p className="text-xs text-ash pt-2">
-          Allow ±1–2 cm fabric tolerance. Oversized garments are intentionally larger by design — if unsure between sizes, size down for a relaxed-regular look or stay true-to-size for the full streetwear drop.
+          Allow ±1–2 cm fabric tolerance for the Regular Fit silhouette.
         </p>
       </div>
     </div>

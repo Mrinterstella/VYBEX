@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Product Catalog",
-  description: "Full VYBEX product catalog — custom Regular and Oversized cotton tees with front & back DTF roll printing.",
+  description: "Full VYBEX catalog — Regular Fit cotton tees with front & back DTF roll printing.",
 };
 
 export default async function ProductsPage() {

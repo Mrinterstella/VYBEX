@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s | VYBEX",
   },
   description:
-    "Design custom Regular and Oversized streetwear T-shirts with roll-based DTF printing, front and back artwork placement, real-time DPI checks, and direct studio confirmation.",
+    "Design custom Regular Fit streetwear T-shirts with roll-based DTF printing, front and back artwork placement, real-time DPI checks, and direct studio confirmation.",
   openGraph: {
     type: "website",
     siteName: "VYBEX",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "VYBEX — Custom Streetwear & DTF Studio",
     description:
-      "Customize Regular & Oversized tees with real-time print quality inspection.",
+      "Customize Regular Fit tees with real-time print quality inspection.",
   },
 };
 
@@ -59,7 +59,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-pearl text-obsidian">
+      <body className="min-h-screen flex flex-col bg-vybex-charcoal text-vybex-wood-cream">
         <CustomCursor />
         <CartProvider>
           <PutInBagProvider>

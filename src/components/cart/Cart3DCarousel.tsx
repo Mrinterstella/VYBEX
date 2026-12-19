@@ -144,7 +144,7 @@ export function Cart3DCarousel({
                   {isCenter ? (
                     <Continuous3DStudioStage
                       isDark={isDark}
-                      fitCode={item.fitCode === "oversized" ? "oversized" : "regular"}
+                      fitCode="regular"
                       visualMode="realistic"
                       targetAngle={inspectAngle}
                       zoomScale={1}
@@ -155,7 +155,7 @@ export function Cart3DCarousel({
                   ) : (
                     <RealisticTeeStudio
                       isDark={isDark}
-                      fitCode={item.fitCode === "oversized" ? "oversized" : "regular"}
+                      fitCode="regular"
                       activeSide="front"
                       visualMode="realistic"
                       frontConfig={item.customConfig.front}

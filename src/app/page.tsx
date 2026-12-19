@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     url: getSiteUrl(),
     title: "VYBEX — Wooden Wardrobe Boutique & 3D Custom Streetwear Studio",
     description:
-      "Front, back & sleeve DTF printing on Regular and Oversized Pure Black & Pure White tees with real-time 3D inspection.",
+      "Front, back & sleeve DTF printing on Regular Fit Pure Black & Pure White tees with real-time 3D inspection.",
   },
 };
 
@@ -46,11 +46,11 @@ export default async function HomePage() {
   const featuredProduct = products[0] ?? null;
 
   return (
-    <div className="bg-[#FAF6F0] text-[#2A190E]">
+    <div className="bg-vybex-wood-cream text-vybex-charcoal">
       <WoodenWardrobeEntrance />
 
       {/* 1. Immediate Wooden Wardrobe Interior Reveal */}
-      <section className="pt-8 pb-16 bg-gradient-to-b from-[#EFE3D2] via-[#FAF6F0] to-[#F4EBD9] border-b border-[#DECDB6]">
+      <section className="pt-8 pb-16 bg-gradient-to-b from-[#26364B] via-[#26364B] to-[#26364B] border-b border-[#39485B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <VybexCloset
@@ -63,7 +63,7 @@ export default async function HomePage() {
       </section>
 
       {/* 2. VYBEX Design Gallery — Matching Pure Black & Pure White Centerpiece + Ready Collection */}
-      <section id="gallery" className="border-b border-[#DECDB6] bg-[#FAF6F0]">
+      <section id="gallery" className="border-b border-[#39485B] bg-[#26364B]">
         <VybexDesignGallery
           designs={designs}
           featuredProduct={featuredProduct}
@@ -79,7 +79,7 @@ export default async function HomePage() {
       <HomeHero3D />
 
       {/* 5. Horizontal Collection Showcase */}
-      <section className="py-16 bg-[#FAF6F0]">
+      <section className="py-16 bg-[#26364B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <HorizontalCollectionTrack

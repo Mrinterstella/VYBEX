@@ -47,7 +47,7 @@ export function WoodenWardrobeEntrance() {
     <div
       role="dialog"
       aria-label="VYBEX Boutique Wardrobe Entrance"
-      className={`fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#1D140E] transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_35%,rgba(216,200,173,0.12),transparent_38%),linear-gradient(180deg,#24170F,#171916)] transition-opacity duration-500 ${
         isOpening ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
       style={{
@@ -75,7 +75,7 @@ export function WoodenWardrobeEntrance() {
             transformOrigin: "left center",
             transform: isOpening ? "rotateY(-86deg)" : "rotateY(0deg)",
             background:
-              "linear-gradient(90deg, #4A3020 0%, #5C3C28 28%, #472D1E 62%, #3A2417 100%)",
+              "linear-gradient(90deg, rgba(46,27,16,0.95), rgba(100,65,40,0.92) 18%, rgba(58,35,22,0.96) 42%, rgba(115,74,43,0.88) 58%, rgba(48,29,18,0.98)), repeating-linear-gradient(0deg, transparent 0, rgba(210,165,112,0.08) 3px, transparent 7px)",
           }}
         >
           {/* Wood grain & inset panel */}
@@ -91,7 +91,7 @@ export function WoodenWardrobeEntrance() {
             transformOrigin: "right center",
             transform: isOpening ? "rotateY(86deg)" : "rotateY(0deg)",
             background:
-              "linear-gradient(270deg, #4A3020 0%, #5C3C28 28%, #472D1E 62%, #3A2417 100%)",
+              "linear-gradient(270deg, rgba(46,27,16,0.95), rgba(100,65,40,0.92) 18%, rgba(58,35,22,0.96) 42%, rgba(115,74,43,0.88) 58%, rgba(48,29,18,0.98)), repeating-linear-gradient(0deg, transparent 0, rgba(210,165,112,0.08) 3px, transparent 7px)",
           }}
         >
           <div className="absolute inset-5 border border-[#6E4A32]/50 shadow-inner pointer-events-none" />
@@ -108,7 +108,7 @@ export function WoodenWardrobeEntrance() {
             <div className="font-display text-3xl sm:text-4xl font-bold tracking-[0.22em] text-[#F7F1E5]">
               VYBEX
             </div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#D7C29E] mt-1">
+            <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#5B8FCB] mt-1">
               Private Apparel Wardrobe
             </div>
           </div>
@@ -119,7 +119,7 @@ export function WoodenWardrobeEntrance() {
       <button
         type="button"
         onClick={handleSkip}
-        className="absolute bottom-6 right-6 z-20 px-4 py-2 border border-[#D7C29E]/50 bg-[#1B110B]/80 text-[#F7F1E5] font-mono text-[11px] uppercase tracking-widest hover:bg-[#2F1E14]"
+        className="absolute bottom-6 right-6 z-20 px-4 py-2 border border-[#5B8FCB]/70 bg-[#101827]/90 text-[#26364B] font-mono text-[11px] uppercase tracking-widest hover:bg-[#252720] hover:text-[#5B8FCB]"
       >
         Skip Intro →
       </button>

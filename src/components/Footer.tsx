@@ -8,7 +8,7 @@ export async function Footer() {
     .catch(() => null);
 
   return (
-    <footer className="bg-obsidian text-pearl border-t border-border-dark">
+    <footer className="bg-vybex-charcoal text-vybex-wood-cream border-t border-vybex-wood-cream/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-4">
@@ -44,7 +44,7 @@ export async function Footer() {
               Studio Info
             </h3>
             <ul className="space-y-2.5 text-sm text-zinc-300">
-              <li><Link href="/size-guide" className="hover:text-acid-lime transition-colors">Size Guide (Regular &amp; Oversized)</Link></li>
+              <li><Link href="/size-guide" className="hover:text-acid-lime transition-colors">Regular Fit Size Guide</Link></li>
               <li><Link href="/how-it-works" className="hover:text-acid-lime transition-colors">How Roll DTF Works</Link></li>
               <li><Link href="/track-order" className="hover:text-acid-lime transition-colors">Track Order</Link></li>
               <li><Link href="/faq" className="hover:text-acid-lime transition-colors">FAQ</Link></li>

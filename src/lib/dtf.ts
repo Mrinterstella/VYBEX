@@ -298,7 +298,7 @@ export async function generateDtfProductionPng(params: {
   const pixelWidth = Math.max(200, Math.round((safeW / CM_PER_INCH) * params.targetDpi));
   const pixelHeight = Math.max(200, Math.round((safeH / CM_PER_INCH) * params.targetDpi));
 
-  const composites: sharp.OverlayOptions[] = [];
+  const composites: Array<{ input: Buffer; gravity: "center" | "south" }> = [];
 
   const { artwork, text } = params.sideConfig;
 

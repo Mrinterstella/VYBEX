@@ -11,7 +11,6 @@ import type { TShirtCustomConfig } from "@/lib/types";
 export function SharedPreviewClient({
   name,
   colorCode,
-  fitCode,
   sizeCode,
   activeVersionNum,
   productSlug,
@@ -19,7 +18,6 @@ export function SharedPreviewClient({
 }: {
   name: string;
   colorCode: string;
-  fitCode: string;
   sizeCode: string;
   activeVersionNum: number;
   productSlug: string;
@@ -29,28 +27,28 @@ export function SharedPreviewClient({
   const [visualMode, setVisualMode] = useState<"realistic" | "hologram">("realistic");
 
   const isDark = String(colorCode).toLowerCase().includes("b");
-  const normFit = String(fitCode).toLowerCase().includes("over") ? "oversized" : "regular";
+  const normFit = "regular";
   const layers = useMemo(() => extractLayersFromConfig(customConfig), [customConfig]);
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-[#2A190E] py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-white border border-[#DFD2C0] rounded-3xl shadow-xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EFE5D5] pb-4">
+    <div className="min-h-screen bg-[#26364B] text-[#101827] py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto bg-white border border-[#39485B] rounded-3xl shadow-xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#26364B] pb-4">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7D5B3E]">
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8494A8]">
               Shared VYBEX Studio Design · v{activeVersionNum}
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#2A190E]">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#101827]">
               {name}
             </h1>
-            <p className="font-mono text-xs text-[#6B4A33] mt-1 uppercase">
+            <p className="font-mono text-xs text-[#101827] mt-1 uppercase">
               {isDark ? "Pure Black" : "Pure White"} · {normFit} Fit · Size {sizeCode}
             </p>
           </div>
 
           <Link
             href={`/customizer?product=${encodeURIComponent(productSlug)}&color=${isDark ? "black" : "white"}&fit=${normFit}&size=${encodeURIComponent(sizeCode)}`}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2A190E] text-[#FAF6F0] font-mono text-xs uppercase font-bold hover:bg-[#4A2E1B]"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#101827] text-[#26364B] font-mono text-xs uppercase font-bold hover:bg-[#4A2E1B]"
           >
             <Sparkles className="w-4 h-4 text-[#D4B483]" />
             Create Your Own in 3D Studio
@@ -73,8 +71,8 @@ export function SharedPreviewClient({
                 onClick={() => setAngle(a)}
                 className={`px-3 py-1.5 rounded-lg border ${
                   angle === a
-                    ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E]"
-                    : "bg-[#FAF6F0] text-[#2A190E] border-[#CBB89E]"
+                    ? "bg-[#101827] text-[#26364B] border-[#101827]"
+                    : "bg-[#26364B] text-[#101827] border-[#39485B]"
                 }`}
               >
                 {lbl}
@@ -86,7 +84,7 @@ export function SharedPreviewClient({
             onClick={() =>
               setVisualMode((m) => (m === "realistic" ? "hologram" : "realistic"))
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2A190E]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#101827]"
           >
             <RotateCw className="w-3 h-3" /> View: {visualMode}
           </button>
@@ -96,7 +94,7 @@ export function SharedPreviewClient({
           className={`h-[440px] rounded-2xl border ${
             visualMode === "hologram"
               ? "bg-charcoal border-emerald-500/50"
-              : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#D4C2A9]"
+              : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#39485B]"
           }`}
         >
           <Continuous3DStudioStage

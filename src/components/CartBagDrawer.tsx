@@ -78,8 +78,8 @@ export function CartBagDrawer({
                     <svg viewBox="0 0 80 90" className="w-12 h-14">
                       <path
                         d="M22 14 L32 10 Q40 18 48 10 L58 14 L72 26 L64 42 L55 36 L55 78 L25 78 L25 36 L16 42 L8 26 Z"
-                        fill={isDark ? "#1C1D22" : "#FBFBF9"}
-                        stroke={isDark ? "#E1E1E6" : "#0A0A0C"}
+                        fill={isDark ? "#1C1D22" : "#26364B"}
+                        stroke={isDark ? "#39485B" : "#101827"}
                         strokeWidth="1.8"
                       />
                     </svg>

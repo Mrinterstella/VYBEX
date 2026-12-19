@@ -323,12 +323,12 @@ export interface BuiltTShirtRig {
 }
 
 export function buildTShirtRig(options: TShirtModelOptions): BuiltTShirtRig {
-  const isOversized = options.fitCode === "oversized";
+  const isOversized = false;
   const group = new THREE.Group();
 
   const weaveTex = createCottonWeaveTexture();
   const fabricMat = new THREE.MeshPhysicalMaterial({
-    color: options.isDark ? new THREE.Color("#131317") : new THREE.Color("#F4F3EF"),
+    color: options.isDark ? new THREE.Color("#0A0A0A") : new THREE.Color("#FFFFFF"),
     roughness: options.isDark ? 0.85 : 0.88,
     metalness: 0.02,
     sheen: options.isDark ? 0.55 : 0.4,

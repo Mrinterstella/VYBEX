@@ -8,7 +8,7 @@ import type { PrintSide } from "@/lib/types";
 
 export function Showroom3DSection() {
   const [isDark, setIsDark] = useState(false);
-  const [fitCode, setFitCode] = useState<"regular" | "oversized">("regular");
+  const [fitCode] = useState<"regular">("regular");
   const [side, setSide] = useState<PrintSide>("front");
   const [showGuide, setShowGuide] = useState(true);
 
@@ -47,9 +47,8 @@ export function Showroom3DSection() {
                 Inspect Fit, Drape &amp; Print Zones in 3D
               </h2>
               <p className="text-sm text-ash mt-3 leading-relaxed">
-                Compare our structured Regular silhouette against the boxy dropped-shoulder
-                Oversized cut. Toggle front/back views and DTF print guides before opening
-                the studio customizer.
+                Inspect the structured Regular silhouette. Toggle front/back views and DTF
+                print guides before opening the studio customizer.
               </p>
             </div>
 
@@ -91,20 +90,9 @@ export function Showroom3DSection() {
                   Silhouette
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {(["regular", "oversized"] as const).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setFitCode(f)}
-                      className={`py-2.5 px-3 border font-mono text-xs uppercase ${
-                        fitCode === f
-                          ? "border-obsidian bg-acid-lime text-obsidian font-bold"
-                          : "border-border-light bg-white text-obsidian"
-                      }`}
-                    >
-                      {f === "regular" ? "Regular Fit" : "Oversized Fit"}
-                    </button>
-                  ))}
+                  <div className="py-2.5 px-3 border border-acid-lime bg-acid-lime text-obsidian font-mono text-xs uppercase text-center font-bold">
+                    Regular Fit
+                  </div>
                 </div>
               </div>
 

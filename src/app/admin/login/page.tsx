@@ -14,11 +14,14 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setError(null);
     setLoading(true);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10_000);
     try {
       const res = await fetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
+        signal: controller.signal,
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) {
@@ -27,14 +30,21 @@ export default function AdminLoginPage() {
       router.push("/admin/orders");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(
+        err instanceof DOMException && err.name === "AbortError"
+          ? "Login request failed or timed out."
+          : err instanceof Error
+            ? err.message
+            : "Login failed"
+      );
     } finally {
+      window.clearTimeout(timeout);
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-obsidian text-off-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-vybex-charcoal text-vybex-wood-cream flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <span className="font-display font-black text-3xl tracking-tight text-acid-lime">

@@ -23,7 +23,7 @@ export function PresetDesignsClient({
   designs: PresetDesignItem[];
   featuredProductSlug: string;
 }) {
-  const [selectedFit, setSelectedFit] = useState<"regular" | "oversized">("oversized");
+  const [selectedFit] = useState<"regular">("regular");
   const [selectedDesignSlug, setSelectedDesignSlug] = useState<string>(
     designs[0]?.slug ?? ""
   );
@@ -49,38 +49,27 @@ export function PresetDesignsClient({
     designs.find((d) => d.slug === selectedDesignSlug) ?? designs[0] ?? null;
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-[#2A190E] py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#26364B] text-[#101827] py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#DFD2C0] pb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#39485B] pb-6">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E] mb-2">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#8494A8] mb-2">
               <Layers className="w-3.5 h-3.5" />
               VYBEX Studio Collections · Black Edition
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#2A190E]">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#101827]">
               Preset Designs
             </h1>
-            <p className="text-sm text-[#5E4534] max-w-2xl mt-2">
+            <p className="text-sm text-[#101827] max-w-2xl mt-2">
               Select a ready-made design from our two replaceable logo &amp; graphic collections, preview it on a Black T-shirt, and launch directly into the 3D Customizer.
             </p>
           </div>
 
           <div className="flex items-center gap-2 font-mono text-xs">
-            {(["regular", "oversized"] as const).map((fit) => (
-              <button
-                key={fit}
-                type="button"
-                onClick={() => setSelectedFit(fit)}
-                className={`px-4 py-2 rounded-lg border uppercase ${
-                  selectedFit === fit
-                    ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                    : "bg-white text-[#2A190E] border-[#CBB89E]"
-                }`}
-              >
-                {fit} Fit
-              </button>
-            ))}
+            <div className="px-4 py-2 rounded-lg border border-[#5B8FCB] bg-[#5B8FCB] text-[#101827] uppercase font-bold">
+              Regular Fit
+            </div>
           </div>
         </div>
 
@@ -92,8 +81,8 @@ export function PresetDesignsClient({
               onClick={() => setActiveSlotTab("all")}
               className={`px-4 py-2 rounded-lg border ${
                 activeSlotTab === "all"
-                  ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                  : "bg-white text-[#2A190E] border-[#CBB89E]"
+                  ? "bg-[#101827] text-[#26364B] border-[#101827] font-bold"
+                  : "bg-white text-[#101827] border-[#39485B]"
               }`}
             >
               All Collections ({designs.length})
@@ -103,8 +92,8 @@ export function PresetDesignsClient({
               onClick={() => setActiveSlotTab("slot1")}
               className={`px-4 py-2 rounded-lg border ${
                 activeSlotTab === "slot1"
-                  ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                  : "bg-white text-[#2A190E] border-[#CBB89E]"
+                  ? "bg-[#101827] text-[#26364B] border-[#101827] font-bold"
+                  : "bg-white text-[#101827] border-[#39485B]"
               }`}
             >
               Collection Slot 1 — Brand Marks ({slot1Designs.length})
@@ -114,8 +103,8 @@ export function PresetDesignsClient({
               onClick={() => setActiveSlotTab("slot2")}
               className={`px-4 py-2 rounded-lg border ${
                 activeSlotTab === "slot2"
-                  ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                  : "bg-white text-[#2A190E] border-[#CBB89E]"
+                  ? "bg-[#101827] text-[#26364B] border-[#101827] font-bold"
+                  : "bg-white text-[#101827] border-[#39485B]"
               }`}
             >
               Collection Slot 2 — Studio Graphics ({slot2Designs.length})
@@ -124,7 +113,7 @@ export function PresetDesignsClient({
 
           <Link
             href="/admin/designs"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#6B4A33] hover:text-[#2A190E] underline"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#101827] hover:text-[#101827] underline"
           >
             <Upload className="w-3.5 h-3.5" /> Manage / Replace Artwork in Admin
           </Link>
@@ -133,13 +122,13 @@ export function PresetDesignsClient({
         {/* Main Grid: Live Black Tee Preview (Left) + Replaceable Collection Gallery (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Selected Black Tee Preview */}
-          <div className="lg:col-span-5 bg-white border border-[#DFD2C0] rounded-3xl p-6 space-y-5 lg:sticky lg:top-24 shadow-sm">
-            <div className="flex items-center justify-between border-b border-[#EFE5D5] pb-3">
+          <div className="lg:col-span-5 bg-white border border-[#39485B] rounded-3xl p-6 space-y-5 lg:sticky lg:top-24 shadow-sm">
+            <div className="flex items-center justify-between border-b border-[#26364B] pb-3">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#7D5B3E]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#8494A8]">
                   Black Edition Preview
                 </span>
-                <h2 className="font-display text-xl font-bold text-[#2A190E]">
+                <h2 className="font-display text-xl font-bold text-[#101827]">
                   {selectedDesign ? selectedDesign.title : "Select a Design"}
                 </h2>
               </div>
@@ -148,7 +137,7 @@ export function PresetDesignsClient({
               </span>
             </div>
 
-            <div className="relative h-80 rounded-2xl bg-gradient-to-b from-[#F5ECDF] to-[#E8D8C3] border border-[#D4C2A9] flex items-center justify-center p-6">
+            <div className="relative h-80 rounded-2xl bg-gradient-to-b from-[#F5ECDF] to-[#E8D8C3] border border-[#39485B] flex items-center justify-center p-6">
               <div className="relative w-56 h-64 flex items-center justify-center">
                 <svg viewBox="0 0 220 240" className="w-full h-full drop-shadow-xl">
                   <path
@@ -177,7 +166,7 @@ export function PresetDesignsClient({
 
             {selectedDesign && (
               <div className="space-y-3">
-                <p className="text-xs text-[#5E4534] leading-relaxed">
+                <p className="text-xs text-[#101827] leading-relaxed">
                   {selectedDesign.description || "Ready-to-print studio graphic prepared for DTF transfer on Black cotton."}
                 </p>
                 <Link
@@ -186,7 +175,7 @@ export function PresetDesignsClient({
                   )}&color=black&fit=${selectedFit}&design=${encodeURIComponent(
                     selectedDesign.slug
                   )}`}
-                  className="w-full py-3.5 px-5 rounded-xl bg-[#2A190E] text-[#FAF6F0] font-mono text-xs uppercase tracking-[0.15em] font-bold flex items-center justify-center gap-2 hover:bg-[#4A2E1B] transition-colors"
+                  className="w-full py-3.5 px-5 rounded-xl bg-[#101827] text-[#26364B] font-mono text-xs uppercase tracking-[0.15em] font-bold flex items-center justify-center gap-2 hover:bg-[#4A2E1B] transition-colors"
                 >
                   <Sparkles className="w-4 h-4 text-[#D4B483]" />
                   Customize in 3D Studio
@@ -206,8 +195,8 @@ export function PresetDesignsClient({
                   onClick={() => setSelectedDesignSlug(d.slug)}
                   className={`cursor-pointer rounded-2xl border p-4 bg-white transition-all flex flex-col justify-between gap-3 ${
                     isSelected
-                      ? "border-[#2A190E] ring-2 ring-[#2A190E]/20 shadow-md"
-                      : "border-[#DFD2C0] hover:border-[#8C6D53]"
+                      ? "border-[#101827] ring-2 ring-[#101827]/20 shadow-md"
+                      : "border-[#39485B] hover:border-[#8494A8]"
                   }`}
                 >
                   <div>
@@ -219,15 +208,15 @@ export function PresetDesignsClient({
                         className="w-full h-full object-contain"
                       />
                     </div>
-                    <div className="font-mono text-[10px] uppercase text-[#7D5B3E]">
+                    <div className="font-mono text-[10px] uppercase text-[#8494A8]">
                       {d.category} · {d.defaultWidthCm}×{d.defaultHeightCm} cm
                     </div>
-                    <h3 className="font-display font-bold text-lg text-[#2A190E]">
+                    <h3 className="font-display font-bold text-lg text-[#101827]">
                       {d.title}
                     </h3>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#EFE5D5] font-mono text-[10px] uppercase">
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#26364B] font-mono text-[10px] uppercase">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -236,8 +225,8 @@ export function PresetDesignsClient({
                       }}
                       className={`py-2 rounded-lg border ${
                         isSelected
-                          ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                          : "bg-[#FAF6F0] text-[#2A190E] border-[#CBB89E]"
+                          ? "bg-[#101827] text-[#26364B] border-[#101827] font-bold"
+                          : "bg-[#26364B] text-[#101827] border-[#39485B]"
                       }`}
                     >
                       {isSelected ? "Selected ✓" : "Select"}
@@ -247,7 +236,7 @@ export function PresetDesignsClient({
                         featuredProductSlug
                       )}&color=black&fit=${selectedFit}&design=${encodeURIComponent(d.slug)}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="py-2 rounded-lg bg-[#D4B483] text-[#2A190E] font-bold text-center hover:bg-[#E1C69A]"
+                      className="py-2 rounded-lg bg-[#D4B483] text-[#101827] font-bold text-center hover:bg-[#E1C69A]"
                     >
                       Customize →
                     </Link>

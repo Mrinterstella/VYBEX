@@ -24,28 +24,26 @@ export interface ThreeTShirtViewerProps {
 
 function Fallback2DTee({
   isDark,
-  fitCode,
   activeSide = "front",
 }: {
   isDark: boolean;
-  fitCode: "regular" | "oversized";
   activeSide?: PrintSide;
 }) {
   return (
     <div className="w-full h-full flex flex-col items-center justify-center p-6">
       <svg viewBox="0 0 260 280" className="w-56 h-64 drop-shadow-md">
-        {fitCode === "oversized" ? (
+        {false ? (
           <path
             d="M68 28 L104 20 Q130 42 156 20 L192 28 L244 74 L218 128 L190 112 L190 256 L70 256 L70 112 L42 128 L16 74 Z"
-            fill={isDark ? "#131317" : "#F4F3EF"}
-            stroke={isDark ? "#E1E1E6" : "#0A0A0C"}
+            fill={isDark ? "#101827" : "#26364B"}
+            stroke={isDark ? "#39485B" : "#101827"}
             strokeWidth="2.5"
           />
         ) : (
           <path
             d="M78 28 L104 20 Q130 40 156 20 L182 28 L228 62 L208 110 L182 96 L182 254 L78 254 L78 96 L52 110 L32 62 Z"
-            fill={isDark ? "#131317" : "#F4F3EF"}
-            stroke={isDark ? "#E1E1E6" : "#0A0A0C"}
+            fill={isDark ? "#101827" : "#26364B"}
+            stroke={isDark ? "#39485B" : "#101827"}
             strokeWidth="2.5"
           />
         )}
@@ -55,7 +53,7 @@ function Fallback2DTee({
           width="76"
           height="96"
           fill="none"
-          stroke={isDark ? "#C8FF00" : "#0A0A0C"}
+          stroke={isDark ? "#5B8FCB" : "#101827"}
           strokeDasharray="5 3"
           strokeWidth="1.5"
         />
@@ -63,7 +61,7 @@ function Fallback2DTee({
           x="130"
           y="128"
           textAnchor="middle"
-          fill={isDark ? "#C8FF00" : "#0A0A0C"}
+          fill={isDark ? "#5B8FCB" : "#101827"}
           fontSize="10"
           fontFamily="monospace"
         >
@@ -307,7 +305,7 @@ export default function ThreeTShirtViewer({
   if (!webglSupported) {
     return (
       <div className={`relative ${className}`}>
-        <Fallback2DTee isDark={isDark} fitCode={fitCode} activeSide={activeSide} />
+        <Fallback2DTee isDark={isDark} activeSide={activeSide} />
       </div>
     );
   }

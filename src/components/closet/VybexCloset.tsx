@@ -34,7 +34,7 @@ interface HangingGarmentSlot {
   product: ClosetProductItem;
   colorCode: "black" | "white";
   colorName: string;
-  fitCode: "regular" | "oversized";
+  fitCode: "regular";
   fitName: string;
   displayPriceMinor: number;
   sizesAvailable: string[];
@@ -58,17 +58,18 @@ export function VybexCloset({
 }) {
   const router = useRouter();
   const railScrollRef = useRef<HTMLDivElement>(null);
+  const railWheelRafRef = useRef<number | null>(null);
+  const railDragRafRef = useRef<number | null>(null);
   const draggingRailRef = useRef(false);
   const railDragStartRef = useRef({ x: 0, scrollLeft: 0, moved: false });
 
-  const [colorFilter, setColorFilter] = useState<"all" | "black" | "white">("black");
-  const [fitFilter, setFitFilter] = useState<"all" | "regular" | "oversized">("all");
+  const [colorFilter, setColorFilter] = useState<"all" | "black" | "white">("all");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   // Pop-out 3D product modal state (Black T-Shirts Only)
   const [activeSlot, setActiveSlot] = useState<HangingGarmentSlot | null>(null);
   const [modalColor, setModalColor] = useState<"black" | "white">("black");
-  const [modalFit, setModalFit] = useState<"regular" | "oversized">("regular");
+  const [modalFit, setModalFit] = useState<"regular">("regular");
   const [modalSize, setModalSize] = useState("M");
   const [modalAngle, setModalAngle] = useState<GarmentAnglePreset>("front");
 
@@ -90,52 +91,58 @@ export function VybexCloset({
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < 1 && Math.abs(e.deltaX) < 1) return;
       e.preventDefault();
-      if (e.deltaY !== 0) {
-        // Up (< 0) scrolls right (+), Down (> 0) scrolls left (-)
-        el.scrollLeft += e.deltaY < 0 ? Math.abs(e.deltaY) * 1.2 : -Math.abs(e.deltaY) * 1.2;
-      } else {
-        el.scrollLeft += e.deltaX;
-      }
+      if (railWheelRafRef.current !== null) cancelAnimationFrame(railWheelRafRef.current);
+      const delta = e.deltaY !== 0 ? (e.deltaY < 0 ? Math.abs(e.deltaY) * 1.2 : -Math.abs(e.deltaY) * 1.2) : e.deltaX;
+      railWheelRafRef.current = requestAnimationFrame(() => {
+        el.scrollLeft += delta;
+        railWheelRafRef.current = null;
+      });
     };
 
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      if (railWheelRafRef.current !== null) cancelAnimationFrame(railWheelRafRef.current);
+    };
   }, []);
 
-  // Build Black T-shirt collection slots with distinct matte/carbon/onyx finishes
+  // Build an alternating black/white regular-fit rack.
   const rackSlots = useMemo(() => {
-    const blackSlots: HangingGarmentSlot[] = [];
+    const slots: HangingGarmentSlot[] = [];
 
     for (const p of products) {
-      for (const fitCode of ["regular", "oversized"] as const) {
+      for (const fitCode of ["regular"] as const) {
         const fitVariants = p.variants.filter((v) => v.fit.code === fitCode);
         if (fitVariants.length === 0) continue;
 
-        const matching = fitVariants.filter((v) => v.color.code === "black");
-        if (matching.length === 0) continue;
-
-        const sample = matching[0];
-        const sizesAvailable = Array.from(new Set(matching.map((m) => m.size.code)));
-        const finishNames = ["Matte Obsidian", "Carbon Black", "Deep Onyx", "Studio Noir"];
-        const finishLabel = finishNames[blackSlots.length % finishNames.length];
-        blackSlots.push({
-          key: `${p.slug}-black-${fitCode}`,
-          product: p,
-          colorCode: "black",
-          colorName: finishLabel,
-          fitCode,
-          fitName: sample.fit.name,
-          displayPriceMinor: p.basePriceMinor + (sample.fit.priceDeltaMinor ?? 0),
-          sizesAvailable,
-        });
+        for (const colorCode of ["black", "white"] as const) {
+          const matching = fitVariants.filter((v) => v.color.code === colorCode);
+          if (matching.length === 0) continue;
+          const sample = matching[0];
+          const sizesAvailable = Array.from(
+            new Set(matching.map((m) => m.size.code).filter((size) => size !== ""))
+          );
+          slots.push({
+            key: `${p.slug}-${colorCode}-${fitCode}`,
+            product: p,
+            colorCode,
+            colorName: colorCode === "black" ? "Pure Black" : "Pure White",
+            fitCode,
+            fitName: sample.fit.name,
+            displayPriceMinor: p.basePriceMinor + (sample.fit.priceDeltaMinor ?? 0),
+            sizesAvailable,
+          });
+        }
       }
     }
 
-    return blackSlots.filter((slot) => {
-      if (fitFilter !== "all" && slot.fitCode !== fitFilter) return false;
-      return true;
-    });
-  }, [products, fitFilter]);
+    const filtered =
+      colorFilter === "all"
+        ? slots
+        : slots.filter((slot) => slot.colorCode === colorFilter);
+
+    return filtered;
+  }, [products, colorFilter]);
 
   function openGarmentPopup(slot: HangingGarmentSlot) {
     if (railDragStartRef.current.moved) return;
@@ -157,13 +164,13 @@ export function VybexCloset({
     <section aria-label="VYBEX Interactive Wooden Wardrobe" className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#7D5B3E] mb-1.5">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-acid-lime mb-1.5">
             01 // Walnut Wardrobe Rail
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-obsidian">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-pearl">
             The Wooden Closet
           </h2>
-          <p className="text-sm text-ash mt-1.5 max-w-2xl">
+          <p className="text-sm text-chrome mt-1.5 max-w-2xl">
             Scroll mouse wheel over the rail (up → right, down → left), drag, or swipe to
             browse alternating Pure White and Pure Black garments.
           </p>
@@ -181,6 +188,7 @@ export function VybexCloset({
               <button
                 key={val}
                 type="button"
+                data-wardrobe-filter={val}
                 onClick={() => setColorFilter(val)}
                 className={`px-3 py-2 uppercase transition-colors ${
                   colorFilter === val
@@ -193,41 +201,26 @@ export function VybexCloset({
             ))}
           </div>
 
-          <div className="flex border border-border-light bg-white">
-            {(
-              [
-                ["all", "All Fits"],
-                ["regular", "Regular"],
-                ["oversized", "Oversized"],
-              ] as const
-            ).map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => setFitFilter(val)}
-                className={`px-3 py-2 uppercase transition-colors ${
-                  fitFilter === val
-                    ? "bg-obsidian text-acid-lime font-bold"
-                    : "text-ash hover:text-obsidian"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
       {/* Real Walnut & Oak Wardrobe Structure */}
       <div
-        className={`relative border-[10px] border-[#3E2718] bg-[linear-gradient(180deg,#593B25_0%,#8A6444_14%,#D8C1A5_22%,#C3A682_80%,#8E6848_100%)] shadow-[0_24px_50px_rgba(32,18,8,0.25),inset_0_32px_60px_rgba(24,14,7,0.45)] transition-all duration-300 ${
+        className={`relative border-[10px] border-[#352013] bg-[linear-gradient(180deg,rgba(79,48,29,0.98)_0%,rgba(43,27,17,0.98)_8%,rgba(91,57,34,0.96)_9%,rgba(35,22,14,0.98)_100%),repeating-linear-gradient(90deg,transparent_0,rgba(185,132,82,0.12)_2px,transparent_5px,rgba(20,10,5,0.12)_9px,transparent_13px)] shadow-[0_24px_50px_rgba(32,18,8,0.32),inset_0_32px_70px_rgba(12,7,4,0.58)] transition-all duration-300 ${
           activeSlot ? "opacity-45 blur-[2px]" : "opacity-100"
         }`}
       >
-        {/* Top Wooden Shelf & Warm Integrated Sconce Light */}
-        <div className="px-6 pt-3 pb-2 border-b-[5px] border-[#4A2E1B] bg-[linear-gradient(180deg,#6E4B32,#523622)] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAD9BE]">
-          <span>VYBEX BOUTIQUE CLOSET</span>
-          <span>WHEEL UP → RIGHT · WHEEL DOWN → LEFT</span>
+        {/* Dark walnut rail shelf with restrained engraved branding */}
+        <div className="relative px-6 pt-4 pb-3 border-b-[5px] border-[#24150D] bg-[linear-gradient(180deg,rgba(102,66,40,0.98),rgba(49,31,20,0.98)),repeating-linear-gradient(90deg,transparent_0,rgba(212,158,103,0.08)_3px,transparent_7px)] flex items-center justify-between">
+          <span
+            className="font-display text-sm sm:text-base uppercase tracking-[0.28em] text-[#A88965]"
+            style={{ textShadow: "0 1px 0 #24150D, 0 -1px 0 rgba(225,188,145,0.2)" }}
+          >
+            VYBEX BOUTIQUE CLOSET
+          </span>
+          <span className="hidden sm:block font-mono text-[9px] uppercase tracking-[0.16em] text-[#CBB89E]">
+            CURATED FOR YOUR STYLE
+          </span>
         </div>
         <div
           aria-hidden="true"
@@ -253,7 +246,13 @@ export function VybexCloset({
             if (!draggingRailRef.current || !railScrollRef.current) return;
             const dx = e.clientX - railDragStartRef.current.x;
             if (Math.abs(dx) > 6) railDragStartRef.current.moved = true;
-            railScrollRef.current.scrollLeft = railDragStartRef.current.scrollLeft - dx;
+            if (railDragRafRef.current !== null) return;
+            const el = railScrollRef.current;
+            const nextScrollLeft = railDragStartRef.current.scrollLeft - dx;
+            railDragRafRef.current = requestAnimationFrame(() => {
+              el.scrollLeft = nextScrollLeft;
+              railDragRafRef.current = null;
+            });
           }}
           onPointerUp={() => {
             draggingRailRef.current = false;
@@ -277,7 +276,6 @@ export function VybexCloset({
             <div className="min-w-[820px] flex items-start gap-2 sm:gap-4 pt-0">
               {rackSlots.map((slot, idx) => {
                 const isDark = slot.colorCode === "black";
-                const isOversized = slot.fitCode === "oversized";
                 const isHovered = hoveredIdx === idx;
                 const isActive = activeSlot?.key === slot.key;
 
@@ -290,6 +288,8 @@ export function VybexCloset({
                   <button
                     key={slot.key}
                     type="button"
+                    data-garment-color={slot.colorCode}
+                    data-garment-fit="regular"
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onClick={() => openGarmentPopup(slot)}
                     aria-label={`Inspect ${slot.product.name} in ${slot.colorName} ${slot.fitName}`}
@@ -305,6 +305,8 @@ export function VybexCloset({
                   >
                     <svg
                       viewBox="0 0 180 280"
+                      data-garment-body-fill={isDark ? "#0A0A0A" : "#FFFFFF"}
+                      data-garment-collar-fill={isDark ? "#0A0A0A" : "#FFFFFF"}
                       className={`w-44 sm:w-48 h-64 sm:h-72 transition-all duration-300 ${
                         isHovered
                           ? "drop-shadow-[0_24px_26px_rgba(18,10,4,0.42)]"
@@ -319,8 +321,8 @@ export function VybexCloset({
                         </linearGradient>
                         <linearGradient id={`w-light-${idx}`} x1="0" y1="0" x2="1" y2="1">
                           <stop offset="0%" stopColor="#FFFFFF" />
-                          <stop offset="70%" stopColor="#FFFFFF" />
-                          <stop offset="100%" stopColor="#E6E7EB" />
+                          <stop offset="55%" stopColor="#FFFFFF" />
+                          <stop offset="100%" stopColor="#F1F3F5" />
                         </linearGradient>
                       </defs>
 
@@ -341,26 +343,17 @@ export function VybexCloset({
                       />
 
                       {/* Hanging T-Shirt Body */}
-                      {isOversized ? (
-                        <path
-                          d="M64 34 C76 42 104 42 116 34 L142 44 C154 50 164 62 172 90 L148 104 L138 86 L138 250 C138 254 134 257 129 257 L51 257 C46 257 42 254 42 250 L42 86 L32 104 L8 90 C16 62 26 50 38 44 Z"
-                          fill={isDark ? `url(#w-dark-${idx})` : `url(#w-light-${idx})`}
-                          stroke={isDark ? "#222222" : "rgba(10,10,12,0.16)"}
-                          strokeWidth="1"
-                        />
-                      ) : (
                         <path
                           d="M66 35 C76 43 104 43 114 35 L136 44 C148 50 156 60 164 84 L142 97 L134 82 L132 248 C132 252 128 255 123 255 L57 255 C52 255 48 252 48 248 L46 82 L38 97 L16 84 C24 60 32 50 44 44 Z"
                           fill={isDark ? `url(#w-dark-${idx})` : `url(#w-light-${idx})`}
                           stroke={isDark ? "#222222" : "rgba(10,10,12,0.16)"}
                           strokeWidth="1"
                         />
-                      )}
 
                       <path
                         d="M64 34 C74 52 106 52 116 34"
-                        fill={isDark ? "#050505" : "#E5E7EB"}
-                        stroke={isDark ? "#242424" : "#D4D5DD"}
+                        fill={isDark ? "#0A0A0A" : "#FFFFFF"}
+                        stroke={isDark ? "#0A0A0A" : "#E5E7EB"}
                         strokeWidth="1.5"
                       />
                       <path
@@ -379,7 +372,7 @@ export function VybexCloset({
 
                     <div className="bg-[#2B1B10]/90 text-[#F7EFE4] px-3 py-1.5 text-center border border-[#7D5B3E]/40">
                       <div className="font-mono text-[10px] uppercase tracking-wider">
-                        {slot.colorName} · {slot.fitCode === "oversized" ? "Oversized" : "Regular"}
+                        {slot.colorName} · Regular
                       </div>
                       <div className="font-mono text-[11px] font-bold text-[#EAD9BE]">
                         {formatMoney(slot.displayPriceMinor, currencySymbol, currencyCode)}
@@ -451,8 +444,7 @@ export function VybexCloset({
               </div>
 
               <div className="font-mono text-[10px] text-center text-[#5A3D28] uppercase">
-                {modalColor === "black" ? "Pure Black (#0A0A0A)" : "Pure White (#FFFFFF)"} ·{" "}
-                {modalFit === "oversized" ? "Oversized" : "Regular"}
+                {modalColor === "black" ? "Pure Black (#0A0A0A)" : "Pure White (#FFFFFF)"} · Regular
               </div>
             </div>
 
@@ -481,7 +473,11 @@ export function VybexCloset({
                 <div className="font-mono text-xl font-bold text-obsidian">
                   {formatMoney(
                     activeSlot.product.basePriceMinor +
-                      (modalFit === "oversized" ? 15000 : 0),
+                      (activeSlot.product.variants.find(
+                        (variant) =>
+                          variant.fit.code === modalFit &&
+                          variant.color.code === modalColor
+                      )?.fit.priceDeltaMinor ?? 0),
                     currencySymbol,
                     currencyCode
                   )}
@@ -513,21 +509,8 @@ export function VybexCloset({
 
                 <div>
                   <div className="font-mono text-[10px] uppercase text-steel mb-1.5">Fit</div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(["regular", "oversized"] as const).map((f) => (
-                      <button
-                        key={f}
-                        type="button"
-                        onClick={() => setModalFit(f)}
-                        className={`py-2 border font-mono text-xs uppercase ${
-                          modalFit === f
-                            ? "border-obsidian bg-acid-lime text-obsidian font-bold"
-                            : "border-border-light bg-bone text-obsidian"
-                        }`}
-                      >
-                        {f === "regular" ? "Regular" : "Oversized"}
-                      </button>
-                    ))}
+                  <div className="py-2 border border-acid-lime bg-acid-lime text-obsidian text-center font-mono text-xs uppercase font-bold">
+                    Regular
                   </div>
                 </div>
 

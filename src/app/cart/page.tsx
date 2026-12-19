@@ -76,15 +76,13 @@ export default function CartPage() {
                 >
                   <svg viewBox="0 0 80 90" className="w-14 h-16">
                     <path
-                      d={item.fitCode === "oversized"
-                        ? "M18 10 L32 7 Q40 15 48 7 L62 10 L78 24 L68 44 L56 36 L56 82 L24 82 L24 36 L12 44 L2 24 Z"
-                        : "M20 10 L32 7 Q40 14 48 7 L60 10 L74 22 L64 40 L54 32 L54 82 L26 82 L26 32 L16 40 L6 22 Z"}
+                      d="M20 10 L32 7 Q40 14 48 7 L60 10 L74 22 L64 40 L54 32 L54 82 L26 82 L26 32 L16 40 L6 22 Z"
                       fill={isDark ? "#0A0A0A" : "#FFFFFF"}
                       stroke={isDark ? "#FFFFFF" : "#0A0A0A"}
                       strokeWidth="2"
                     />
                     {item.customConfig.front.artwork.sourceType !== "none" && (
-                      <rect x="30" y="22" width="20" height="24" fill="none" stroke="#C8FF00" strokeDasharray="3 2" strokeWidth="1" />
+                      <rect x="30" y="22" width="20" height="24" fill="none" stroke="#5B8FCB" strokeDasharray="3 2" strokeWidth="1" />
                     )}
                   </svg>
                 </div>
@@ -92,7 +90,7 @@ export default function CartPage() {
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="font-display font-bold text-obsidian">{item.productName}</div>
                   <div className="text-xs font-mono text-ash">
-                    {item.colorName} · {item.fitName} · Size {item.sizeCode}
+                    {item.colorName} · Regular Fit · Size {item.sizeCode}
                   </div>
                   <div className="text-xs font-mono text-ash">SKU: {item.sku}</div>
                   <div className="flex flex-wrap gap-2 mt-1">

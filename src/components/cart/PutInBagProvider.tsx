@@ -196,7 +196,7 @@ function FoldingGarmentOverlay({
   const scale = phase === "lift" ? 0.92 : phase === "fold" ? 0.62 : 0.14;
   const opacity = phase === "drop" ? 0.15 : 1;
 
-  const bodyFill = isDark ? "#131317" : "#FAF9F6";
+  const bodyFill = isDark ? "#101827" : "#26364B";
   const seam = isDark ? "#353742" : "#CFCFD6";
 
   return (

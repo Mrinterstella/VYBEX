@@ -162,7 +162,7 @@ async function handleMutation(req: NextRequest) {
       case "createProduct": {
         const [colors, fits, sizes] = await Promise.all([
           prisma.garmentColor.findMany(),
-          prisma.fitType.findMany(),
+          prisma.fitType.findMany({ where: { active: true, code: "regular" } }),
           prisma.sizeOption.findMany(),
         ]);
         const product = await prisma.$transaction(async (tx) => {
@@ -237,7 +237,7 @@ async function handleMutation(req: NextRequest) {
       case "createColor": {
         const [products, fits, sizes, count] = await Promise.all([
           prisma.product.findMany(),
-          prisma.fitType.findMany(),
+          prisma.fitType.findMany({ where: { active: true, code: "regular" } }),
           prisma.sizeOption.findMany(),
           prisma.garmentColor.count(),
         ]);

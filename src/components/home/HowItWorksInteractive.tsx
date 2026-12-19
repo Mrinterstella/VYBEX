@@ -31,7 +31,7 @@ const DEMO_STICKERS: DemoSticker[] = [
 export function HowItWorksInteractive() {
   const [activeStep, setActiveStep] = useState<number>(1);
   const [demoColor, setDemoColor] = useState<"black" | "white">("black");
-  const [demoFit, setDemoFit] = useState<"Regular" | "Oversized">("Oversized");
+  const [demoFit] = useState<"Regular">("Regular");
   const [placedStickerIds, setPlacedStickerIds] = useState<string[]>(["crest"]);
   const [dragHoveringTee, setDragHoveringTee] = useState(false);
   const [previewAngle, setPreviewAngle] = useState<number>(0);
@@ -223,8 +223,8 @@ export function HowItWorksInteractive() {
                     className="relative w-48 h-56 transition-transform duration-300 ease-out"
                     style={{
                       transform: `rotateY(${
-                        activeStep === 3 ? previewAngle : demoFit === "Oversized" ? -6 : 6
-                      }deg) scale(${demoFit === "Oversized" ? 1.05 : 0.96})`,
+                        activeStep === 3 ? previewAngle : 6
+                      }deg) scale(0.96)`,
                       transformStyle: "preserve-3d",
                     }}
                   >
@@ -242,13 +242,13 @@ export function HowItWorksInteractive() {
                       <path
                         d="M72 20 C84 35, 136 35, 148 20 L196 42 L212 96 L176 106 L168 82 L168 220 L52 220 L52 82 L44 106 L8 96 L24 42 Z"
                         fill="url(#howTeeFill)"
-                        stroke={isDarkShirt ? "#2A2A2A" : "#E1E1E6"}
+                        stroke={isDarkShirt ? "#2A2A2A" : "#39485B"}
                         strokeWidth="2"
                       />
                       <path
                         d="M84 22 Q110 42 136 22"
                         fill="none"
-                        stroke={isDarkShirt ? "#272727" : "#E1E1E6"}
+                        stroke={isDarkShirt ? "#272727" : "#39485B"}
                         strokeWidth="3"
                       />
                     </svg>
@@ -289,20 +289,9 @@ export function HowItWorksInteractive() {
                       Every VYBEX garment begins in strict monochrome <strong>Pure Black</strong> or <strong>Pure White</strong> cotton with your choice of silhouette.
                     </p>
                     <div className="flex gap-2">
-                      {(["Regular", "Oversized"] as const).map((fit) => (
-                        <button
-                          key={fit}
-                          type="button"
-                          onClick={() => setDemoFit(fit)}
-                          className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold uppercase tracking-wider border ${
-                            demoFit === fit
-                              ? "bg-obsidian text-pearl border-obsidian"
-                              : "bg-white/80 text-obsidian border-border-light"
-                          }`}
-                        >
-                          {fit} Fit
-                        </button>
-                      ))}
+                      <div className="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold uppercase tracking-wider border border-acid-lime bg-acid-lime text-obsidian text-center">
+                        Regular Fit
+                      </div>
                     </div>
                   </div>
                 )}

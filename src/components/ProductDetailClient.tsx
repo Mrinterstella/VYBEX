@@ -17,7 +17,7 @@ interface VariantRow {
   stockQty: number;
   inStock: boolean;
   color: { id: string; code: string; name: string; hex: string; isDark: boolean };
-  fit: { id: string; code: string; name: string; description: string; priceDeltaMinor: number };
+  fit: { id: string; code: string; name: string; description: string; priceDeltaMinor: number; active: boolean };
   size: { id: string; code: string; name: string; priceDeltaMinor: number };
 }
 
@@ -69,7 +69,7 @@ export function ProductDetailClient({
   const fits = useMemo(() => {
     const map = new Map<string, VariantRow["fit"]>();
     product.variants.forEach((v) => map.set(v.fit.id, v.fit));
-    return Array.from(map.values());
+    return Array.from(map.values()).filter((fit) => fit.active && fit.code === "regular");
   }, [product.variants]);
 
   const sizes = useMemo(() => {
@@ -79,7 +79,7 @@ export function ProductDetailClient({
   }, [product.variants]);
 
   const [colorCode, setColorCode] = useState(colors[0]?.code ?? "black");
-  const [fitCode, setFitCode] = useState(fits[0]?.code ?? "regular");
+  const [fitCode, setFitCode] = useState<"regular">("regular");
   const [sizeCode, setSizeCode] = useState(sizes[1]?.code ?? sizes[0]?.code ?? "M");
   const [previewSide, setPreviewSide] = useState<PrintSide>("front");
   const [quantity, setQuantity] = useState(1);
@@ -124,7 +124,7 @@ export function ProductDetailClient({
       {
         productName: product.name,
         isDark,
-        fitCode: fitCode === "oversized" ? "oversized" : "regular",
+        fitCode,
         customConfig: blankConfig,
         sourceEl: stageContainerRef.current,
       },
@@ -182,7 +182,7 @@ export function ProductDetailClient({
           <div ref={stageContainerRef} className="h-[380px] sm:h-[460px] w-full my-2">
             <RealisticTeeStudio
               isDark={isDark}
-              fitCode={fitCode === "oversized" ? "oversized" : "regular"}
+              fitCode={fitCode}
               activeSide={previewSide}
               showPrintGuide
             />
@@ -280,29 +280,29 @@ export function ProductDetailClient({
             2. Fit Silhouette
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {fits.map((f) => {
-              const active = f.code === fitCode;
+            {fits.map((fit) => {
+              const active = fit.code === fitCode;
               return (
                 <button
-                  key={f.id}
+                  key={fit.id}
                   type="button"
-                  onClick={() => setFitCode(f.code)}
+                  onClick={() => setFitCode("regular")}
                   className={`p-3.5 border text-left transition-all ${
                     active
-                      ? "border-obsidian bg-obsidian text-off-white"
+                      ? "border-acid-lime bg-obsidian text-off-white"
                       : "border-border-light bg-white text-obsidian hover:border-obsidian"
                   }`}
                 >
                   <div className="flex items-center justify-between font-display font-bold text-sm">
-                    <span>{f.name}</span>
-                    {f.priceDeltaMinor > 0 && (
+                    <span>{fit.name}</span>
+                    {fit.priceDeltaMinor > 0 && (
                       <span className="font-mono text-xs text-acid-lime">
-                        +{formatMoney(f.priceDeltaMinor, currencySymbol, currencyCode)}
+                        +{formatMoney(fit.priceDeltaMinor, currencySymbol, currencyCode)}
                       </span>
                     )}
                   </div>
                   <p className={`text-xs mt-1 ${active ? "text-zinc-300" : "text-ash"}`}>
-                    {f.description}
+                    {fit.description}
                   </p>
                 </button>
               );

@@ -121,17 +121,17 @@ const STUDIO_STICKERS: Array<{ id: string; title: string; svg: string }> = [
   {
     id: "sticker-vybex-core",
     title: "VYBEX Telemetry",
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" fill="none" stroke="#C8FF00" stroke-width="4"/><text x="60" y="58" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="22">VYBEX</text><text x="60" y="80" text-anchor="middle" fill="#C8FF00" font-family="monospace" font-size="11">STUDIO // 01</text></svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" fill="none" stroke="#5B8FCB" stroke-width="4"/><text x="60" y="58" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="22">VYBEX</text><text x="60" y="80" text-anchor="middle" fill="#5B8FCB" font-family="monospace" font-size="11">STUDIO // 01</text></svg>`,
   },
   {
     id: "sticker-crosshair",
     title: "Chrome Crosshair",
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="#D4D7DF" stroke-width="3"/><line x1="60" y1="6" x2="60" y2="114" stroke="#C8FF00" stroke-width="2"/><line x1="6" y1="60" x2="114" y2="60" stroke="#C8FF00" stroke-width="2"/><circle cx="60" cy="60" r="10" fill="#C8FF00"/></svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="#D4D7DF" stroke-width="3"/><line x1="60" y1="6" x2="60" y2="114" stroke="#5B8FCB" stroke-width="2"/><line x1="6" y1="60" x2="114" y2="60" stroke="#5B8FCB" stroke-width="2"/><circle cx="60" cy="60" r="10" fill="#5B8FCB"/></svg>`,
   },
   {
     id: "sticker-meridian",
     title: "Studio Meridian",
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#FFFFFF" stroke-width="3"/><ellipse cx="60" cy="60" rx="22" ry="46" fill="none" stroke="#C8FF00" stroke-width="2.5"/><line x1="14" y1="60" x2="106" y2="60" stroke="#FFFFFF" stroke-width="2"/></svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#FFFFFF" stroke-width="3"/><ellipse cx="60" cy="60" rx="22" ry="46" fill="none" stroke="#5B8FCB" stroke-width="2.5"/><line x1="14" y1="60" x2="106" y2="60" stroke="#FFFFFF" stroke-width="2"/></svg>`,
   },
 ];
 
@@ -140,12 +140,10 @@ type StudioView = PrintSide | "full";
 export default function CustomizerCanvas({
   initialProductSlug,
   initialColorCode,
-  initialFitCode,
   initialSizeCode,
 }: {
   initialProductSlug?: string;
   initialColorCode?: string;
-  initialFitCode?: string;
   initialSizeCode?: string;
 }) {
   const router = useRouter();
@@ -184,16 +182,22 @@ export default function CustomizerCanvas({
   const [colorCode, setColorCode] = useState<"black" | "white">(
     initialColorCode === "white" ? "white" : "black"
   );
-  const [fitCode, setFitCode] = useState<"regular" | "oversized">(
-    initialFitCode === "oversized" ? "oversized" : "regular"
-  );
+  const [fitCode, setFitCode] = useState<"regular">("regular");
   const [sizeCode, setSizeCode] = useState(initialSizeCode || "M");
   const [quantity, setQuantity] = useState(1);
 
   // Studio view & mode
   const [studioView, setStudioView] = useState<StudioView>("front");
   const activeSide: PrintSide = studioView === "full" ? "front" : studioView;
-  const [visualMode, setVisualMode] = useState<GarmentVisualMode>("hologram");
+  const activeSideLabel =
+    activeSide === "leftSleeve"
+      ? "Left Sleeve"
+      : activeSide === "rightSleeve"
+        ? "Right Sleeve"
+        : activeSide === "front"
+          ? "Front"
+          : "Back";
+  const [visualMode, setVisualMode] = useState<GarmentVisualMode>("realistic");
   const [zoomScale, setZoomScale] = useState(1);
   const [resetCamSignal, setResetCamSignal] = useState(0);
   const [showCompareModal, setShowCompareModal] = useState(false);
@@ -243,7 +247,7 @@ export default function CustomizerCanvas({
   const [designFilter, setDesignFilter] = useState("");
   const [newTextCopy, setNewTextCopy] = useState("");
   const [newTextFont, setNewTextFont] = useState("Space Grotesk");
-  const [newTextColor, setNewTextColor] = useState("#C8FF00");
+  const [newTextColor, setNewTextColor] = useState("#5B8FCB");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [addingToCart, setAddingToCart] = useState(false);
@@ -307,7 +311,7 @@ export default function CustomizerCanvas({
           setShareToken(item.shareToken ?? null);
           if (item.productId) setSelectedProductId(item.productId);
           setColorCode(String(item.colorCode).toLowerCase().includes("w") ? "white" : "black");
-          setFitCode(String(item.fitCode).toLowerCase().includes("over") ? "oversized" : "regular");
+          setFitCode("regular");
           setSizeCode(item.sizeCode || "M");
           if (item.customConfig) {
             setRightsDeclared(Boolean(item.customConfig.rightsDeclared));
@@ -336,8 +340,7 @@ export default function CustomizerCanvas({
           if (target.productId) setSelectedProductId(target.productId);
           const cc = String(target.variant?.color?.code || "").toLowerCase();
           setColorCode(cc.includes("w") ? "white" : "black");
-          const fc = String(target.variant?.fit?.code || "").toLowerCase();
-          setFitCode(fc.includes("over") ? "oversized" : "regular");
+          setFitCode("regular");
           if (target.variant?.size?.code) setSizeCode(target.variant.size.code);
           if (target.quantity) setQuantity(target.quantity);
           if (target.customConfig) {
@@ -362,7 +365,7 @@ export default function CustomizerCanvas({
           const draft = JSON.parse(raw) as StudioReviewDraft;
           setSelectedProductId(draft.productId);
           setColorCode(draft.colorCode === "white" ? "white" : "black");
-          setFitCode(draft.fitCode === "oversized" ? "oversized" : "regular");
+          setFitCode("regular");
           setSizeCode(draft.sizeCode);
           setQuantity(draft.quantity);
           setRightsDeclared(Boolean(draft.customConfig.rightsDeclared));
@@ -847,7 +850,7 @@ export default function CustomizerCanvas({
       colorName: colorCode === "black" ? "Pure Black" : "Pure White",
       isDark: isDarkGarment,
       fitCode,
-      fitName: fitCode === "oversized" ? "Oversized Fit" : "Regular Fit",
+      fitName: "Regular Fit",
       sizeCode,
       quantity,
       unitPriceMinor,
@@ -1140,13 +1143,13 @@ export default function CustomizerCanvas({
   }
 
   return (
-    <div className="bg-[#FAF7F2] min-h-screen">
+    <div className="vybex-customizer bg-[#FAF7F2] min-h-screen">
       {/* Studio Top Bar */}
       <div className="border-b border-border-light bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#536174]">
                 VYBEX 3D Design Studio
               </div>
               <div className="flex items-center gap-2 mt-0.5">
@@ -1268,7 +1271,7 @@ export default function CustomizerCanvas({
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT: LARGE FULL-HEIGHT 3D GARMENT PREVIEW (7 cols) */}
-          <div className="lg:col-span-7 space-y-3 lg:sticky lg:top-20">
+          <div className="min-w-0 lg:col-span-7 space-y-3 lg:sticky lg:top-20">
             <div className="bg-white border border-border-light p-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1">
                 {(
@@ -1381,8 +1384,8 @@ export default function CustomizerCanvas({
                 canvasDropActive ? "ring-2 ring-blue-500" : ""
               } ${
                 visualMode === "hologram"
-                  ? "border-emerald-500/60 bg-charcoal text-pearl"
-                  : "border-border-light bg-[linear-gradient(180deg,#FFFFFF_0%,#F3EDE4_100%)] text-obsidian"
+                  ?                   "border-emerald-500/60 bg-charcoal text-pearl"
+                  : "border-[#C9D1DB] bg-[linear-gradient(180deg,#EEF1F5_0%,#E1E6EC_100%)] text-obsidian"
               }`}
             >
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider mb-2">
@@ -1545,7 +1548,7 @@ export default function CustomizerCanvas({
             </div>
 
             {/* Synchronized 4-Surface Strip */}
-            <div className="grid grid-cols-4 gap-2 bg-white border border-border-light p-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white border border-border-light p-3">
               {(["front", "back", "leftSleeve", "rightSleeve"] as PrintSide[]).map((surf) => {
                 const count = layers.filter((l) => l.surface === surf && l.visible).length;
                 return (
@@ -1562,17 +1565,17 @@ export default function CustomizerCanvas({
                     <div className="font-bold">
                       {surf === "leftSleeve" ? "L Sleeve" : surf === "rightSleeve" ? "R Sleeve" : surf}
                     </div>
-                    <div className="text-[9px] opacity-80">{count} layer(s)</div>
+                    <div className="text-[10px]">{count} layer(s)</div>
                   </button>
                 );
               })}
             </div>
 
             {/* Quality Checker */}
-            <div className="bg-white border border-border-light p-4 space-y-2 text-xs">
-              <div className="flex justify-between font-mono font-bold uppercase text-obsidian">
-                <span>Print Quality Check ({activeSide})</span>
-                <span className="text-ash font-normal">
+            <div className="min-w-0 bg-white border border-border-light p-4 space-y-2 text-xs">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono font-bold uppercase text-obsidian">
+                <span className="min-w-0">{`Print Quality Check (${activeSideLabel})`}</span>
+                <span className="ml-auto whitespace-nowrap text-ash font-normal">
                   {surfaceQualityReport.dpi.effectiveDpi} DPI · Roll {prodSettings.dtfRollWidthCm} cm
                 </span>
               </div>
@@ -1589,7 +1592,7 @@ export default function CustomizerCanvas({
           </div>
 
           {/* RIGHT: ORGANIZED EDITING WORKBENCH (5 cols) */}
-          <div className="lg:col-span-5 space-y-4 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
+          <div className="min-w-0 lg:col-span-5 space-y-4 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
             {/* Garment Selector (Pure Black / Pure White ONLY) */}
             <div className="bg-white border border-border-light p-5 space-y-3">
               <div className="font-mono text-xs uppercase font-bold text-obsidian">
@@ -1602,6 +1605,7 @@ export default function CustomizerCanvas({
                       key={c}
                       type="button"
                       onClick={() => setColorCode(c)}
+                      aria-pressed={colorCode === c}
                       className={`flex-1 py-2 border font-mono text-[11px] uppercase ${
                         colorCode === c
                           ? "border-obsidian bg-obsidian text-pearl font-bold"
@@ -1613,28 +1617,18 @@ export default function CustomizerCanvas({
                   ))}
                 </div>
                 <div className="flex gap-1.5">
-                  {(["regular", "oversized"] as const).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setFitCode(f)}
-                      className={`flex-1 py-2 border font-mono text-[11px] uppercase ${
-                        fitCode === f
-                          ? "border-obsidian bg-acid-lime text-obsidian font-bold"
-                          : "border-border-light bg-bone text-obsidian"
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
+                  <div className="flex-1 py-2 border border-acid-lime bg-acid-lime text-obsidian text-center font-mono text-[11px] uppercase font-bold">
+                    Regular
+                  </div>
                 </div>
               </div>
-              <div className="grid grid-cols-6 gap-1.5 items-center">
+              <div className="grid grid-cols-5 gap-1.5">
                 {["S", "M", "L", "XL", "XXL"].map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setSizeCode(s)}
+                    aria-pressed={sizeCode === s}
                     className={`py-2 border font-mono text-xs font-bold ${
                       sizeCode === s
                         ? "border-obsidian bg-obsidian text-pearl"
@@ -1644,16 +1638,19 @@ export default function CustomizerCanvas({
                     {s}
                   </button>
                 ))}
+              </div>
+              <label className="flex items-center justify-between gap-3 border-t border-border-light pt-2 font-mono text-[11px] uppercase text-obsidian">
+                Quantity
                 <input
                   type="number"
                   min={1}
                   max={200}
                   value={quantity}
                   onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                  className="border border-border-light bg-bone py-2 px-1 text-center font-mono text-xs"
+                  className="w-24 border border-border-light bg-pearl py-2 px-2 text-center font-mono text-xs text-obsidian"
                   aria-label="Quantity"
                 />
-              </div>
+              </label>
             </div>
 
             {/* Editor Tabs */}
@@ -1672,7 +1669,7 @@ export default function CustomizerCanvas({
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTab(t.id as typeof activeTab)}
-                      className={`py-2.5 font-mono text-[9px] uppercase flex flex-col items-center justify-center gap-0.5 border-b-2 ${
+                      className={`min-w-0 px-1 py-2.5 font-mono text-[10px] leading-tight uppercase flex flex-col items-center justify-center gap-1 border-b-2 ${
                         activeTab === t.id
                           ? "border-obsidian bg-obsidian text-pearl font-bold"
                           : "border-transparent text-ash hover:text-obsidian"
@@ -1685,7 +1682,7 @@ export default function CustomizerCanvas({
                 })}
               </div>
 
-              <div className="p-4 space-y-4">
+              <div className="min-w-0 p-4 space-y-4">
                 {replaceTargetId && (
                   <div className="bg-blue-50 border border-blue-400 text-blue-900 px-3 py-2 text-xs font-mono flex items-center justify-between">
                     <span>Replacing selected design (position &amp; size preserved)</span>
@@ -1697,7 +1694,7 @@ export default function CustomizerCanvas({
 
                 {activeTab === "collection" && (
                   <div className="space-y-3">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#7D5B3E] font-bold">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#8494A8] font-bold">
                       VYBEX PRE-DESIGNED COLLECTION &amp; UPLOAD
                     </div>
                     <input
@@ -1710,18 +1707,18 @@ export default function CustomizerCanvas({
                     />
                     <label
                       htmlFor="studio-upload-input"
-                      className="flex items-center justify-center gap-2 border-2 border-dashed border-border-light hover:border-obsidian p-3 cursor-pointer font-mono text-xs"
+                      className="flex min-w-0 items-center justify-center gap-2 border-2 border-dashed border-border-light hover:border-obsidian p-3 cursor-pointer font-mono text-xs text-obsidian text-center"
                     >
                       <Upload className="w-4 h-4" />
-                      {uploading ? "Inspecting…" : `Upload Artwork (${activeSide})`}
+                      {uploading ? "Inspecting…" : `Upload Artwork (${activeSideLabel})`}
                     </label>
                     {uploadError && <p className="text-xs text-red-700">{uploadError}</p>}
 
-                    <div className="flex gap-2">
+                    <div className="flex min-w-0 gap-2">
                       <select
                         value={collectionCat}
                         onChange={(e) => setCollectionCat(e.target.value)}
-                        className="border border-border-light bg-bone px-2 py-1.5 text-xs flex-1"
+                        className="min-w-0 border border-border-light bg-pearl px-2 py-1.5 text-xs text-obsidian flex-1"
                       >
                         {PRE_DESIGNED_CATEGORIES.map((c) => (
                           <option key={c} value={c}>
@@ -1734,13 +1731,13 @@ export default function CustomizerCanvas({
                         value={designFilter}
                         onChange={(e) => setDesignFilter(e.target.value)}
                         placeholder="Search…"
-                        className="border border-border-light bg-bone px-2 py-1.5 text-xs w-28"
+                        className="w-28 shrink-0 border border-border-light bg-pearl px-2 py-1.5 text-xs text-obsidian placeholder:text-[#536174]"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5 max-h-60 overflow-y-auto">
                       {filteredDesigns.map((d) => (
-                        <div key={d.id} className="border border-border-light bg-bone p-2 space-y-1.5">
+                        <div key={d.id} className="min-w-0 border border-border-light bg-pearl p-2 space-y-1.5">
                           <div
                             draggable
                             onDragStart={(e) =>
@@ -1769,7 +1766,7 @@ export default function CustomizerCanvas({
                 {activeTab === "stickers" && (
                   <div className="space-y-3">
                     <p className="text-xs text-ash">
-                      Drag onto the 3D garment or click to add an independent sticker to {activeSide}.
+                      Drag onto the 3D garment or click to add an independent sticker to {activeSideLabel}.
                     </p>
                     <div className="grid grid-cols-3 gap-2">
                       {STUDIO_STICKERS.map((st) => (
@@ -1824,7 +1821,7 @@ export default function CustomizerCanvas({
                       onClick={handleAddTextLayer}
                       className="w-full py-2.5 bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider"
                     >
-                      Add Text Layer ({activeSide})
+                      Add Text Layer ({activeSideLabel})
                     </button>
                   </div>
                 )}

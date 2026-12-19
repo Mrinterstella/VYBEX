@@ -24,7 +24,7 @@ export default function BulkOrdersPage() {
             {[
               ["Minimum 25 pieces", "No heavy MOQ — small-run friendly production."],
               ["Roll-based DTF efficiency", "Gang-sheeting means lower cost per print on large runs."],
-              ["Regular & Oversized", "Mix fits and sizes freely within a single order."],
+              ["Regular Fit", "Choose sizes within one consistent fit."],
               ["Both sides printed", "Front and back DTF layouts handled independently."],
               ["WhatsApp-confirmed", "Every job is personally reviewed before print. No surprises."],
             ].map(([title, body]) => (
@@ -43,7 +43,7 @@ export default function BulkOrdersPage() {
             <ul className="list-disc list-inside space-y-1 text-xs">
               <li>Total piece count</li>
               <li>Colour split (Black / White)</li>
-              <li>Fit mix (Regular / Oversized)</li>
+              <li>Regular Fit</li>
               <li>Size breakdown (S / M / L / XL / XXL)</li>
               <li>Print sides required (Front, Back, or Both)</li>
               <li>Estimated print dimensions</li>

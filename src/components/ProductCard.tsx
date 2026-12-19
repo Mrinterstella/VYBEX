@@ -47,7 +47,7 @@ export function ProductCard(props: ProductCardProps) {
                 width="32"
                 height="40"
                 fill="none"
-                stroke="#C8FF00"
+                stroke="#5B8FCB"
                 strokeDasharray="3 2"
                 strokeWidth="1.2"
               />
@@ -74,7 +74,7 @@ export function ProductCard(props: ProductCardProps) {
 
           <div className="flex items-center justify-between text-[10px] font-mono text-steel">
             <span>BLACK / PEARL WHITE</span>
-            <span>REGULAR / OVERSIZED · S–XXL</span>
+            <span>REGULAR FIT · S–XXL</span>
           </div>
         </div>
 

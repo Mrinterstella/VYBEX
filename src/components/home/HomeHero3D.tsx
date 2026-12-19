@@ -8,7 +8,7 @@ import type { PrintSide } from "@/lib/types";
 
 export function HomeHero3D() {
   const [isDark, setIsDark] = useState(true);
-  const [fitCode, setFitCode] = useState<"regular" | "oversized">("oversized");
+  const [fitCode] = useState<"regular">("regular");
   const [side, setSide] = useState<PrintSide>("front");
 
   return (
@@ -30,7 +30,7 @@ export function HomeHero3D() {
             </h1>
 
             <p className="text-base sm:text-lg text-ash max-w-xl leading-relaxed">
-              Explore our <strong className="text-obsidian">Regular &amp; Oversized</strong>{" "}
+              Explore our <strong className="text-obsidian">Regular Fit</strong>{" "}
               cotton tees in interactive 3D. Place front &amp; back artwork with live DPI
               inspection and direct WhatsApp studio confirmation.
             </p>
@@ -54,7 +54,7 @@ export function HomeHero3D() {
             <div className="grid grid-cols-3 gap-4 pt-3 border-t border-border-light max-w-md font-mono text-[11px]">
               <div>
                 <div className="text-steel uppercase">Silhouettes</div>
-                <div className="font-bold text-obsidian mt-0.5">Regular / Oversized</div>
+                <div className="font-bold text-obsidian mt-0.5">Regular Fit</div>
               </div>
               <div>
                 <div className="text-steel uppercase">Colourways</div>
@@ -116,20 +116,9 @@ export function HomeHero3D() {
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  {(["regular", "oversized"] as const).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setFitCode(f)}
-                      className={`px-3 py-1.5 font-mono text-[11px] uppercase border transition-colors ${
-                        fitCode === f
-                          ? "border-obsidian bg-acid-lime text-obsidian font-bold"
-                          : "border-border-light bg-white text-obsidian"
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
+                  <div className="px-3 py-1.5 font-mono text-[11px] uppercase border border-acid-lime bg-acid-lime text-obsidian font-bold">
+                    Regular
+                  </div>
                 </div>
 
                 <button

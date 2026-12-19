@@ -45,6 +45,7 @@ const ANGLE_MAP: Record<GarmentAnglePreset, number> = {
   back: Math.PI,
   left: Math.PI / 2,
 };
+const DEFAULT_CAMERA_DISTANCE = 3.15;
 
 function createJerseyBumpTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -65,8 +66,26 @@ function createJerseyBumpTexture(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(18, 20);
+  tex.repeat.set(8, 10);
   return tex;
+}
+
+function createGarmentShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const gradient = ctx.createRadialGradient(64, 32, 4, 64, 32, 62);
+    gradient.addColorStop(0, "rgba(25, 30, 38, 0.24)");
+    gradient.addColorStop(0.55, "rgba(25, 30, 38, 0.11)");
+    gradient.addColorStop(1, "rgba(25, 30, 38, 0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 function sampleTorsoPoint(
@@ -82,10 +101,11 @@ function sampleTorsoPoint(
   const cosT = Math.cos(th);
   const sinT = Math.sin(th);
 
+  const shoulderT = THREE.MathUtils.smoothstep(v, 0.78, 1);
   const widthScale = isOversized
     ? 1.01 - v * 0.02 + (v > 0.7 ? (v - 0.7) * 0.17 : 0)
     : 1.0 - Math.sin(v * Math.PI) * 0.065 + (v > 0.7 ? (v - 0.7) * 0.18 : 0);
-  const neckTaper = v > 0.87 ? 1 - ((v - 0.87) / 0.13) * 0.55 : 1;
+  const neckTaper = THREE.MathUtils.lerp(1, 0.45, shoulderT);
 
   const rx = baseW * widthScale * neckTaper;
   const rz = baseD * (0.94 + 0.075 * Math.sin(v * Math.PI));
@@ -96,7 +116,10 @@ function sampleTorsoPoint(
   if (sinT > 0 && v > 0.36 && v < 0.86) {
     z += sinT * Math.sin(((v - 0.36) / 0.5) * Math.PI) * 0.025;
   }
-  const fold = Math.sin(th * 6 + v * 3.5) * (1 - v) * (isOversized ? 0.009 : 0.0055);
+  const fold =
+    (Math.sin(th * 5 + v * 5) * 0.65 + Math.sin(th * 9 - v * 3) * 0.35) *
+    (1 - v) *
+    (isOversized ? 0.02 : 0.016);
   x += cosT * fold;
   z += sinT * fold;
 
@@ -151,22 +174,22 @@ function sampleSleevePoint(
   side: -1 | 1,
   outset = 0
 ): { x: number; y: number; z: number } {
-  const len = isOversized ? 0.42 : 0.34;
+  const len = isOversized ? 0.42 : 0.28;
   const rRootY = isOversized ? 0.175 : 0.15;
   const rRootZ = isOversized ? 0.165 : 0.14;
-  const rCuffY = isOversized ? 0.145 : 0.118;
-  const rCuffZ = isOversized ? 0.138 : 0.112;
+  const rCuffY = isOversized ? 0.145 : 0.128;
+  const rCuffZ = isOversized ? 0.138 : 0.121;
 
   // Root tucked cleanly inside torso shoulder armhole to guarantee zero underarm/shoulder gap
-  const rootX = side * (isOversized ? 0.39 : 0.33);
-  const rootY = isOversized ? 0.335 : 0.355;
+  const rootX = side * (isOversized ? 0.39 : 0.29);
+  const rootY = isOversized ? 0.335 : 0.22;
 
   const radY = THREE.MathUtils.lerp(rRootY, rCuffY, t) + outset;
   const radZ = THREE.MathUtils.lerp(rRootZ, rCuffZ, t) + outset;
   const along = t * len;
 
   const cx = rootX + side * along * 0.88;
-  const cy = rootY - along * 0.48 - t * t * 0.032;
+  const cy = rootY - along * 0.2 - t * t * 0.025;
 
   const cosA = Math.cos(th);
   const sinA = Math.sin(th);
@@ -175,7 +198,7 @@ function sampleSleevePoint(
   const shoulderContour = t < 0.22 && cosA > 0 ? (1 - t / 0.22) * cosA * 0.025 : 0;
 
   return {
-    x: cx - side * ly * 0.34,
+    x: cx - side * ly * 0.12,
     y: cy + ly * 0.92 + shoulderContour,
     z: sinA * radZ,
   };
@@ -212,6 +235,33 @@ function buildDrapedSleeve(isOversized: boolean, side: -1 | 1): THREE.BufferGeom
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
+}
+
+function buildSleeveCuffSeam(isOversized: boolean, side: -1 | 1): THREE.TubeGeometry {
+  const points = Array.from({ length: 48 }, (_, index) =>
+    sampleSleevePoint(0.985, (index / 48) * Math.PI * 2, isOversized, side, 0.001)
+  ).map((point) => new THREE.Vector3(point.x, point.y, point.z));
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 64, 0.0035, 5, true);
+}
+
+function buildBottomHemSeam(isOversized: boolean): THREE.TubeGeometry {
+  const points = Array.from({ length: 64 }, (_, index) =>
+    sampleTorsoPoint(index / 64, 0.018, isOversized)
+  ).map((point) => new THREE.Vector3(point.x, point.y, point.z));
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 80, 0.004, 5, true);
+}
+
+function buildSideSeam(isOversized: boolean, u: number): THREE.TubeGeometry {
+  const points = Array.from({ length: 42 }, (_, index) => {
+    const point = sampleTorsoPoint(u, THREE.MathUtils.lerp(0.06, 0.82, index / 41), isOversized);
+    const length = Math.hypot(point.x, point.z) || 1;
+    return new THREE.Vector3(
+      point.x + (point.x / length) * 0.002,
+      point.y,
+      point.z + (point.z / length) * 0.002
+    );
+  });
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 48, 0.0025, 5, false);
 }
 
 function buildCurvedChestPatch(side: "front" | "back", isOversized: boolean): THREE.BufferGeometry {
@@ -359,7 +409,7 @@ async function paintSurfaceTexture(params: {
     if (layer.kind === "text" && layer.text?.trim()) {
       const px = Math.max(22, Math.round(((layer.fontSizeCm ?? 3.2) / zoneHeightCm) * H));
       ctx.font = `${layer.fontWeight ?? 700} ${px}px "${layer.fontFamily || "Space Grotesk"}", sans-serif`;
-      ctx.fillStyle = visualMode === "hologram" ? "#EFF6FF" : layer.colorHex || "#C8FF00";
+      ctx.fillStyle = visualMode === "hologram" ? "#EFF6FF" : layer.colorHex || "#B7F34A";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       if (visualMode === "realistic") {
@@ -470,7 +520,7 @@ export function Continuous3DStudioGarment({
 
   const targetRotRef = useRef({ y: 0, x: 0.06 });
   const currentRotRef = useRef({ y: 0, x: 0.06 });
-  const targetZoomRef = useRef(2.75);
+  const targetZoomRef = useRef(DEFAULT_CAMERA_DISTANCE);
   const draggingRef = useRef(false);
   const dragStickerRef = useRef<{ layerId: string; surface: PrintSide } | null>(null);
   const lastPtrRef = useRef({ x: 0, y: 0 });
@@ -491,7 +541,7 @@ export function Continuous3DStudioGarment({
   } | null>(null);
 
   const garmentMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
-  const wireMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
+  const wireMatRef = useRef<THREE.LineSegments | null>(null);
 
   useEffect(() => {
     targetRotRef.current.y = ANGLE_MAP[targetAngle];
@@ -510,7 +560,7 @@ export function Continuous3DStudioGarment({
 
   useEffect(() => {
     targetRotRef.current = { y: ANGLE_MAP[targetAngle], x: 0.06 };
-    targetZoomRef.current = 2.75;
+    targetZoomRef.current = DEFAULT_CAMERA_DISTANCE;
   }, [resetSignal, targetAngle]);
 
   useEffect(() => {
@@ -531,7 +581,7 @@ export function Continuous3DStudioGarment({
 
     const w = Math.max(260, container.clientWidth);
     const h = Math.max(260, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(w, h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -540,54 +590,86 @@ export function Continuous3DStudioGarment({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 20);
-    camera.position.set(0, 0.02, 2.75);
+    camera.position.set(0, 0.02, DEFAULT_CAMERA_DISTANCE);
+    const shadowTexture = createGarmentShadowTexture();
+    const shadowGeometry = new THREE.PlaneGeometry(1.25, 0.52);
+    const shadowMaterial = new THREE.MeshBasicMaterial({
+      map: shadowTexture,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const softShadow = new THREE.Mesh(shadowGeometry, shadowMaterial);
+    softShadow.rotation.x = -Math.PI / 2;
+    softShadow.position.set(0, -0.652, 0);
+    softShadow.renderOrder = 1;
+    scene.add(softShadow);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xe0d8cc, 1.25);
-    const key = new THREE.DirectionalLight(0xffffff, 1.45);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xd5d9df, 1.45);
+    const key = new THREE.DirectionalLight(0xffffff, 1.7);
     key.position.set(2.2, 2.6, 3.0);
-    const rim = new THREE.DirectionalLight(0xf3f4f6, 0.85);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.55);
+    fill.position.set(-1.8, 0.3, 2.7);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.05);
     rim.position.set(-2.4, 1.4, -2.5);
-    scene.add(hemi, key, rim);
+    scene.add(hemi, key, fill, rim);
 
     const group = new THREE.Group();
     scene.add(group);
 
-    const isOversized = fitCode === "oversized";
+    const isOversized = false;
     const bumpTex = createJerseyBumpTexture();
     const garmentMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color("#0A0A0A"),
-      roughness: 0.86,
-      sheen: 0.45,
-      sheenRoughness: 0.72,
+      color: new THREE.Color("#17191D"),
+      roughness: 0.96,
+      sheen: 0.38,
+      sheenRoughness: 0.8,
       bumpMap: bumpTex,
-      bumpScale: 0.0022,
+      bumpScale: 0.0045,
       transparent: false,
       opacity: 1,
       side: THREE.DoubleSide,
     });
     garmentMatRef.current = garmentMat;
 
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.15,
-    });
-    wireMatRef.current = wireMat;
-
     const torsoGeo = buildSculptedTorso(isOversized);
     const slvGeoL = buildDrapedSleeve(isOversized, -1);
     const slvGeoR = buildDrapedSleeve(isOversized, 1);
-    const collarGeo = new THREE.TorusGeometry(isOversized ? 0.172 : 0.156, 0.021, 14, 42);
-    collarGeo.rotateX(Math.PI / 2 + 0.16);
-    collarGeo.translate(0, 0.515, 0.014);
+    const cuffSeamGeoL = buildSleeveCuffSeam(isOversized, -1);
+    const cuffSeamGeoR = buildSleeveCuffSeam(isOversized, 1);
+    const hemSeamGeo = buildBottomHemSeam(isOversized);
+    const sideSeamGeoL = buildSideSeam(isOversized, 0);
+    const sideSeamGeoR = buildSideSeam(isOversized, 0.5);
+    const collarGeo = new THREE.TorusGeometry(0.164, 0.019, 18, 64);
+    collarGeo.rotateX(Math.PI / 2);
+    collarGeo.translate(0, 0.512, 0.012);
+    const collarStitchGeo = new THREE.TorusGeometry(0.148, 0.0035, 6, 64);
+    collarStitchGeo.rotateX(Math.PI / 2);
+    collarStitchGeo.translate(0, 0.512, 0.012);
+    const holoEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(torsoGeo, 32),
+      new THREE.LineBasicMaterial({
+        color: 0x10b981,
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+      })
+    );
+    holoEdges.visible = false;
+    wireMatRef.current = holoEdges;
 
     group.add(
       new THREE.Mesh(torsoGeo, garmentMat),
-      new THREE.Mesh(torsoGeo, wireMat),
       new THREE.Mesh(slvGeoL, garmentMat),
       new THREE.Mesh(slvGeoR, garmentMat),
-      new THREE.Mesh(collarGeo, garmentMat)
+      new THREE.Mesh(collarGeo, garmentMat),
+      new THREE.Mesh(collarStitchGeo, garmentMat),
+      new THREE.Mesh(cuffSeamGeoL, garmentMat),
+      new THREE.Mesh(cuffSeamGeoR, garmentMat),
+      new THREE.Mesh(hemSeamGeo, garmentMat),
+      new THREE.Mesh(sideSeamGeoL, garmentMat),
+      new THREE.Mesh(sideSeamGeoR, garmentMat),
+      holoEdges
     );
 
     const makeTex = (cw: number, ch: number) => {
@@ -679,7 +761,13 @@ export function Continuous3DStudioGarment({
       torsoGeo.dispose();
       slvGeoL.dispose();
       slvGeoR.dispose();
+      cuffSeamGeoL.dispose();
+      cuffSeamGeoR.dispose();
+      hemSeamGeo.dispose();
+      sideSeamGeoL.dispose();
+      sideSeamGeoR.dispose();
       collarGeo.dispose();
+      collarStitchGeo.dispose();
       frontPatch.dispose();
       backPatch.dispose();
       leftPatch.dispose();
@@ -689,8 +777,15 @@ export function Continuous3DStudioGarment({
       leftMat.dispose();
       rightMat.dispose();
       bumpTex.dispose();
+      shadowGeometry.dispose();
+      shadowMaterial.dispose();
+      shadowTexture.dispose();
       garmentMat.dispose();
-      wireMat.dispose();
+      if (wireMatRef.current) {
+        wireMatRef.current.geometry.dispose();
+        (wireMatRef.current.material as THREE.Material).dispose();
+        wireMatRef.current = null;
+      }
       frontT.tex.dispose();
       backT.tex.dispose();
       leftT.tex.dispose();
@@ -714,8 +809,8 @@ export function Continuous3DStudioGarment({
       mat.opacity = 0.52;
       wire.visible = true;
     } else {
-      mat.color.set(isDark ? "#0A0A0A" : "#FFFFFF");
-      mat.sheenColor = new THREE.Color(isDark ? "#333333" : "#FFFFFF");
+      mat.color.set(isDark ? "#17191D" : "#F7F7F3");
+      mat.sheenColor = new THREE.Color(isDark ? "#41454B" : "#FFFFFF");
       mat.transparent = false;
       mat.opacity = 1;
       wire.visible = false;
@@ -806,9 +901,10 @@ export function Continuous3DStudioGarment({
       }
     }
 
-    syncAll();
+    const rafId = requestAnimationFrame(syncAll);
     return () => {
       cancelled = true;
+      cancelAnimationFrame(rafId);
     };
   }, [layers, selectedLayerId, visualMode, isDark, activeGuide]);
 

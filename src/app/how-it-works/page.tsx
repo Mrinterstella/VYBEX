@@ -28,7 +28,7 @@ export default async function HowItWorksPage() {
       {[
         {
           n: "01", title: "Design in the Customizer",
-          body: "Select your garment (Regular or Oversized fit, Black or White colour, size S–XXL). Use the Front / Back switching canvas to place artwork from our library or upload your own. Add custom text layers. Drag, resize, and rotate each element freely.",
+          body: "Select your Regular Fit garment (Pure Black or Pure White, size S–XXL). Use the Front / Back switching canvas to place artwork from our library or upload your own. Add custom text layers. Drag, resize, and rotate each element freely.",
         },
         {
           n: "02", title: "Artwork Quality Inspection",

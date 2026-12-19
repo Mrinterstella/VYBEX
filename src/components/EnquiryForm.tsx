@@ -179,7 +179,7 @@ export function EnquiryForm({
           className="w-full border border-border-light bg-bone px-3 py-2.5 text-sm focus:outline-none focus:border-obsidian"
           placeholder={
             type === "BULK"
-              ? "Share fit mix (Regular / Oversized), colors (Black / White), size breakdown, front/back DTF print dimensions, and timeline..."
+              ? "Share Regular Fit colors (Pure Black / Pure White), size breakdown, front/back DTF print dimensions, and timeline..."
               : "How can our team help?"
           }
         />

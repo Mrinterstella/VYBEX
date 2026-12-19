@@ -29,7 +29,7 @@ export async function getPublicCatalog() {
       orderBy: { sortOrder: "asc" },
     }),
     prisma.fitType.findMany({
-      where: { active: true },
+      where: { active: true, code: "regular" },
       orderBy: { sortOrder: "asc" },
     }),
     prisma.sizeOption.findMany({
@@ -37,6 +37,7 @@ export async function getPublicCatalog() {
       orderBy: { sortOrder: "asc" },
     }),
     prisma.sizeMeasurement.findMany({
+      where: { fit: { code: "regular" } },
       include: { fit: true, size: true },
       orderBy: [{ fit: { sortOrder: "asc" } }, { size: { sortOrder: "asc" } }],
     }),
@@ -49,7 +50,12 @@ export async function getPublicCatalog() {
   ]);
 
   return {
-    products,
+    products: products.map((product) => ({
+      ...product,
+      variants: product.variants.filter(
+        (variant) => variant.fit.code === "regular"
+      ),
+    })),
     colors,
     fits,
     sizes,

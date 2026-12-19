@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shop — Custom Cotton T-Shirts",
-  description: "Browse all VYBEX custom T-shirts. Regular and Oversized fits in Obsidian Black and Off-White. Personalise with front & back DTF printing.",
+  description: "Browse VYBEX Regular Fit T-shirts in Pure Black and Pure White. Personalise with front & back DTF printing.",
 };
 
 export default async function ShopPage() {
@@ -32,7 +32,7 @@ export default async function ShopPage() {
         <div className="font-mono text-xs uppercase tracking-[0.2em] text-ash mb-2">VYBEX Studio</div>
         <h1 className="font-display text-5xl font-bold text-obsidian">Shop All Tees</h1>
         <p className="mt-3 text-ash max-w-2xl">
-          Cotton-based streetwear blanks available in Regular and Oversized fits, Obsidian Black and Off-White Bone. All prices are configurable placeholders — confirmed on WhatsApp before payment.
+          Regular Fit cotton streetwear blanks in Pure Black and Pure White. All prices are configurable placeholders — confirmed on WhatsApp before payment.
         </p>
       </div>
 

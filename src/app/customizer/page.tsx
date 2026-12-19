@@ -5,7 +5,7 @@ import CustomizerCanvas from "@/components/CustomizerCanvas";
 export const metadata: Metadata = {
   title: "Interactive T-Shirt Customizer",
   description:
-    "Design your custom VYBEX T-shirt with front and back artwork, live DTF DPI inspection, custom text, and Regular or Oversized fit selection.",
+    "Design your custom Regular Fit VYBEX T-shirt with front and back artwork, live DTF DPI inspection, custom text and size selection.",
 };
 
 interface PageProps {
@@ -31,7 +31,6 @@ export default async function CustomizerPage({ searchParams }: PageProps) {
       <CustomizerCanvas
         initialProductSlug={params.product}
         initialColorCode={params.color}
-        initialFitCode={params.fit}
         initialSizeCode={params.size}
       />
     </Suspense>

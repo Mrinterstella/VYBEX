@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "measure:vitals": "node scripts/measure-vitals.cjs",
     "backup:db": "node scripts/backup-db.mjs"
   },
   "dependencies": {
@@ -25,14 +26,14 @@
     "clsx": "^2.1.1",
     "jose": "^6.0.8",
     "lucide-react": "^0.474.0",
-    "next": "15.1.6",
+    "next": "^15.5.29",
     "prisma": "^6.3.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "sharp": "^0.33.5",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^3.0.1",
     "three": "^0.172.0",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.50.0",

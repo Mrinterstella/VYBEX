@@ -202,7 +202,7 @@ async function main() {
       name: "VYBEX Studio Custom Tee",
       subtitle: "Cotton-based blank engineered for roll-based DTF front & back printing.",
       description:
-        "Our flagship custom streetwear canvas. Available in Obsidian Black and Off-White Bone across Regular and Oversized silhouettes. Exact fabric GSM and cotton composition percentage remain configurable in Admin once supplier batch testing is confirmed.",
+        "Our flagship custom streetwear canvas. Available in Pure Black and Pure White in Regular Fit. Exact fabric GSM and cotton composition percentage remain configurable in Admin once supplier batch testing is confirmed.",
       category: "Custom T-Shirts",
       basePriceMinor: 99900,
       featured: true,
@@ -220,7 +220,7 @@ async function main() {
     {
       slug: "vybex-minimal-blank-tee",
       name: "VYBEX Core Street Blank",
-      subtitle: "Clean unprinted or subtle chest-mark cotton tee in Regular or Oversized fit.",
+      subtitle: "Clean unprinted or subtle chest-mark Regular Fit cotton tee.",
       description:
         "Architectural streetwear proportions ready as an essential blank or custom left-chest DTF emblem piece.",
       category: "Core Blanks",

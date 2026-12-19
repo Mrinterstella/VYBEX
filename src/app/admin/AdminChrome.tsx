@@ -61,7 +61,7 @@ export default function AdminChrome({
   }
 
   return (
-    <div className="min-h-screen bg-charcoal text-off-white flex flex-col md:flex-row">
+    <div className="min-h-screen bg-vybex-charcoal text-vybex-wood-cream flex flex-col md:flex-row">
       {/* Sidebar */}
       <aside className="w-full md:w-64 bg-obsidian border-b md:border-b-0 md:border-r border-border-dark flex flex-col shrink-0">
         <div className="p-6 border-b border-border-dark">

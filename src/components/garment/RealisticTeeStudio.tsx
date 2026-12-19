@@ -46,7 +46,7 @@ export function RealisticTeeStudio({
   const draggingRef = useRef(false);
   const startRef = useRef({ x: 0, y: 0 });
 
-  const isOversized = fitCode === "oversized";
+  const isOversized = false;
   const isHologram = visualMode === "hologram";
   const isPrintArea = visualMode === "print-area";
   const isSleeveView = activeSide === "leftSleeve" || activeSide === "rightSleeve";
@@ -90,8 +90,8 @@ export function RealisticTeeStudio({
   const collarInner = isHologram
     ? "rgba(16, 185, 129, 0.08)"
     : isDark
-      ? "#040404"
-      : "#DCDEE4";
+      ? "#0A0A0A"
+      : "#FFFFFF";
 
   const foldStroke = isHologram
     ? "rgba(16, 185, 129, 0.25)"
@@ -159,7 +159,7 @@ export function RealisticTeeStudio({
             <linearGradient id="teeDarkGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#191919" />
               <stop offset="50%" stopColor="#0A0A0A" />
-              <stop offset="100%" stopColor="#040404" />
+              <stop offset="100%" stopColor="#0A0A0A" />
             </linearGradient>
             <linearGradient id="teeLightGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#FFFFFF" />
@@ -347,7 +347,7 @@ export function RealisticTeeStudio({
                       style={{
                         fontFamily: l.fontFamily || "Space Grotesk",
                         fontWeight: l.fontWeight ?? 700,
-                        color: isHologram ? "#DBEAFE" : l.colorHex || "#C8FF00",
+                        color: isHologram ? "#DBEAFE" : l.colorHex || "#B7F34A",
                         fontSize: `${Math.max(
                           9,
                           Math.round(((l.fontSizeCm ?? 3.2) / effZoneH) * 140)

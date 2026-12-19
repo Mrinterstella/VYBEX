@@ -47,10 +47,10 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#DFD2C0] bg-[#FAF6F0]/95 backdrop-blur-sm">
-        <div className="bg-[#2A190E] text-[#FAF6F0] text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em] py-1.5 px-4 text-center">
-          <span className="text-acid-lime">VYBEX WOODEN BOUTIQUE</span>
-          <span className="mx-2 text-[#8C6D53]">{"//"}</span>
+      <header className="sticky top-0 z-40 border-b border-vybex-wood-cream/30 bg-vybex-wood-cream/95 text-vybex-charcoal backdrop-blur-sm">
+        <div className="bg-vybex-charcoal text-vybex-wood-cream text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em] py-1.5 px-4 text-center">
+          <span className="text-vybex-electric-lime">VYBEX WOODEN BOUTIQUE</span>
+          <span className="mx-2 text-vybex-wood-cream/60">{"//"}</span>
           <span>PURE BLACK &amp; PURE WHITE · 3D CUSTOM STUDIO</span>
         </div>
 
@@ -227,8 +227,8 @@ export function Navbar() {
                                   <svg viewBox="0 0 60 66" className="w-7 h-8">
                                     <path
                                       d="M16 10 L24 7 Q30 13 36 7 L44 10 L54 20 L48 32 L41 27 L41 58 L19 58 L19 27 L12 32 L6 20 Z"
-                                      fill={isDark ? "#1C1D22" : "#FBFBF9"}
-                                      stroke={isDark ? "#E1E1E6" : "#0A0A0C"}
+                                      fill={isDark ? "#1C1D22" : "#26364B"}
+                                      stroke={isDark ? "#39485B" : "#101827"}
                                       strokeWidth="1.5"
                                     />
                                   </svg>

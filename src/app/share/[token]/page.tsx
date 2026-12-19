@@ -34,16 +34,16 @@ export default async function ShareDesignPage({
 
   if (!design || !design.shareEnabled) {
     return (
-      <div className="min-h-[65vh] bg-[#FAF6F0] flex flex-col items-center justify-center px-4 text-center space-y-4">
-        <h1 className="font-display text-3xl font-bold text-[#2A190E]">
+      <div className="min-h-[65vh] bg-[#26364B] flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <h1 className="font-display text-3xl font-bold text-[#101827]">
           Shared Preview Unavailable
         </h1>
-        <p className="text-sm text-[#5E4534] max-w-md">
+        <p className="text-sm text-[#101827] max-w-md">
           This design link is either private or no longer shared by its creator.
         </p>
         <Link
           href="/"
-          className="px-6 py-3 rounded-xl bg-[#2A190E] text-[#FAF6F0] font-mono text-xs uppercase font-bold"
+          className="px-6 py-3 rounded-xl bg-[#101827] text-[#26364B] font-mono text-xs uppercase font-bold"
         >
           Enter VYBEX Wardrobe
         </Link>
@@ -55,7 +55,6 @@ export default async function ShareDesignPage({
     <SharedPreviewClient
       name={design.name}
       colorCode={design.colorCode}
-      fitCode={design.fitCode}
       sizeCode={design.sizeCode}
       activeVersionNum={design.activeVersionNum}
       productSlug={design.productSlug}

@@ -22,7 +22,7 @@ export default function AboutPage() {
         <div className="space-y-5">
           <h2 className="font-display text-2xl font-bold text-obsidian">What We Do</h2>
           <p className="text-ash leading-relaxed">
-            VYBEX is a custom garment printing studio specialising in roll-based DTF (Direct to Film) printing on premium cotton streetwear blanks. We offer Regular and Oversized silhouettes in Obsidian Black and Off-White Bone, with full front and back artwork customisation.
+            VYBEX is a custom garment printing studio specialising in roll-based DTF (Direct to Film) printing on premium Regular Fit cotton streetwear blanks in Pure Black and Pure White, with full front and back artwork customisation.
           </p>
           <p className="text-ash leading-relaxed">
             Every job is quality-checked at the studio level — DPI resolution, background transparency, and roll placement — before the first metre of film is printed. We confirm every order over WhatsApp before production begins.
@@ -52,7 +52,7 @@ export default function AboutPage() {
           {[
             ["DTF Roll", "Roll-Based Print", "Width configured in Admin"],
             ["DPI Target", "300 DPI", "Configurable in Admin"],
-            ["Fits", "2 Silhouettes", "Regular & Oversized"],
+            ["Fit", "Regular Fit", "Structured Everyday Silhouette"],
             ["Colours", "2 Colourways", "Black & White"],
           ].map(([label, value, sub]) => (
             <div key={label} className="border border-zinc-800 p-4 space-y-1">

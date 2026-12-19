@@ -93,7 +93,7 @@ export function CompareDesignsClient() {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center font-mono text-xs uppercase text-[#6B4A33]">
+      <div className="min-h-[60vh] flex items-center justify-center font-mono text-xs uppercase text-[#101827]">
         Loading 3D Side-by-Side Comparison Studio…
       </div>
     );
@@ -102,23 +102,23 @@ export function CompareDesignsClient() {
   if (items.length === 0) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <GitCompare className="w-10 h-10 mx-auto text-[#6B4A33]" />
-        <h1 className="font-display text-3xl font-bold text-[#2A190E]">
+        <GitCompare className="w-10 h-10 mx-auto text-[#101827]" />
+        <h1 className="font-display text-3xl font-bold text-[#101827]">
           No Saved Designs to Compare Yet
         </h1>
-        <p className="text-sm text-[#5E4534]">
+        <p className="text-sm text-[#101827]">
           Create or autosave two designs in the 3D Studio to compare versions, colourways, and artwork alignment side-by-side.
         </p>
         <div className="flex justify-center gap-3">
           <Link
             href="/customizer"
-            className="px-6 py-3 rounded-xl bg-[#2A190E] text-[#FAF6F0] font-mono text-xs uppercase font-bold"
+            className="px-6 py-3 rounded-xl bg-[#101827] text-[#26364B] font-mono text-xs uppercase font-bold"
           >
             Open 3D Studio
           </Link>
           <Link
             href="/my-closet"
-            className="px-6 py-3 rounded-xl border border-[#2A190E] text-[#2A190E] font-mono text-xs uppercase"
+            className="px-6 py-3 rounded-xl border border-[#101827] text-[#101827] font-mono text-xs uppercase"
           >
             My Closet
           </Link>
@@ -128,14 +128,14 @@ export function CompareDesignsClient() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-[#2A190E] py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#26364B] text-[#101827] py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#DFD2C0] pb-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#39485B] pb-5">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#8494A8]">
               VYBEX Atelier Inspection
             </div>
-            <h1 className="font-display text-3xl font-bold text-[#2A190E]">
+            <h1 className="font-display text-3xl font-bold text-[#101827]">
               Side-by-Side 3D Design Comparison
             </h1>
           </div>
@@ -158,8 +158,8 @@ export function CompareDesignsClient() {
                 }}
                 className={`px-3 py-1.5 rounded-lg border ${
                   anglePreset === ang
-                    ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                    : "bg-white text-[#2A190E] border-[#CBB89E]"
+                    ? "bg-[#101827] text-[#26364B] border-[#101827] font-bold"
+                    : "bg-white text-[#101827] border-[#39485B]"
                 }`}
               >
                 {lbl}
@@ -172,7 +172,7 @@ export function CompareDesignsClient() {
               className={`px-3 py-1.5 rounded-lg border inline-flex items-center gap-1.5 ${
                 syncRotation
                   ? "bg-emerald-700 text-white border-emerald-700"
-                  : "bg-white text-[#2A190E] border-[#CBB89E]"
+                  : "bg-white text-[#101827] border-[#39485B]"
               }`}
             >
               {syncRotation ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
@@ -184,7 +184,7 @@ export function CompareDesignsClient() {
               onClick={() =>
                 setVisualMode((m) => (m === "realistic" ? "hologram" : "realistic"))
               }
-              className="px-3 py-1.5 rounded-lg border border-[#2A190E] bg-white"
+              className="px-3 py-1.5 rounded-lg border border-[#101827] bg-white"
             >
               {visualMode === "realistic" ? "Realistic" : "Hologram"}
             </button>
@@ -195,7 +195,7 @@ export function CompareDesignsClient() {
                 setSharedRot(null);
                 setResetSignal((n) => n + 1);
               }}
-              className="px-3 py-1.5 rounded-lg border border-[#CBB89E] bg-white inline-flex items-center gap-1"
+              className="px-3 py-1.5 rounded-lg border border-[#39485B] bg-white inline-flex items-center gap-1"
             >
               <RotateCw className="w-3 h-3" /> Reset
             </button>
@@ -205,15 +205,15 @@ export function CompareDesignsClient() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* LEFT STAGE */}
           {leftDesign && (
-            <div className="bg-white border border-[#DFD2C0] rounded-2xl p-5 space-y-4">
+            <div className="bg-white border border-[#39485B] rounded-2xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <label className="font-mono text-[10px] uppercase text-[#6B4A33] font-bold">
+                <label className="font-mono text-[10px] uppercase text-[#101827] font-bold">
                   Candidate A
                 </label>
                 <select
                   value={leftDesign.id}
                   onChange={(e) => setLeftId(e.target.value)}
-                  className="border border-[#CBB89E] rounded-lg px-3 py-1.5 text-xs bg-[#FAF6F0] flex-1 max-w-xs"
+                  className="border border-[#39485B] rounded-lg px-3 py-1.5 text-xs bg-[#26364B] flex-1 max-w-xs"
                 >
                   {items.map((it) => (
                     <option key={it.id} value={it.id}>
@@ -223,7 +223,7 @@ export function CompareDesignsClient() {
                 </select>
                 <Link
                   href={`/customizer?savedId=${encodeURIComponent(leftDesign.id)}`}
-                  className="px-3 py-1.5 rounded-lg bg-[#2A190E] text-[#FAF6F0] font-mono text-[10px] uppercase"
+                  className="px-3 py-1.5 rounded-lg bg-[#101827] text-[#26364B] font-mono text-[10px] uppercase"
                 >
                   Edit A
                 </Link>
@@ -233,16 +233,12 @@ export function CompareDesignsClient() {
                 className={`h-[420px] rounded-xl border ${
                   visualMode === "hologram"
                     ? "bg-charcoal border-emerald-500/50"
-                    : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#D4C2A9]"
+                    : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#39485B]"
                 }`}
               >
                 <Continuous3DStudioStage
                   isDark={String(leftDesign.colorCode).toLowerCase().includes("b")}
-                  fitCode={
-                    String(leftDesign.fitCode).toLowerCase().includes("over")
-                      ? "oversized"
-                      : "regular"
-                  }
+                  fitCode="regular"
                   visualMode={visualMode}
                   targetAngle={anglePreset}
                   zoomScale={1}
@@ -253,7 +249,7 @@ export function CompareDesignsClient() {
                   onUserRotate={syncRotation ? (r) => setSharedRot(r) : undefined}
                 />
               </div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-[#5E4534]">
+              <div className="flex items-center justify-between font-mono text-[11px] text-[#101827]">
                 <span>{leftDesign.name}</span>
                 <span>
                   {String(leftDesign.colorCode).toLowerCase().includes("b")
@@ -267,9 +263,9 @@ export function CompareDesignsClient() {
 
           {/* RIGHT STAGE */}
           {rightDesign && rightEffective && (
-            <div className="bg-white border border-[#DFD2C0] rounded-2xl p-5 space-y-4">
+            <div className="bg-white border border-[#39485B] rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="font-mono text-[10px] uppercase text-[#6B4A33] font-bold">
+                <label className="font-mono text-[10px] uppercase text-[#101827] font-bold">
                   Candidate B
                 </label>
                 <select
@@ -278,7 +274,7 @@ export function CompareDesignsClient() {
                     setRightId(e.target.value);
                     setRightVersionId("");
                   }}
-                  className="border border-[#CBB89E] rounded-lg px-3 py-1.5 text-xs bg-[#FAF6F0] flex-1 max-w-[200px]"
+                  className="border border-[#39485B] rounded-lg px-3 py-1.5 text-xs bg-[#26364B] flex-1 max-w-[200px]"
                 >
                   {items.map((it) => (
                     <option key={it.id} value={it.id}>
@@ -291,7 +287,7 @@ export function CompareDesignsClient() {
                     value={rightVersionId}
                     onChange={(e) => setRightVersionId(e.target.value)}
                     aria-label="Compare specific snapshot version"
-                    className="border border-[#CBB89E] rounded-lg px-2 py-1.5 text-xs bg-[#FAF6F0]"
+                    className="border border-[#39485B] rounded-lg px-2 py-1.5 text-xs bg-[#26364B]"
                   >
                     <option value="">Latest Version</option>
                     {rightDesign.versions.map((v) => (
@@ -303,7 +299,7 @@ export function CompareDesignsClient() {
                 )}
                 <Link
                   href={`/customizer?savedId=${encodeURIComponent(rightDesign.id)}`}
-                  className="px-3 py-1.5 rounded-lg bg-[#2A190E] text-[#FAF6F0] font-mono text-[10px] uppercase"
+                  className="px-3 py-1.5 rounded-lg bg-[#101827] text-[#26364B] font-mono text-[10px] uppercase"
                 >
                   Edit B
                 </Link>
@@ -313,16 +309,12 @@ export function CompareDesignsClient() {
                 className={`h-[420px] rounded-xl border ${
                   visualMode === "hologram"
                     ? "bg-charcoal border-emerald-500/50"
-                    : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#D4C2A9]"
+                    : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#39485B]"
                 }`}
               >
                 <Continuous3DStudioStage
                   isDark={String(rightEffective.colorCode).toLowerCase().includes("b")}
-                  fitCode={
-                    String(rightEffective.fitCode).toLowerCase().includes("over")
-                      ? "oversized"
-                      : "regular"
-                  }
+                  fitCode="regular"
                   visualMode={visualMode}
                   targetAngle={anglePreset}
                   zoomScale={1}
@@ -333,7 +325,7 @@ export function CompareDesignsClient() {
                   onUserRotate={syncRotation ? (r) => setSharedRot(r) : undefined}
                 />
               </div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-[#5E4534]">
+              <div className="flex items-center justify-between font-mono text-[11px] text-[#101827]">
                 <span>{rightEffective.title}</span>
                 <span>
                   {String(rightEffective.colorCode).toLowerCase().includes("b")
@@ -355,14 +347,14 @@ export function CompareDesignsClient() {
               setRightId(prevLeft);
               setRightVersionId("");
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#2A190E] bg-white font-mono text-xs uppercase"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#101827] bg-white font-mono text-xs uppercase"
           >
             <ArrowLeftRight className="w-3.5 h-3.5" /> Swap A / B
           </button>
 
           <Link
             href="/my-closet"
-            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase underline text-[#2A190E]"
+            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase underline text-[#101827]"
           >
             <Link2 className="w-3.5 h-3.5" /> Return to My Closet
           </Link>

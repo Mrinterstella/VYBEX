@@ -71,30 +71,6 @@ export function VybexDesignGallery({
     return () => clearInterval(id);
   }, [autoPlay, designs.length]);
 
-  // Horizontal mouse-wheel browsing over the carousel
-  useEffect(() => {
-    const el = carouselRef.current;
-    if (!el || designs.length === 0) return;
-
-    let wheelCooldown = 0;
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 4) return;
-      e.preventDefault();
-      const now = Date.now();
-      if (now - wheelCooldown < 220) return;
-      wheelCooldown = now;
-      setAutoPlay(false);
-      if (e.deltaY < 0) {
-        setActiveIndex((i) => (i + 1) % designs.length);
-      } else {
-        setActiveIndex((i) => (i - 1 + designs.length) % designs.length);
-      }
-    };
-
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [designs.length]);
-
   async function handleAddGalleryDesignToBag(
     colorCode: "black" | "white",
     design?: GalleryDesignAsset
@@ -167,7 +143,7 @@ export function VybexDesignGallery({
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#7D5B3E] mb-1.5">
+            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8494A8] mb-1.5">
               02 // Curated Twin Colourways &amp; Ready-Made Graphics
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-obsidian">
@@ -201,7 +177,7 @@ export function VybexDesignGallery({
         <div className="bg-white border border-[#D4C3AE] shadow-pearl p-6 sm:p-10 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-light pb-4">
             <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#8494A8]">
                 Featured Matching Pair
               </span>
               <h3 className="font-display text-2xl font-bold text-obsidian">
@@ -242,7 +218,7 @@ export function VybexDesignGallery({
               <div
                 key={edition.code}
                 onClick={() => setPairColorSelected(edition.code)}
-                className={`p-5 bg-[#FAF6F0] border transition-all cursor-pointer flex flex-col items-center ${
+                className={`p-5 bg-[#26364B] border transition-all cursor-pointer flex flex-col items-center ${
                   pairColorSelected === edition.code
                     ? "border-obsidian shadow-editorial"
                     : "border-border-light hover:border-[#8D6F52]"
@@ -438,9 +414,10 @@ export function VybexDesignGallery({
                         setActiveIndex(idx);
                       }
                     }}
-                    className={`absolute w-60 bg-[#FAF6F0] border p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`absolute w-60 bg-[#26364B] border p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isCenter ? "border-obsidian shadow-pearl" : "border-border-light cursor-pointer"
                     }`}
+                    data-carousel-active={isCenter ? "true" : "false"}
                     style={{
                       zIndex: isCenter ? 30 : 20 - Math.abs(offset),
                       opacity,
@@ -451,7 +428,7 @@ export function VybexDesignGallery({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={d.filePath} alt={d.title} className="max-w-full max-h-full object-contain" />
                     </div>
-                    <div className="font-mono text-[10px] uppercase text-[#7D5B3E]">{d.category}</div>
+                    <div className="font-mono text-[10px] uppercase text-[#8494A8]">{d.category}</div>
                     <div className="font-display font-bold text-sm text-obsidian truncate mb-3">
                       {d.title}
                     </div>
