@@ -2,6 +2,15 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import {
+  FlipHorizontal2,
+  FlipVertical2,
+  Pencil,
+  RefreshCw,
+  RotateCw,
+  Trash2,
+  X,
+} from "lucide-react";
 import { RealisticTeeStudio, type GarmentVisualMode } from "@/components/garment/RealisticTeeStudio";
 import type { PrintSide, StudioLayerItem } from "@/lib/types";
 
@@ -21,8 +30,17 @@ export interface Continuous3DStudioGarmentProps {
   syncedRot?: { y: number; x: number } | null;
   onUserRotate?: (rot: { y: number; x: number }) => void;
   interactivePlacement?: boolean;
+  allowedSurfaces?: PrintSide[];
+  fontOptions?: Array<{ id: string; label: string }>;
   onSelectLayer?: (layerId: string) => void;
   onMoveLayer?: (layerId: string, surface: PrintSide, xPercent: number, yPercent: number) => void;
+  onUpdateLayer?: (
+    layerId: string,
+    patch: Partial<StudioLayerItem>,
+    commit?: boolean
+  ) => void;
+  onDeleteLayer?: (layerId: string) => void;
+  onRequestReplace?: (layerId: string) => void;
   onDropPayload?: (
     surface: PrintSide,
     xPercent: number,
@@ -498,6 +516,25 @@ export function createSculptedTeeObject(options?: {
   return teeGroup;
 }
 
+function samplePatchLocalPoint(
+  side: "front" | "back",
+  xPercent: number,
+  yPercent: number,
+  isOversized: boolean
+): THREE.Vector3 {
+  const uCenter = side === "front" ? 0.25 : 0.75;
+  const uSpan = isOversized ? 0.21 : 0.205;
+  const v = THREE.MathUtils.lerp(0.05, 0.87, 1 - yPercent);
+  const u = THREE.MathUtils.lerp(uCenter + uSpan, uCenter - uSpan, xPercent);
+  const p = sampleTorsoPoint(u, v, isOversized);
+  const lenXZ = Math.hypot(p.x, p.z) || 1;
+  return new THREE.Vector3(
+    p.x + (p.x / lenXZ) * 0.006,
+    p.y,
+    p.z + (p.z / lenXZ) * 0.006
+  );
+}
+
 export function Continuous3DStudioGarment({
   isDark,
   fitCode,
@@ -512,22 +549,73 @@ export function Continuous3DStudioGarment({
   syncedRot,
   onUserRotate,
   interactivePlacement = false,
+  allowedSurfaces,
+  fontOptions = [],
   onSelectLayer,
   onMoveLayer,
+  onUpdateLayer,
+  onDeleteLayer,
+  onRequestReplace,
   onDropPayload,
 }: Continuous3DStudioGarmentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const canvasHostRef = useRef<HTMLDivElement>(null);
+  const gizmoBoxRef = useRef<HTMLDivElement>(null);
+  const gizmoToolbarRef = useRef<HTMLDivElement>(null);
+  const gizmoCenterRef = useRef<{ x: number; y: number; boxW: number; boxH: number }>({
+    x: 0,
+    y: 0,
+    boxW: 80,
+    boxH: 80,
+  });
+
   const [webglOk, setWebglOk] = useState(true);
   const [activeGuide, setActiveGuide] = useState<PlacementGuideState | null>(null);
+  const [hoveredLayerId, setHoveredLayerId] = useState<string | null>(null);
+  const [pinnedLayerId, setPinnedLayerId] = useState<string | null>(null);
+  const [inlineEditLayerId, setInlineEditLayerId] = useState<string | null>(null);
+  const [liveRotateDeg, setLiveRotateDeg] = useState<number | null>(null);
 
   const targetRotRef = useRef({ y: 0, x: 0.06 });
   const currentRotRef = useRef({ y: 0, x: 0.06 });
   const targetZoomRef = useRef(2.75);
   const draggingRef = useRef(false);
   const dragStickerRef = useRef<{ layerId: string; surface: PrintSide } | null>(null);
+  const gizmoHoverRef = useRef(false);
+  const handleDragActiveRef = useRef(false);
   const lastPtrRef = useRef({ x: 0, y: 0 });
+
+  const layersRef = useRef(layers);
+  layersRef.current = layers;
+  const isOversizedRef = useRef(fitCode === "oversized");
+  isOversizedRef.current = fitCode === "oversized";
+  const allowedSurfacesRef = useRef(allowedSurfaces);
+  allowedSurfacesRef.current = allowedSurfaces;
+  const interactivePlacementRef = useRef(interactivePlacement);
+  interactivePlacementRef.current = interactivePlacement;
+
   const onUserRotateRef = useRef(onUserRotate);
   onUserRotateRef.current = onUserRotate;
+  const onUpdateLayerRef = useRef(onUpdateLayer);
+  onUpdateLayerRef.current = onUpdateLayer;
+  const onDeleteLayerRef = useRef(onDeleteLayer);
+  onDeleteLayerRef.current = onDeleteLayer;
+  const onRequestReplaceRef = useRef(onRequestReplace);
+  onRequestReplaceRef.current = onRequestReplace;
+
+  const activeGizmoId = hoveredLayerId ?? inlineEditLayerId ?? pinnedLayerId;
+  const activeGizmoLayer =
+    interactivePlacement && activeGizmoId
+      ? layers.find(
+          (l) =>
+            l.id === activeGizmoId &&
+            l.visible &&
+            (!allowedSurfaces || allowedSurfaces.includes(l.surface))
+        ) ?? null
+      : null;
+
+  const activeGizmoIdRef = useRef<string | null>(null);
+  activeGizmoIdRef.current = activeGizmoLayer?.id ?? null;
 
   const raycastCtxRef = useRef<{
     camera: THREE.PerspectiveCamera;
@@ -567,7 +655,8 @@ export function Continuous3DStudioGarment({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    const canvasHost = canvasHostRef.current;
+    if (!container || !canvasHost) return;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -587,8 +676,8 @@ export function Continuous3DStudioGarment({
     renderer.setSize(w, h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    container.innerHTML = "";
-    container.appendChild(renderer.domElement);
+    canvasHost.innerHTML = "";
+    canvasHost.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 20);
@@ -710,6 +799,74 @@ export function Continuous3DStudioGarment({
       group.rotation.y = currentRotRef.current.y;
       group.rotation.x = currentRotRef.current.x;
       renderer.render(scene, camera);
+
+      const gizmoBox = gizmoBoxRef.current;
+      const gizmoToolbar = gizmoToolbarRef.current;
+      const gId = activeGizmoIdRef.current;
+      const gLayer = gId
+        ? layersRef.current.find((l) => l.id === gId && l.visible)
+        : undefined;
+
+      if (
+        gizmoBox &&
+        gizmoToolbar &&
+        gLayer &&
+        interactivePlacementRef.current &&
+        (gLayer.surface === "front" || gLayer.surface === "back")
+      ) {
+        const normal = new THREE.Vector3(0, 0, gLayer.surface === "front" ? 1 : -1).applyQuaternion(
+          group.quaternion
+        );
+        if (normal.z <= 0.12) {
+          gizmoBox.style.display = "none";
+          gizmoToolbar.style.display = "none";
+        } else {
+          group.updateMatrixWorld();
+          const cw = container.clientWidth;
+          const ch = container.clientHeight;
+          const isOv = isOversizedRef.current;
+          const zw = gLayer.surface === "front" ? 28 : 30;
+          const zh = gLayer.surface === "front" ? 36 : 40;
+          const halfW = Math.min(0.45, Math.max(0.05, gLayer.widthCm / zw / 2));
+          const halfH = Math.min(0.45, Math.max(0.05, gLayer.heightCm / zh / 2));
+
+          const projectPt = (xp: number, yp: number) => {
+            const v = samplePatchLocalPoint(gLayer.surface as "front" | "back", xp, yp, isOv)
+              .applyMatrix4(group.matrixWorld)
+              .project(camera);
+            return { x: (v.x * 0.5 + 0.5) * cw, y: (-v.y * 0.5 + 0.5) * ch };
+          };
+
+          const center = projectPt(gLayer.xPercent, gLayer.yPercent);
+          const left = projectPt(Math.max(0.02, gLayer.xPercent - halfW), gLayer.yPercent);
+          const right = projectPt(Math.min(0.98, gLayer.xPercent + halfW), gLayer.yPercent);
+          const top = projectPt(gLayer.xPercent, Math.max(0.02, gLayer.yPercent - halfH));
+          const bot = projectPt(gLayer.xPercent, Math.min(0.98, gLayer.yPercent + halfH));
+
+          const boxW = Math.max(46, Math.hypot(right.x - left.x, right.y - left.y));
+          const boxH = Math.max(46, Math.hypot(bot.x - top.x, bot.y - top.y));
+
+          gizmoBox.style.display = "block";
+          gizmoBox.style.left = `${center.x}px`;
+          gizmoBox.style.top = `${center.y}px`;
+          gizmoBox.style.width = `${boxW}px`;
+          gizmoBox.style.height = `${boxH}px`;
+          gizmoBox.style.transform = `translate(-50%, -50%) rotate(${gLayer.rotationDeg}deg)`;
+
+          const rad = (gLayer.rotationDeg * Math.PI) / 180;
+          const rotHalfH =
+            Math.abs(Math.sin(rad)) * (boxW / 2) + Math.abs(Math.cos(rad)) * (boxH / 2);
+          const toolbarY = Math.max(48, center.y - rotHalfH - 36);
+          gizmoToolbar.style.display = "flex";
+          gizmoToolbar.style.left = `${Math.max(96, Math.min(cw - 96, center.x))}px`;
+          gizmoToolbar.style.top = `${toolbarY}px`;
+
+          gizmoCenterRef.current = { x: center.x, y: center.y, boxW, boxH };
+        }
+      } else {
+        if (gizmoBox) gizmoBox.style.display = "none";
+        if (gizmoToolbar) gizmoToolbar.style.display = "none";
+      }
     };
     animate(lastFrameTime);
 
@@ -736,8 +893,8 @@ export function Continuous3DStudioGarment({
       leftT.tex.dispose();
       rightT.tex.dispose();
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
+      if (renderer.domElement.parentNode === canvasHost) {
+        canvasHost.removeChild(renderer.domElement);
       }
       texRef.current = null;
     };
@@ -886,13 +1043,18 @@ export function Continuous3DStudioGarment({
     const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
     rc.raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), rc.camera);
 
+    const allowed = allowedSurfacesRef.current;
+    const candidates = allowed
+      ? rc.surfaces.filter((s) => allowed.includes(s.surface))
+      : rc.surfaces;
+
     const hits = rc.raycaster.intersectObjects(
-      rc.surfaces.map((s) => s.mesh),
+      candidates.map((s) => s.mesh),
       false
     );
     if (hits.length === 0) return null;
     const hit = hits[0];
-    const match = rc.surfaces.find((s) => s.mesh === hit.object);
+    const match = candidates.find((s) => s.mesh === hit.object);
     if (!match || !hit.uv) return null;
 
     const xPercent = Math.max(0.05, Math.min(0.95, Number(hit.uv.x.toFixed(3))));
@@ -904,7 +1066,7 @@ export function Continuous3DStudioGarment({
   function findLayerAtHit(surface: PrintSide, xPercent: number, yPercent: number): StudioLayerItem | null {
     const zw = surface === "front" ? 28 : surface === "back" ? 30 : 12;
     const zh = surface === "front" ? 36 : surface === "back" ? 40 : 12;
-    const candidates = [...layers].reverse().filter((l) => l.surface === surface && l.visible && !l.locked);
+    const candidates = [...layers].reverse().filter((l) => l.surface === surface && l.visible);
     for (const l of candidates) {
       const halfW = Math.max(0.08, l.widthCm / zw / 2);
       const halfH = Math.max(0.08, l.heightCm / zh / 2);
@@ -918,38 +1080,140 @@ export function Continuous3DStudioGarment({
     return null;
   }
 
+  function startStickerResize(e: React.PointerEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const layer = activeGizmoLayer;
+    if (!layer || layer.locked || !containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const cx = rect.left + gizmoCenterRef.current.x;
+    const cy = rect.top + gizmoCenterRef.current.y;
+    const startDist = Math.max(12, Math.hypot(e.clientX - cx, e.clientY - cy));
+    const startW = layer.widthCm;
+    const startH = layer.heightCm;
+    const startFont = layer.fontSizeCm ?? 3.2;
+    const zw = layer.surface === "front" ? 28 : layer.surface === "back" ? 30 : 12;
+    const zh = layer.surface === "front" ? 36 : layer.surface === "back" ? 40 : 12;
+    handleDragActiveRef.current = true;
+    let latestPatch: Partial<StudioLayerItem> | null = null;
+
+    const onMove = (ev: PointerEvent) => {
+      const dist = Math.max(8, Math.hypot(ev.clientX - cx, ev.clientY - cy));
+      const ratio = dist / startDist;
+      const widthCm = Math.max(3, Math.min(zw, Number((startW * ratio).toFixed(1))));
+      const heightCm = Math.max(3, Math.min(zh, Number((startH * ratio).toFixed(1))));
+      const patch: Partial<StudioLayerItem> = { widthCm, heightCm };
+      if (layer.kind === "text") {
+        patch.fontSizeCm = Math.max(1.2, Math.min(8, Number((startFont * ratio).toFixed(1))));
+      }
+      latestPatch = patch;
+      onUpdateLayerRef.current?.(layer.id, patch, false);
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      handleDragActiveRef.current = false;
+      if (latestPatch) {
+        onUpdateLayerRef.current?.(layer.id, latestPatch, true);
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
+
+  function startStickerRotate(e: React.PointerEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const layer = activeGizmoLayer;
+    if (!layer || layer.locked || !containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const cx = rect.left + gizmoCenterRef.current.x;
+    const cy = rect.top + gizmoCenterRef.current.y;
+    const startPtrAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+    const startRot = layer.rotationDeg;
+    handleDragActiveRef.current = true;
+    setLiveRotateDeg(startRot);
+    let latestRot = startRot;
+
+    const onMove = (ev: PointerEvent) => {
+      const curAngle = Math.atan2(ev.clientY - cy, ev.clientX - cx);
+      let deg = startRot + ((curAngle - startPtrAngle) * 180) / Math.PI;
+      while (deg > 180) deg -= 360;
+      while (deg < -180) deg += 360;
+      let rounded = Math.round(deg);
+      for (const snap of [-180, -90, 0, 90, 180]) {
+        if (Math.abs(rounded - snap) <= 2) {
+          rounded = snap === -180 ? 180 : snap;
+          break;
+        }
+      }
+      latestRot = rounded;
+      setLiveRotateDeg(rounded);
+      onUpdateLayerRef.current?.(layer.id, { rotationDeg: rounded }, false);
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      handleDragActiveRef.current = false;
+      setLiveRotateDeg(null);
+      onUpdateLayerRef.current?.(layer.id, { rotationDeg: latestRot }, true);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
+
   return (
     <div
       ref={containerRef}
       role="img"
-      aria-label="Continuous 360-degree 3D VYBEX T-shirt Studio. Drag garment to rotate or drag stickers directly on surface."
-      className="relative w-full h-full touch-none select-none cursor-grab active:cursor-grabbing"
+      aria-label="Continuous 360-degree 3D VYBEX T-shirt Studio. Drag garment to rotate or hover and drag stickers directly on surface."
+      className={`relative w-full h-full touch-none select-none overflow-hidden ${
+        hoveredLayerId ? "cursor-move" : "cursor-grab active:cursor-grabbing"
+      }`}
       onPointerDown={(e) => {
+        if (handleDragActiveRef.current) return;
         lastPtrRef.current = { x: e.clientX, y: e.clientY };
         if (interactivePlacement) {
           const hit = raycastSurface(e.clientX, e.clientY);
           if (hit) {
             const hitLayer = findLayerAtHit(hit.surface, hit.xPercent, hit.yPercent);
             if (hitLayer) {
-              dragStickerRef.current = { layerId: hitLayer.id, surface: hit.surface };
+              setHoveredLayerId(hitLayer.id);
+              if (e.pointerType !== "mouse") {
+                setPinnedLayerId(hitLayer.id);
+              }
               onSelectLayer?.(hitLayer.id);
-              setActiveGuide({
-                surface: hit.surface,
-                xPercent: hit.xPercent,
-                yPercent: hit.yPercent,
-                valid: hit.valid,
-                widthCm: hitLayer.widthCm,
-                heightCm: hitLayer.heightCm,
-              });
+              if (!hitLayer.locked) {
+                dragStickerRef.current = { layerId: hitLayer.id, surface: hit.surface };
+                setActiveGuide({
+                  surface: hit.surface,
+                  xPercent: hit.xPercent,
+                  yPercent: hit.yPercent,
+                  valid: hit.valid,
+                  widthCm: hitLayer.widthCm,
+                  heightCm: hitLayer.heightCm,
+                });
+              }
               e.currentTarget.setPointerCapture(e.pointerId);
               return;
             }
           }
+          setPinnedLayerId(null);
+          setInlineEditLayerId(null);
         }
         draggingRef.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
+        if (handleDragActiveRef.current) return;
         if (dragStickerRef.current) {
           const hit = raycastSurface(e.clientX, e.clientY);
           const activeL = layers.find((l) => l.id === dragStickerRef.current?.layerId);
@@ -982,16 +1246,23 @@ export function Continuous3DStudioGarment({
           }
           return;
         }
-        if (!draggingRef.current) return;
-        const dx = e.clientX - lastPtrRef.current.x;
-        const dy = e.clientY - lastPtrRef.current.y;
-        lastPtrRef.current = { x: e.clientX, y: e.clientY };
-        targetRotRef.current.y += dx * 0.012;
-        targetRotRef.current.x = Math.max(
-          -0.45,
-          Math.min(0.45, targetRotRef.current.x + dy * 0.006)
-        );
-        onUserRotateRef.current?.({ ...targetRotRef.current });
+        if (draggingRef.current) {
+          const dx = e.clientX - lastPtrRef.current.x;
+          const dy = e.clientY - lastPtrRef.current.y;
+          lastPtrRef.current = { x: e.clientX, y: e.clientY };
+          targetRotRef.current.y += dx * 0.012;
+          targetRotRef.current.x = Math.max(
+            -0.45,
+            Math.min(0.45, targetRotRef.current.x + dy * 0.006)
+          );
+          onUserRotateRef.current?.({ ...targetRotRef.current });
+          return;
+        }
+        if (interactivePlacement && !gizmoHoverRef.current) {
+          const hit = raycastSurface(e.clientX, e.clientY);
+          const hitLayer = hit ? findLayerAtHit(hit.surface, hit.xPercent, hit.yPercent) : null;
+          setHoveredLayerId(hitLayer ? hitLayer.id : null);
+        }
       }}
       onPointerUp={() => {
         draggingRef.current = false;
@@ -1002,6 +1273,11 @@ export function Continuous3DStudioGarment({
         draggingRef.current = false;
         dragStickerRef.current = null;
         setActiveGuide(null);
+      }}
+      onPointerLeave={() => {
+        if (!handleDragActiveRef.current && !gizmoHoverRef.current && !inlineEditLayerId) {
+          setHoveredLayerId(null);
+        }
       }}
       onDragOver={(e) => {
         if (!interactivePlacement) return;
@@ -1037,11 +1313,257 @@ export function Continuous3DStudioGarment({
         e.preventDefault();
         e.stopPropagation();
         const hit = raycastSurface(e.clientX, e.clientY);
-        const surf = hit ? hit.surface : "front";
+        const defaultSurf = allowedSurfaces?.[0] ?? "front";
+        const surf = hit ? hit.surface : defaultSurf;
         const xp = hit ? hit.xPercent : 0.5;
         const yp = hit ? hit.yPercent : 0.44;
         onDropPayload?.(surf, xp, yp, rawDesign, rawSticker);
       }}
-    />
+    >
+      <div ref={canvasHostRef} className="w-full h-full" />
+
+      {/* On-Sticker Hover Gizmo: Resize Corners + Rotate Knob */}
+      <div
+        ref={gizmoBoxRef}
+        onPointerEnter={() => {
+          gizmoHoverRef.current = true;
+        }}
+        onPointerLeave={() => {
+          gizmoHoverRef.current = false;
+        }}
+        style={{ display: "none" }}
+        className="pointer-events-none absolute z-20 border-2 border-dashed border-[#C8FF00] shadow-[0_0_0_1px_rgba(10,10,12,0.7)]"
+      >
+        {activeGizmoLayer && !activeGizmoLayer.locked && (
+          <>
+            {/* Top Rotation Handle */}
+            <div className="pointer-events-none absolute left-1/2 -top-7 -translate-x-1/2 flex flex-col items-center">
+              <button
+                type="button"
+                aria-label="Drag to rotate sticker"
+                title="Drag to rotate"
+                onPointerDown={startStickerRotate}
+                className="pointer-events-auto w-6 h-6 rounded-full bg-[#0A0A0C] text-[#C8FF00] border border-[#C8FF00] shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-110"
+              >
+                <RotateCw className="w-3 h-3" />
+              </button>
+              <div className="w-px h-2 bg-[#C8FF00]" />
+            </div>
+
+            {liveRotateDeg !== null && (
+              <div className="pointer-events-none absolute left-1/2 -top-14 -translate-x-1/2 px-2 py-0.5 rounded bg-[#0A0A0C] text-[#F4F4F5] border border-[#383A45] font-mono text-[10px] font-bold">
+                {liveRotateDeg}°
+              </div>
+            )}
+
+            {/* 4 Corner Resize Handles */}
+            <button
+              type="button"
+              aria-label="Resize sticker top left"
+              title="Drag to resize"
+              onPointerDown={startStickerResize}
+              className="pointer-events-auto absolute -top-2 -left-2 w-4 h-4 rounded-full bg-[#FFFFFF] border-2 border-[#0A0A0C] shadow cursor-nwse-resize"
+            />
+            <button
+              type="button"
+              aria-label="Resize sticker top right"
+              title="Drag to resize"
+              onPointerDown={startStickerResize}
+              className="pointer-events-auto absolute -top-2 -right-2 w-4 h-4 rounded-full bg-[#FFFFFF] border-2 border-[#0A0A0C] shadow cursor-nesw-resize"
+            />
+            <button
+              type="button"
+              aria-label="Resize sticker bottom left"
+              title="Drag to resize"
+              onPointerDown={startStickerResize}
+              className="pointer-events-auto absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-[#FFFFFF] border-2 border-[#0A0A0C] shadow cursor-nesw-resize"
+            />
+            <button
+              type="button"
+              aria-label="Resize sticker bottom right"
+              title="Drag to resize"
+              onPointerDown={startStickerResize}
+              className="pointer-events-auto absolute -bottom-2 -right-2 w-4 h-4 rounded-full bg-[#FFFFFF] border-2 border-[#0A0A0C] shadow cursor-nwse-resize"
+            />
+          </>
+        )}
+      </div>
+
+      {/* Upright Floating Edit / Delete Pill & Inline Editor */}
+      <div
+        ref={gizmoToolbarRef}
+        onPointerEnter={() => {
+          gizmoHoverRef.current = true;
+        }}
+        onPointerLeave={() => {
+          gizmoHoverRef.current = false;
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        style={{ display: "none", transform: "translate(-50%, -100%)" }}
+        className="pointer-events-auto absolute z-30 flex-col items-center gap-2"
+      >
+        {activeGizmoLayer && (
+          <>
+            <div className="flex items-center gap-1.5 rounded-full bg-[#0A0A0C] text-[#F4F4F5] border border-[#383A45] px-2.5 py-1 shadow-xl font-mono text-[10px] uppercase">
+              <span className="max-w-[110px] truncate text-[#C8FF00] font-bold px-1">
+                {activeGizmoLayer.widthCm.toFixed(0)}×{activeGizmoLayer.heightCm.toFixed(0)} cm
+              </span>
+              {!activeGizmoLayer.locked ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setInlineEditLayerId((prev) =>
+                      prev === activeGizmoLayer.id ? null : activeGizmoLayer.id
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#1D1E26] text-[#FFFFFF] hover:bg-[#2E303D] rounded-full"
+                >
+                  <Pencil className="w-3 h-3" /> Edit
+                </button>
+              ) : (
+                <span className="px-2 py-0.5 text-[#FBBF24]">Locked</span>
+              )}
+              <button
+                type="button"
+                aria-label="Remove sticker"
+                onClick={() => {
+                  const id = activeGizmoLayer.id;
+                  setInlineEditLayerId(null);
+                  setHoveredLayerId(null);
+                  setPinnedLayerId(null);
+                  onDeleteLayerRef.current?.(id);
+                }}
+                className="p-1 text-[#FCA5A5] hover:text-[#FFFFFF] hover:bg-[#7F1D1D] rounded-full"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            </div>
+
+            {inlineEditLayerId === activeGizmoLayer.id && !activeGizmoLayer.locked && (
+              <div className="w-64 rounded-2xl bg-[#0F1016] text-[#F4F4F5] border border-[#383A45] p-3 shadow-2xl space-y-2.5 text-xs font-mono">
+                <div className="flex items-center justify-between border-b border-[#26272E] pb-1.5">
+                  <span className="text-[10px] uppercase tracking-wider text-[#C8FF00] font-bold truncate">
+                    Edit {activeGizmoLayer.kind}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Close inline editor"
+                    onClick={() => setInlineEditLayerId(null)}
+                    className="p-0.5 text-[#B9BAC3] hover:text-[#FFFFFF]"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {activeGizmoLayer.kind === "text" && (
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      value={activeGizmoLayer.text ?? ""}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        onUpdateLayerRef.current?.(
+                          activeGizmoLayer.id,
+                          {
+                            text: val,
+                            name: `Text: ${val.trim().slice(0, 14) || "Text"}`,
+                          },
+                          true
+                        );
+                      }}
+                      className="w-full bg-[#17181F] text-[#F4F4F5] border border-[#383A45] px-2 py-1.5 text-xs"
+                      placeholder="Edit text…"
+                    />
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {fontOptions.length > 0 && (
+                        <select
+                          value={activeGizmoLayer.fontFamily ?? fontOptions[0]?.id}
+                          onChange={(e) =>
+                            onUpdateLayerRef.current?.(
+                              activeGizmoLayer.id,
+                              { fontFamily: e.target.value },
+                              true
+                            )
+                          }
+                          className="col-span-2 bg-[#17181F] text-[#F4F4F5] border border-[#383A45] px-1.5 py-1 text-[10px]"
+                        >
+                          {fontOptions.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.label}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      <input
+                        type="color"
+                        value={activeGizmoLayer.colorHex ?? "#C8FF00"}
+                        onChange={(e) =>
+                          onUpdateLayerRef.current?.(
+                            activeGizmoLayer.id,
+                            { colorHex: e.target.value },
+                            true
+                          )
+                        }
+                        className="w-full h-7 bg-[#17181F] border border-[#383A45]"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-1.5 text-[10px] uppercase">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateLayerRef.current?.(
+                        activeGizmoLayer.id,
+                        { flipX: !activeGizmoLayer.flipX },
+                        true
+                      )
+                    }
+                    className={`py-1.5 px-2 border inline-flex items-center justify-center gap-1 ${
+                      activeGizmoLayer.flipX
+                        ? "border-[#C8FF00] bg-[#C8FF00] text-[#0A0A0C] font-bold"
+                        : "border-[#383A45] bg-[#17181F] text-[#F4F4F5]"
+                    }`}
+                  >
+                    <FlipHorizontal2 className="w-3 h-3" /> Flip H
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateLayerRef.current?.(
+                        activeGizmoLayer.id,
+                        { flipY: !activeGizmoLayer.flipY },
+                        true
+                      )
+                    }
+                    className={`py-1.5 px-2 border inline-flex items-center justify-center gap-1 ${
+                      activeGizmoLayer.flipY
+                        ? "border-[#C8FF00] bg-[#C8FF00] text-[#0A0A0C] font-bold"
+                        : "border-[#383A45] bg-[#17181F] text-[#F4F4F5]"
+                    }`}
+                  >
+                    <FlipVertical2 className="w-3 h-3" /> Flip V
+                  </button>
+                  {activeGizmoLayer.kind !== "text" && onRequestReplaceRef.current && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const id = activeGizmoLayer.id;
+                        setInlineEditLayerId(null);
+                        onRequestReplaceRef.current?.(id);
+                      }}
+                      className="col-span-2 py-1.5 px-2 border border-[#383A45] bg-[#17181F] text-[#F4F4F5] hover:border-[#F4F4F5] inline-flex items-center justify-center gap-1"
+                    >
+                      <RefreshCw className="w-3 h-3" /> Replace Graphic
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

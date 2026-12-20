@@ -69,9 +69,6 @@ export async function Footer() {
 
         <div className="mt-12 pt-6 border-t border-border-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-500 font-mono">
           <p>© {new Date().getFullYear()} {business?.brandName || "VYBEX"}. All rights reserved.</p>
-          <p>
-            Configurable specs (GSM, pricing, roll width, WhatsApp) managed via Admin Dashboard.
-          </p>
         </div>
       </div>
     </footer>

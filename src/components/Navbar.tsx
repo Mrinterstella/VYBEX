@@ -48,12 +48,6 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#DFD2C0] bg-[#FAF6F0]/95 backdrop-blur-sm">
-        <div className="bg-[#2A190E] text-[#FAF6F0] text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em] py-1.5 px-4 text-center">
-          <span className="text-acid-lime">VYBEX WOODEN BOUTIQUE</span>
-          <span className="mx-2 text-[#8C6D53]">{"//"}</span>
-          <span>PURE BLACK &amp; PURE WHITE · 3D CUSTOM STUDIO</span>
-        </div>
-
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"

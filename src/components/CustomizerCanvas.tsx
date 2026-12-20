@@ -5,18 +5,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
-  AlignHorizontalJustifyCenter,
-  AlignVerticalJustifyCenter,
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   ArrowUp,
   BookmarkCheck,
   CheckCircle2,
   Copy,
-  Crop,
   Eye,
   EyeOff,
-  FlipHorizontal2,
-  FlipVertical2,
   FolderOpen,
   Grid,
   Group,
@@ -24,10 +21,7 @@ import {
   Layers,
   Lock,
   Magnet,
-  Move,
   Redo2,
-  RotateCcw,
-  RotateCw,
   Share2,
   ShoppingBag,
   Sparkles,
@@ -37,8 +31,6 @@ import {
   Ungroup,
   Unlock,
   Upload,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 import {
   DEFAULT_DTF_SETTINGS,
@@ -135,7 +127,7 @@ const STUDIO_STICKERS: Array<{ id: string; title: string; svg: string }> = [
   },
 ];
 
-type StudioView = PrintSide | "full";
+type StudioView = "front" | "back";
 
 export default function CustomizerCanvas({
   initialProductSlug,
@@ -190,12 +182,11 @@ export default function CustomizerCanvas({
   const [sizeCode, setSizeCode] = useState(initialSizeCode || "M");
   const [quantity, setQuantity] = useState(1);
 
-  // Studio view & mode
+  // Studio step, view & mode
+  const [editorStep, setEditorStep] = useState<"setup" | "studio">("setup");
   const [studioView, setStudioView] = useState<StudioView>("front");
-  const activeSide: PrintSide = studioView === "full" ? "front" : studioView;
+  const activeSide: "front" | "back" = studioView;
   const [visualMode, setVisualMode] = useState<GarmentVisualMode>("hologram");
-  const [zoomScale, setZoomScale] = useState(1);
-  const [resetCamSignal, setResetCamSignal] = useState(0);
   const [showCompareModal, setShowCompareModal] = useState(false);
 
   // Multi-layer state + Undo/Redo stacks
@@ -236,7 +227,7 @@ export default function CustomizerCanvas({
 
   // Tooling state
   const [activeTab, setActiveTab] = useState<
-    "collection" | "stickers" | "text" | "layers" | "pose"
+    "collection" | "stickers" | "text" | "layers"
   >("collection");
   const [replaceTargetId, setReplaceTargetId] = useState<string | null>(null);
   const [collectionCat, setCollectionCat] = useState("All");
@@ -524,32 +515,17 @@ export default function CustomizerCanvas({
     });
   }, [selectedProduct, selectedVariant, business.dualSidePrintFeeMinor, customConfig]);
 
-  const isSleeve = activeSide === "leftSleeve" || activeSide === "rightSleeve";
-  const activeZoneW = isSleeve
-    ? 12
-    : activeSide === "front"
+  const activeZoneW =
+    activeSide === "front"
       ? prodSettings.frontZoneWidthCm
       : prodSettings.backZoneWidthCm;
-  const activeZoneH = isSleeve
-    ? 12
-    : activeSide === "front"
+  const activeZoneH =
+    activeSide === "front"
       ? prodSettings.frontZoneHeightCm
       : prodSettings.backZoneHeightCm;
 
-  const selectedLayer = useMemo(
-    () => layers.find((l) => l.id === selectedLayerId) ?? null,
-    [layers, selectedLayerId]
-  );
-
   const surfaceQualityReport = useMemo(() => {
-    const sc =
-      activeSide === "front"
-        ? customConfig.front
-        : activeSide === "back"
-          ? customConfig.back
-          : activeSide === "leftSleeve"
-            ? customConfig.leftSleeve ?? customConfig.front
-            : customConfig.rightSleeve ?? customConfig.front;
+    const sc = activeSide === "front" ? customConfig.front : customConfig.back;
     return evaluateSideQuality({
       side: activeSide,
       config: sc,
@@ -599,7 +575,7 @@ export default function CustomizerCanvas({
           )
         );
         setReplaceTargetId(null);
-        setActiveTab("pose");
+        setActiveTab("layers");
         return;
       }
 
@@ -636,7 +612,7 @@ export default function CustomizerCanvas({
       }
       const u = json.data;
       const aspect = u.pixelWidth > 0 && u.pixelHeight > 0 ? u.pixelHeight / u.pixelWidth : 1;
-      const w = Math.min(isSleeve ? 9 : 18, activeZoneW);
+      const w = Math.min(18, activeZoneW);
       const h = Math.min(activeZoneH, Math.max(4, Number((w * aspect).toFixed(1))));
       addOrReplaceGraphic({
         name: u.filename || "Uploaded Artwork",
@@ -663,8 +639,8 @@ export default function CustomizerCanvas({
   }
 
   function handleSelectDesign(d: DesignAsset, dx = 0.5, dy = 0.44) {
-    const w = isSleeve ? 8 : Math.min(activeZoneW, d.defaultWidthCm || 18);
-    const h = isSleeve ? 8 : Math.min(activeZoneH, d.defaultHeightCm || 18);
+    const w = Math.min(activeZoneW, d.defaultWidthCm || 18);
+    const h = Math.min(activeZoneH, d.defaultHeightCm || 18);
     addOrReplaceGraphic(
       {
         name: d.title,
@@ -685,7 +661,7 @@ export default function CustomizerCanvas({
 
   function handleAddSticker(st: (typeof STUDIO_STICKERS)[number], dx = 0.5, dy = 0.44) {
     const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(st.svg)}`;
-    const sz = isSleeve ? 7 : 12;
+    const sz = 12;
     addOrReplaceGraphic(
       {
         name: st.title,
@@ -716,7 +692,7 @@ export default function CustomizerCanvas({
         surface: activeSide,
         xPercent: 0.5,
         yPercent: 0.7,
-        widthCm: isSleeve ? 10 : 18,
+        widthCm: 18,
         heightCm: 4.5,
         defaultWidthCm: 18,
         defaultHeightCm: 4.5,
@@ -727,7 +703,7 @@ export default function CustomizerCanvas({
         fontFamily: newTextFont,
         fontWeight: 700,
         colorHex: newTextColor,
-        fontSizeCm: isSleeve ? 2.0 : 3.2,
+        fontSizeCm: 3.2,
       },
     ]);
     setNewTextCopy("");
@@ -744,41 +720,18 @@ export default function CustomizerCanvas({
     return val;
   }
 
-  function updateSelectedLayer(patch: Partial<StudioLayerItem>) {
-    if (!selectedLayerId) return;
-    commitLayers((prev) => {
-      const target = prev.find((l) => l.id === selectedLayerId);
-      if (!target || target.locked) return prev;
-
-      const nextPatch = { ...patch };
-      if (typeof nextPatch.xPercent === "number") {
-        nextPatch.xPercent = applySnap(nextPatch.xPercent, "X");
+  const handleUpdateLayer = useCallback(
+    (layerId: string, patch: Partial<StudioLayerItem>, commit = false) => {
+      const updater = (prev: StudioLayerItem[]) =>
+        prev.map((l) => (l.id === layerId && !l.locked ? { ...l, ...patch } : l));
+      if (commit) {
+        commitLayers(updater);
+      } else {
+        setLayers(updater);
       }
-      if (typeof nextPatch.yPercent === "number") {
-        nextPatch.yPercent = applySnap(nextPatch.yPercent, "Y");
-      }
-
-      const dx =
-        typeof nextPatch.xPercent === "number" ? nextPatch.xPercent - target.xPercent : 0;
-      const dy =
-        typeof nextPatch.yPercent === "number" ? nextPatch.yPercent - target.yPercent : 0;
-      const grp = target.groupId;
-
-      return prev.map((l) => {
-        if (l.id === selectedLayerId) {
-          return { ...l, ...nextPatch };
-        }
-        if (grp && l.groupId === grp && !l.locked && (dx !== 0 || dy !== 0)) {
-          return {
-            ...l,
-            xPercent: Math.max(0.1, Math.min(0.9, Number((l.xPercent + dx).toFixed(3)))),
-            yPercent: Math.max(0.1, Math.min(0.9, Number((l.yPercent + dy).toFixed(3)))),
-          };
-        }
-        return l;
-      });
-    });
-  }
+    },
+    [commitLayers]
+  );
 
   function groupCheckedLayers() {
     if (checkedLayerIds.length < 2) return;
@@ -1094,14 +1047,7 @@ export default function CustomizerCanvas({
     setAddingToCart(false);
   }
 
-  const targetAngle: GarmentAnglePreset =
-    studioView === "back"
-      ? "back"
-      : studioView === "leftSleeve"
-        ? "left"
-        : studioView === "rightSleeve"
-          ? "right"
-          : "front";
+  const targetAngle: GarmentAnglePreset = studioView === "back" ? "back" : "front";
 
   const filteredDesigns = useMemo(() => {
     const q = designFilter.trim().toLowerCase();
@@ -1202,60 +1148,90 @@ export default function CustomizerCanvas({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            {(
-              [
-                ["hologram", "Green Hologram"],
-                ["realistic", "Realistic Preview"],
-                ["print-area", "Print Areas"],
-              ] as const
-            ).map(([mode, label]) => (
+            {/* 2-Screen Step Switcher */}
+            <div className="flex items-center border border-border-light bg-bone p-0.5">
               <button
-                key={mode}
                 type="button"
-                onClick={() => setVisualMode(mode)}
-                className={`px-3 py-1.5 border uppercase transition-colors ${
-                  visualMode === mode
-                    ? mode === "hologram"
-                      ? "border-emerald-600 bg-emerald-600 text-white font-bold"
-                      : "border-obsidian bg-obsidian text-pearl font-bold"
-                    : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                onClick={() => setEditorStep("setup")}
+                className={`px-3 py-1.5 uppercase transition-colors ${
+                  editorStep === "setup"
+                    ? "bg-obsidian text-pearl font-bold"
+                    : "text-ash hover:text-obsidian"
                 }`}
               >
-                {label}
+                1. Color &amp; Size
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setEditorStep("studio")}
+                className={`px-3 py-1.5 uppercase transition-colors ${
+                  editorStep === "studio"
+                    ? "bg-obsidian text-pearl font-bold"
+                    : "text-ash hover:text-obsidian"
+                }`}
+              >
+                2. Sticker Studio
+              </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setShowGrid((g) => !g)}
-              title="Toggle alignment grid overlay"
-              className={`px-2.5 py-1.5 border uppercase inline-flex items-center gap-1 ${
-                showGrid
-                  ? "border-obsidian bg-obsidian text-pearl"
-                  : "border-border-light bg-bone text-obsidian"
-              }`}
-            >
-              <Grid className="w-3.5 h-3.5" /> Grid
-            </button>
-            <button
-              type="button"
-              onClick={() => setSnapCenter((s) => !s)}
-              title="Toggle center snap"
-              className={`px-2.5 py-1.5 border uppercase inline-flex items-center gap-1 ${
-                snapCenter
-                  ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                  : "border-border-light bg-bone text-obsidian"
-              }`}
-            >
-              <Magnet className="w-3.5 h-3.5" /> Snap
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowCompareModal(true)}
-              className="px-3 py-1.5 border border-obsidian bg-white text-obsidian uppercase hover:bg-off-white"
-            >
-              Before / After
-            </button>
+            {editorStep === "studio" && (
+              <>
+                {(
+                  [
+                    ["hologram", "Green Hologram"],
+                    ["realistic", "Realistic Preview"],
+                    ["print-area", "Print Areas"],
+                  ] as const
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setVisualMode(mode)}
+                    className={`px-3 py-1.5 border uppercase transition-colors ${
+                      visualMode === mode
+                        ? mode === "hologram"
+                          ? "border-emerald-600 bg-emerald-600 text-white font-bold"
+                          : "border-obsidian bg-obsidian text-pearl font-bold"
+                        : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => setShowGrid((g) => !g)}
+                  title="Toggle alignment grid overlay"
+                  className={`px-2.5 py-1.5 border uppercase inline-flex items-center gap-1 ${
+                    showGrid
+                      ? "border-obsidian bg-obsidian text-pearl"
+                      : "border-border-light bg-bone text-obsidian"
+                  }`}
+                >
+                  <Grid className="w-3.5 h-3.5" /> Grid
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSnapCenter((s) => !s)}
+                  title="Toggle center snap"
+                  className={`px-2.5 py-1.5 border uppercase inline-flex items-center gap-1 ${
+                    snapCenter
+                      ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                      : "border-border-light bg-bone text-obsidian"
+                  }`}
+                >
+                  <Magnet className="w-3.5 h-3.5" /> Snap
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCompareModal(true)}
+                  className="px-3 py-1.5 border border-obsidian bg-white text-obsidian uppercase hover:bg-off-white"
+                >
+                  Before / After
+                </button>
+              </>
+            )}
           </div>
         </div>
         {editingCartItemId && (
@@ -1266,226 +1242,334 @@ export default function CustomizerCanvas({
       </div>
 
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT: LARGE FULL-HEIGHT 3D GARMENT PREVIEW (7 cols) */}
-          <div className="lg:col-span-7 space-y-3 lg:sticky lg:top-20">
-            <div className="bg-white border border-border-light p-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1">
-                {(
-                  [
-                    ["front", "Front (0°)"],
-                    ["rightSleeve", "R Sleeve (+90°)"],
-                    ["back", "Back (180°)"],
-                    ["leftSleeve", "L Sleeve (-90°)"],
-                    ["full", "Full Garment"],
-                  ] as const
-                ).map(([v, label]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setStudioView(v)}
-                    className={`px-2.5 py-1.5 border font-mono text-[10px] uppercase ${
-                      studioView === v
-                        ? "border-obsidian bg-obsidian text-pearl font-bold"
-                        : "border-border-light bg-bone text-obsidian hover:border-obsidian"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleUndo}
-                  disabled={pastLayers.length === 0}
-                  title="Undo"
-                  className="p-1.5 border border-border-light bg-bone disabled:opacity-35"
-                >
-                  <Undo2 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRedo}
-                  disabled={futureLayers.length === 0}
-                  title="Redo"
-                  className="p-1.5 border border-border-light bg-bone disabled:opacity-35"
-                >
-                  <Redo2 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setZoomScale((z) => Math.max(0.8, Number((z - 0.1).toFixed(1))))}
-                  className="p-1.5 border border-border-light bg-bone"
-                  title="Zoom Out"
-                >
-                  <ZoomOut className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setZoomScale((z) => Math.min(1.4, Number((z + 0.1).toFixed(1))))}
-                  className="p-1.5 border border-border-light bg-bone"
-                  title="Zoom In"
-                >
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setZoomScale(1);
-                    setResetCamSignal((n) => n + 1);
-                  }}
-                  className="px-2 py-1 border border-border-light bg-bone font-mono text-[10px] uppercase"
-                >
-                  Reset Cam
-                </button>
-              </div>
-            </div>
-
-            {/* 3D Interactive Viewport + Drag Drop Zone */}
-            <div
-              ref={stageRef}
-              onDragOver={(e) => {
-                if (
-                  e.dataTransfer.types.includes("application/x-vybex-design") ||
-                  e.dataTransfer.types.includes("application/x-vybex-sticker")
-                ) {
-                  e.preventDefault();
-                  setCanvasDropActive(true);
-                }
-              }}
-              onDragLeave={() => setCanvasDropActive(false)}
-              onDrop={(e) => {
-                setCanvasDropActive(false);
-                const rect = e.currentTarget.getBoundingClientRect();
-                const dx = Number(Math.max(0.18, Math.min(0.82, (e.clientX - rect.left) / rect.width)).toFixed(3));
-                const dy = Number(Math.max(0.18, Math.min(0.82, (e.clientY - rect.top) / rect.height)).toFixed(3));
-                const rawDesign = e.dataTransfer.getData("application/x-vybex-design");
-                if (rawDesign) {
-                  e.preventDefault();
-                  try {
-                    handleSelectDesign(JSON.parse(rawDesign) as DesignAsset, dx, dy);
-                  } catch { /* ignore */ }
-                  return;
-                }
-                const rawSticker = e.dataTransfer.getData("application/x-vybex-sticker");
-                if (rawSticker) {
-                  e.preventDefault();
-                  try {
-                    handleAddSticker(JSON.parse(rawSticker) as (typeof STUDIO_STICKERS)[number], dx, dy);
-                  } catch { /* ignore */ }
-                }
-              }}
-              className={`border p-4 sm:p-6 shadow-pearl ${
-                canvasDropActive ? "ring-2 ring-blue-500" : ""
-              } ${
-                visualMode === "hologram"
-                  ? "border-emerald-500/60 bg-charcoal text-pearl"
-                  : "border-border-light bg-[linear-gradient(180deg,#FFFFFF_0%,#F3EDE4_100%)] text-obsidian"
-              }`}
-            >
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider mb-2">
-                <span className={visualMode === "hologram" ? "text-emerald-400" : "text-steel"}>
-                  {visualMode === "hologram"
-                    ? "GREEN HOLOGRAM · BLUE = OCCUPIED ARTWORK"
-                    : "DRAG OR SWIPE FOR 360° ROTATION"}
-                </span>
-                {selectedProduct && selectedVariant && (
-                  <div
-                    draggable
-                    onDragStart={(e) => {
-                      const draft = buildDraft();
-                      if (!draft) return;
-                      e.dataTransfer.setData(
-                        "application/x-vybex-bag-item",
-                        JSON.stringify({
-                          productId: draft.productId,
-                          variantId: draft.variantId,
-                          productName: draft.productName,
-                          quantity,
-                          isDark: isDarkGarment,
-                          fitCode,
-                          customConfig,
-                        })
-                      );
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-obsidian text-pearl border border-obsidian cursor-grab text-[10px]"
-                  >
-                    <ShoppingBag className="w-3 h-3 text-acid-lime" /> Drag Tee to Bag
-                  </div>
-                )}
-              </div>
-
-              {studioView === "full" ? (
-                <div className="grid grid-cols-2 gap-3">
+        {editorStep === "setup" ? (
+          /* SCREEN 1: COLOR, FIT & SIZE SELECTION ONLY */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="bg-white border border-border-light p-3 flex items-center justify-between gap-2">
+                <div className="flex gap-1.5">
                   {(
                     [
                       ["front", "Front"],
                       ["back", "Back"],
-                      ["leftSleeve", "Left Sleeve"],
-                      ["rightSleeve", "Right Sleeve"],
                     ] as const
-                  ).map(([s, lbl]) => (
-                    <div
-                      key={s}
-                      onClick={() => setStudioView(s)}
-                      className="border border-border-light bg-pearl-studio p-2 cursor-pointer"
+                  ).map(([v, label]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setStudioView(v)}
+                      className={`px-3.5 py-1.5 border font-mono text-[11px] uppercase ${
+                        studioView === v
+                          ? "border-obsidian bg-obsidian text-pearl font-bold"
+                          : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                      }`}
                     >
-                      <div className="font-mono text-[10px] uppercase text-steel mb-1">{lbl}</div>
-                      <div className="h-44">
-                        <RealisticTeeStudio
-                          isDark={isDarkGarment}
-                          fitCode={fitCode}
-                          activeSide={s}
-                          visualMode={visualMode}
-                          frontConfig={customConfig.front}
-                          backConfig={customConfig.back}
-                          leftSleeveConfig={customConfig.leftSleeve}
-                          rightSleeveConfig={customConfig.rightSleeve}
-                          showPrintGuide
-                        />
-                      </div>
-                    </div>
+                      {label}
+                    </button>
                   ))}
                 </div>
-              ) : (
-                <div className="relative h-[420px] sm:h-[500px] lg:h-[calc(100vh-270px)] min-h-[420px] w-full">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-steel">
+                  Step 1 · Select Colour &amp; Size
+                </span>
+              </div>
+
+              <div className="border border-border-light bg-pearl-studio p-4 sm:p-6 shadow-pearl">
+                <div className="relative h-[420px] sm:h-[500px] w-full">
+                  <Continuous3DStudioStage
+                    isDark={isDarkGarment}
+                    fitCode={fitCode}
+                    visualMode="realistic"
+                    targetAngle={targetAngle}
+                    zoomScale={1}
+                    resetSignal={0}
+                    layers={layers}
+                    selectedLayerId={null}
+                    allowedSurfaces={["front", "back"]}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-4">
+              <div className="bg-white border border-border-light p-6 space-y-5 shadow-pearl">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
+                    Step 01 // Garment Base
+                  </div>
+                  <h2 className="font-display text-2xl font-bold text-obsidian mt-1">
+                    Choose Colour, Fit &amp; Size
+                  </h2>
+                  <p className="text-xs text-ash mt-1">
+                    Pick your blank tee specifications first, then continue to the Front &amp; Back sticker studio.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] uppercase text-steel">Colour</div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {(["black", "white"] as const).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setColorCode(c)}
+                        className={`py-3 border font-mono text-xs uppercase ${
+                          colorCode === c
+                            ? "border-obsidian bg-obsidian text-pearl font-bold"
+                            : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                        }`}
+                      >
+                        {c === "black" ? "Pure Black" : "Pure White"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] uppercase text-steel">Fit</div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {(["regular", "oversized"] as const).map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setFitCode(f)}
+                        className={`py-3 border font-mono text-xs uppercase ${
+                          fitCode === f
+                            ? "border-obsidian bg-acid-lime text-obsidian font-bold"
+                            : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                        }`}
+                      >
+                        {f === "regular" ? "Regular Fit" : "Oversized Fit"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] uppercase text-steel">
+                    Size &amp; Quantity
+                  </div>
+                  <div className="grid grid-cols-6 gap-2 items-center">
+                    {["S", "M", "L", "XL", "XXL"].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setSizeCode(s)}
+                        className={`py-2.5 border font-mono text-xs font-bold ${
+                          sizeCode === s
+                            ? "border-obsidian bg-obsidian text-pearl"
+                            : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                    <input
+                      type="number"
+                      min={1}
+                      max={200}
+                      value={quantity}
+                      onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+                      className="border border-border-light bg-bone py-2.5 px-1 text-center font-mono text-xs text-obsidian"
+                      aria-label="Quantity"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-border-light flex items-baseline justify-between">
+                  <span className="font-mono text-xs text-ash uppercase">Estimated Total</span>
+                  <span className="font-mono text-xl font-bold text-obsidian">
+                    {formatMoney(unitPriceMinor * quantity, business.currencySymbol, business.currencyCode)}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setEditorStep("studio")}
+                  className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal"
+                >
+                  Next: Edit Front &amp; Back Stickers <ArrowRight className="w-4 h-4 text-acid-lime" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* SCREEN 2: DEDICATED FRONT & BACK STICKER EDITING WORKSPACE */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* LEFT: LARGE FULL-HEIGHT 3D GARMENT PREVIEW (7 cols) */}
+            <div className="lg:col-span-7 space-y-3 lg:sticky lg:top-20">
+              <div className="bg-white border border-border-light p-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ["front", "Front"],
+                      ["back", "Back"],
+                    ] as const
+                  ).map(([v, label]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setStudioView(v)}
+                      className={`px-3.5 py-1.5 border font-mono text-[11px] uppercase ${
+                        studioView === v
+                          ? "border-obsidian bg-obsidian text-pearl font-bold"
+                          : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleUndo}
+                    disabled={pastLayers.length === 0}
+                    title="Undo"
+                    className="p-1.5 border border-border-light bg-bone disabled:opacity-35"
+                  >
+                    <Undo2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRedo}
+                    disabled={futureLayers.length === 0}
+                    title="Redo"
+                    className="p-1.5 border border-border-light bg-bone disabled:opacity-35"
+                  >
+                    <Redo2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditorStep("setup")}
+                    className="px-3 py-1.5 border border-border-light bg-bone font-mono text-[10px] uppercase inline-flex items-center gap-1 hover:border-obsidian"
+                  >
+                    <ArrowLeft className="w-3 h-3" /> Color &amp; Size
+                  </button>
+                </div>
+              </div>
+
+              {/* 3D Interactive Viewport + Drag Drop Zone */}
+              <div
+                ref={stageRef}
+                onDragOver={(e) => {
+                  if (
+                    e.dataTransfer.types.includes("application/x-vybex-design") ||
+                    e.dataTransfer.types.includes("application/x-vybex-sticker")
+                  ) {
+                    e.preventDefault();
+                    setCanvasDropActive(true);
+                  }
+                }}
+                onDragLeave={() => setCanvasDropActive(false)}
+                onDrop={(e) => {
+                  setCanvasDropActive(false);
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const dx = Number(Math.max(0.18, Math.min(0.82, (e.clientX - rect.left) / rect.width)).toFixed(3));
+                  const dy = Number(Math.max(0.18, Math.min(0.82, (e.clientY - rect.top) / rect.height)).toFixed(3));
+                  const rawDesign = e.dataTransfer.getData("application/x-vybex-design");
+                  if (rawDesign) {
+                    e.preventDefault();
+                    try {
+                      handleSelectDesign(JSON.parse(rawDesign) as DesignAsset, dx, dy);
+                    } catch { /* ignore */ }
+                    return;
+                  }
+                  const rawSticker = e.dataTransfer.getData("application/x-vybex-sticker");
+                  if (rawSticker) {
+                    e.preventDefault();
+                    try {
+                      handleAddSticker(JSON.parse(rawSticker) as (typeof STUDIO_STICKERS)[number], dx, dy);
+                    } catch { /* ignore */ }
+                  }
+                }}
+                className={`border p-4 sm:p-6 shadow-pearl ${
+                  canvasDropActive ? "ring-2 ring-blue-500" : ""
+                } ${
+                  visualMode === "hologram"
+                    ? "border-emerald-500/60 bg-charcoal text-pearl"
+                    : "border-border-light bg-pearl-studio text-obsidian"
+                }`}
+              >
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider mb-2">
+                  <span className={visualMode === "hologram" ? "text-emerald-400" : "text-steel"}>
+                    {visualMode === "hologram"
+                      ? "HOVER ANY STICKER ON TEE TO RESIZE, ROTATE OR EDIT"
+                      : "DRAG TEE TO ROTATE · HOVER STICKER TO RESIZE OR ROTATE"}
+                  </span>
+                  {selectedProduct && selectedVariant && (
+                    <div
+                      draggable
+                      onDragStart={(e) => {
+                        const draft = buildDraft();
+                        if (!draft) return;
+                        e.dataTransfer.setData(
+                          "application/x-vybex-bag-item",
+                          JSON.stringify({
+                            productId: draft.productId,
+                            variantId: draft.variantId,
+                            productName: draft.productName,
+                            quantity,
+                            isDark: isDarkGarment,
+                            fitCode,
+                            customConfig,
+                          })
+                        );
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-obsidian text-pearl border border-obsidian cursor-grab text-[10px]"
+                    >
+                      <ShoppingBag className="w-3 h-3 text-acid-lime" /> Drag Tee to Bag
+                    </div>
+                  )}
+                </div>
+
+                <div className="relative h-[420px] sm:h-[500px] lg:h-[calc(100vh-250px)] min-h-[420px] w-full">
                   <Continuous3DStudioStage
                     isDark={isDarkGarment}
                     fitCode={fitCode}
                     visualMode={visualMode}
                     targetAngle={targetAngle}
-                    zoomScale={zoomScale}
-                    resetSignal={resetCamSignal}
+                    zoomScale={1}
+                    resetSignal={0}
                     layers={layers}
                     selectedLayerId={selectedLayerId}
                     interactivePlacement
-                    onSelectLayer={(id) => {
-                      setSelectedLayerId(id);
-                      setActiveTab("pose");
-                    }}
+                    allowedSurfaces={["front", "back"]}
+                    fontOptions={CUSTOMIZER_FONTS}
+                    onSelectLayer={(id) => setSelectedLayerId(id)}
                     onMoveLayer={(layerId, surface, xPercent, yPercent) => {
+                      const targetSurf: "front" | "back" = surface === "back" ? "back" : "front";
+                      const sx = applySnap(xPercent, "X");
+                      const sy = applySnap(yPercent, "Y");
                       setLayers((prev) =>
                         prev.map((l) =>
                           l.id === layerId && !l.locked
-                            ? { ...l, surface, xPercent, yPercent }
+                            ? { ...l, surface: targetSurf, xPercent: sx, yPercent: sy }
                             : l
                         )
                       );
                     }}
+                    onUpdateLayer={handleUpdateLayer}
+                    onDeleteLayer={removeLayer}
+                    onRequestReplace={(id) => {
+                      setReplaceTargetId(id);
+                      setActiveTab("collection");
+                    }}
                     onDropPayload={(surface, xPercent, yPercent, rawDesign, rawSticker) => {
-                      setStudioView(surface);
+                      const targetSurf: "front" | "back" = surface === "back" ? "back" : "front";
+                      setStudioView(targetSurf);
+                      const zoneW = targetSurf === "front" ? prodSettings.frontZoneWidthCm : prodSettings.backZoneWidthCm;
+                      const zoneH = targetSurf === "front" ? prodSettings.frontZoneHeightCm : prodSettings.backZoneHeightCm;
                       if (rawDesign) {
                         try {
                           const d = JSON.parse(rawDesign) as DesignAsset;
-                          const w = surface === "leftSleeve" || surface === "rightSleeve" ? 8 : Math.min(activeZoneW, d.defaultWidthCm || 18);
-                          const h = surface === "leftSleeve" || surface === "rightSleeve" ? 8 : Math.min(activeZoneH, d.defaultHeightCm || 18);
+                          const w = Math.min(zoneW, d.defaultWidthCm || 18);
+                          const h = Math.min(zoneH, d.defaultHeightCm || 18);
                           addOrReplaceGraphic(
                             {
                               name: d.title,
                               kind: "design",
-                              surface,
+                              surface: targetSurf,
                               widthCm: w,
                               heightCm: h,
                               defaultWidthCm: w,
@@ -1504,12 +1588,12 @@ export default function CustomizerCanvas({
                         try {
                           const st = JSON.parse(rawSticker) as (typeof STUDIO_STICKERS)[number];
                           const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(st.svg)}`;
-                          const sz = surface === "leftSleeve" || surface === "rightSleeve" ? 7 : 12;
+                          const sz = 12;
                           addOrReplaceGraphic(
                             {
                               name: st.title,
                               kind: "sticker",
-                              surface,
+                              surface: targetSurf,
                               widthCm: sz,
                               heightCm: sz,
                               defaultWidthCm: sz,
@@ -1541,913 +1625,504 @@ export default function CustomizerCanvas({
                     </div>
                   )}
                 </div>
-              )}
-            </div>
-
-            {/* Synchronized 4-Surface Strip */}
-            <div className="grid grid-cols-4 gap-2 bg-white border border-border-light p-3">
-              {(["front", "back", "leftSleeve", "rightSleeve"] as PrintSide[]).map((surf) => {
-                const count = layers.filter((l) => l.surface === surf && l.visible).length;
-                return (
-                  <button
-                    key={surf}
-                    type="button"
-                    onClick={() => setStudioView(surf)}
-                    className={`p-2 border text-center font-mono text-[10px] uppercase transition-colors ${
-                      activeSide === surf
-                        ? "border-obsidian bg-obsidian text-pearl"
-                        : "border-border-light bg-bone text-obsidian hover:border-obsidian"
-                    }`}
-                  >
-                    <div className="font-bold">
-                      {surf === "leftSleeve" ? "L Sleeve" : surf === "rightSleeve" ? "R Sleeve" : surf}
-                    </div>
-                    <div className="text-[9px] opacity-80">{count} layer(s)</div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Quality Checker */}
-            <div className="bg-white border border-border-light p-4 space-y-2 text-xs">
-              <div className="flex justify-between font-mono font-bold uppercase text-obsidian">
-                <span>Print Quality Check ({activeSide})</span>
-                <span className="text-ash font-normal">
-                  {surfaceQualityReport.dpi.effectiveDpi} DPI · Roll {prodSettings.dtfRollWidthCm} cm
-                </span>
-              </div>
-              {surfaceQualityReport.hasContent && (
-                <p className="text-ash">{surfaceQualityReport.dpi.message}</p>
-              )}
-              {boundaryWarning && (
-                <div className="flex items-start gap-2 text-amber-900 bg-amber-50 border border-amber-300 p-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span>{boundaryWarning}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* RIGHT: ORGANIZED EDITING WORKBENCH (5 cols) */}
-          <div className="lg:col-span-5 space-y-4 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
-            {/* Garment Selector (Pure Black / Pure White ONLY) */}
-            <div className="bg-white border border-border-light p-5 space-y-3">
-              <div className="font-mono text-xs uppercase font-bold text-obsidian">
-                Garment Specification
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex gap-1.5">
-                  {(["black", "white"] as const).map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setColorCode(c)}
-                      className={`flex-1 py-2 border font-mono text-[11px] uppercase ${
-                        colorCode === c
-                          ? "border-obsidian bg-obsidian text-pearl font-bold"
-                          : "border-border-light bg-bone text-obsidian"
-                      }`}
-                    >
-                      {c === "black" ? "Pure Black" : "Pure White"}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex gap-1.5">
-                  {(["regular", "oversized"] as const).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setFitCode(f)}
-                      className={`flex-1 py-2 border font-mono text-[11px] uppercase ${
-                        fitCode === f
-                          ? "border-obsidian bg-acid-lime text-obsidian font-bold"
-                          : "border-border-light bg-bone text-obsidian"
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="grid grid-cols-6 gap-1.5 items-center">
-                {["S", "M", "L", "XL", "XXL"].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSizeCode(s)}
-                    className={`py-2 border font-mono text-xs font-bold ${
-                      sizeCode === s
-                        ? "border-obsidian bg-obsidian text-pearl"
-                        : "border-border-light bg-bone text-obsidian"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-                <input
-                  type="number"
-                  min={1}
-                  max={200}
-                  value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                  className="border border-border-light bg-bone py-2 px-1 text-center font-mono text-xs"
-                  aria-label="Quantity"
-                />
-              </div>
-            </div>
-
-            {/* Editor Tabs */}
-            <div className="bg-white border border-border-light overflow-hidden">
-              <div className="grid grid-cols-5 border-b border-border-light">
-                {[
-                  { id: "collection", label: "Collection", icon: Sparkles },
-                  { id: "stickers", label: "Stickers", icon: Layers },
-                  { id: "text", label: "Text", icon: Type },
-                  { id: "layers", label: `Layers (${layers.length})`, icon: Layers },
-                  { id: "pose", label: "Edit", icon: Move },
-                ].map((t) => {
-                  const Icon = t.icon;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setActiveTab(t.id as typeof activeTab)}
-                      className={`py-2.5 font-mono text-[9px] uppercase flex flex-col items-center justify-center gap-0.5 border-b-2 ${
-                        activeTab === t.id
-                          ? "border-obsidian bg-obsidian text-pearl font-bold"
-                          : "border-transparent text-ash hover:text-obsidian"
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
               </div>
 
-              <div className="p-4 space-y-4">
-                {replaceTargetId && (
-                  <div className="bg-blue-50 border border-blue-400 text-blue-900 px-3 py-2 text-xs font-mono flex items-center justify-between">
-                    <span>Replacing selected design (position &amp; size preserved)</span>
-                    <button type="button" onClick={() => setReplaceTargetId(null)} className="underline">
-                      Cancel
-                    </button>
-                  </div>
-                )}
-
-                {activeTab === "collection" && (
-                  <div className="space-y-3">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#7D5B3E] font-bold">
-                      VYBEX PRE-DESIGNED COLLECTION &amp; UPLOAD
-                    </div>
-                    <input
-                      ref={fileInputRef}
-                      id="studio-upload-input"
-                      type="file"
-                      accept=".png,.jpg,.jpeg,.webp,.svg"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
-                    <label
-                      htmlFor="studio-upload-input"
-                      className="flex items-center justify-center gap-2 border-2 border-dashed border-border-light hover:border-obsidian p-3 cursor-pointer font-mono text-xs"
-                    >
-                      <Upload className="w-4 h-4" />
-                      {uploading ? "Inspecting…" : `Upload Artwork (${activeSide})`}
-                    </label>
-                    {uploadError && <p className="text-xs text-red-700">{uploadError}</p>}
-
-                    <div className="flex gap-2">
-                      <select
-                        value={collectionCat}
-                        onChange={(e) => setCollectionCat(e.target.value)}
-                        className="border border-border-light bg-bone px-2 py-1.5 text-xs flex-1"
-                      >
-                        {PRE_DESIGNED_CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="search"
-                        value={designFilter}
-                        onChange={(e) => setDesignFilter(e.target.value)}
-                        placeholder="Search…"
-                        className="border border-border-light bg-bone px-2 py-1.5 text-xs w-28"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2.5 max-h-60 overflow-y-auto">
-                      {filteredDesigns.map((d) => (
-                        <div key={d.id} className="border border-border-light bg-bone p-2 space-y-1.5">
-                          <div
-                            draggable
-                            onDragStart={(e) =>
-                              e.dataTransfer.setData("application/x-vybex-design", JSON.stringify(d))
-                            }
-                            className="aspect-square bg-obsidian p-2 flex items-center justify-center cursor-grab"
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={d.filePath} alt={d.title} className="w-full h-full object-contain" />
-                          </div>
-                          <div className="font-mono text-[10px] font-bold truncate">{d.title}</div>
-                          <div className="font-mono text-[9px] text-steel">{d.category}</div>
-                          <button
-                            type="button"
-                            onClick={() => handleSelectDesign(d)}
-                            className="w-full py-1.5 bg-obsidian text-pearl font-mono text-[9px] uppercase tracking-wider hover:bg-charcoal"
-                          >
-                            SELECT DESIGN
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "stickers" && (
-                  <div className="space-y-3">
-                    <p className="text-xs text-ash">
-                      Drag onto the 3D garment or click to add an independent sticker to {activeSide}.
-                    </p>
-                    <div className="grid grid-cols-3 gap-2">
-                      {STUDIO_STICKERS.map((st) => (
-                        <button
-                          key={st.id}
-                          type="button"
-                          draggable
-                          onDragStart={(e) =>
-                            e.dataTransfer.setData("application/x-vybex-sticker", JSON.stringify(st))
-                          }
-                          onClick={() => handleAddSticker(st)}
-                          className="border border-border-light bg-obsidian p-3 flex flex-col items-center gap-2 hover:border-acid-lime"
-                        >
-                          <div className="w-10 h-10" dangerouslySetInnerHTML={{ __html: st.svg }} />
-                          <span className="font-mono text-[9px] text-pearl text-center">{st.title}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "text" && (
-                  <div className="space-y-3">
-                    <input
-                      type="text"
-                      value={newTextCopy}
-                      onChange={(e) => setNewTextCopy(e.target.value)}
-                      placeholder="Enter text layer copy…"
-                      className="w-full border border-border-light bg-bone px-3 py-2 text-sm"
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      <select
-                        value={newTextFont}
-                        onChange={(e) => setNewTextFont(e.target.value)}
-                        className="border border-border-light bg-bone px-2 py-2 text-xs"
-                      >
-                        {CUSTOMIZER_FONTS.map((f) => (
-                          <option key={f.id} value={f.id}>
-                            {f.label}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="color"
-                        value={newTextColor}
-                        onChange={(e) => setNewTextColor(e.target.value)}
-                        className="w-full h-9 border border-border-light bg-bone"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleAddTextLayer}
-                      className="w-full py-2.5 bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider"
-                    >
-                      Add Text Layer ({activeSide})
-                    </button>
-                  </div>
-                )}
-
-                {activeTab === "layers" && (
-                  <div className="space-y-2">
-                    {layers.length >= 2 && (
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-border-light font-mono text-[10px]">
-                        <span className="text-ash">
-                          Tick 2+ layers to group ({checkedLayerIds.length} checked)
-                        </span>
-                        <button
-                          type="button"
-                          disabled={checkedLayerIds.length < 2}
-                          onClick={groupCheckedLayers}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 border border-obsidian bg-obsidian text-pearl disabled:opacity-35 uppercase"
-                        >
-                          <Group className="w-3 h-3" /> Group Selected
-                        </button>
-                      </div>
-                    )}
-                    <div className="space-y-2 max-h-72 overflow-y-auto">
-                    {layers.length === 0 ? (
-                      <p className="text-xs text-ash">No layers placed yet.</p>
-                    ) : (
-                      layers.map((l, idx) => (
-                        <div
-                          key={l.id}
-                          onClick={() => {
-                            setSelectedLayerId(l.id);
-                            setStudioView(l.surface);
-                          }}
-                          className={`border p-2.5 text-xs space-y-1.5 cursor-pointer ${
-                            selectedLayerId === l.id
-                              ? "border-obsidian bg-bone"
-                              : "border-border-light bg-white"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <input
-                              type="checkbox"
-                              checked={checkedLayerIds.includes(l.id)}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={(e) =>
-                                setCheckedLayerIds((prev) =>
-                                  e.target.checked
-                                    ? [...prev, l.id]
-                                    : prev.filter((x) => x !== l.id)
-                                )
-                              }
-                              aria-label={`Select ${l.name} for grouping`}
-                              className="accent-obsidian"
-                            />
-                            <input
-                              type="text"
-                              value={l.name}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={(e) =>
-                                commitLayers((prev) =>
-                                  prev.map((x) =>
-                                    x.id === l.id ? { ...x, name: e.target.value } : x
-                                  )
-                                )
-                              }
-                              className="font-mono font-bold text-xs bg-transparent border-b border-transparent focus:border-obsidian outline-none flex-1 min-w-0"
-                            />
-                            {l.groupId && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  ungroupByGroupId(l.groupId!);
-                                }}
-                                title="Ungroup"
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-emerald-100 text-emerald-800 font-mono text-[9px] uppercase rounded"
-                              >
-                                <Ungroup className="w-2.5 h-2.5" /> Group
-                              </button>
-                            )}
-                            <span className="font-mono text-[9px] uppercase text-steel shrink-0">
-                              {l.surface}
-                            </span>
-                          </div>
-                          <div
-                            className="flex items-center gap-1.5 font-mono text-[10px]"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <button
-                              type="button"
-                              onClick={() =>
-                                commitLayers((prev) =>
-                                  prev.map((x) =>
-                                    x.id === l.id ? { ...x, visible: !x.visible } : x
-                                  )
-                                )
-                              }
-                              title="Show/Hide"
-                              className="p-1 border border-border-light"
-                            >
-                              {l.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                commitLayers((prev) =>
-                                  prev.map((x) =>
-                                    x.id === l.id ? { ...x, locked: !x.locked } : x
-                                  )
-                                )
-                              }
-                              title="Lock/Unlock"
-                              className="p-1 border border-border-light"
-                            >
-                              {l.locked ? <Lock className="w-3 h-3 text-amber-600" /> : <Unlock className="w-3 h-3" />}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={idx === layers.length - 1}
-                              onClick={() => moveLayerOrder(l.id, "up")}
-                              title="Bring Forward"
-                              className="p-1 border border-border-light disabled:opacity-35"
-                            >
-                              <ArrowUp className="w-3 h-3" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={idx === 0}
-                              onClick={() => moveLayerOrder(l.id, "down")}
-                              title="Send Backward"
-                              className="p-1 border border-border-light disabled:opacity-35"
-                            >
-                              <ArrowDown className="w-3 h-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => duplicateLayer(l.id)}
-                              title="Duplicate"
-                              className="p-1 border border-border-light"
-                            >
-                              <Copy className="w-3 h-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => removeLayer(l.id)}
-                              title="Delete"
-                              className="p-1 border border-red-300 text-red-700 ml-auto"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "pose" && (
-                  <div className="space-y-3">
-                    {!selectedLayer ? (
-                      <p className="text-xs text-ash">Select a layer from the Layers tab or add artwork first.</p>
-                    ) : selectedLayer.locked ? (
-                      <p className="text-xs text-amber-700 font-mono">
-                        Layer &ldquo;{selectedLayer.name}&rdquo; is locked. Unlock it in Layers to edit.
-                      </p>
-                    ) : (
-                      <>
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="font-mono text-xs font-bold text-obsidian truncate">
-                            Editing: {selectedLayer.name}
-                          </div>
-                          <span className="font-mono text-[10px] text-steel shrink-0">
-                            {(selectedLayer.xPercent * activeZoneW).toFixed(1)}×{(selectedLayer.yPercent * activeZoneH).toFixed(1)} cm
-                          </span>
-                        </div>
-
-                        {/* Smart Alignment + Flip Tools */}
-                        <div className="grid grid-cols-5 gap-1.5 font-mono text-[9px] uppercase">
-                          <button
-                            type="button"
-                            onClick={() => updateSelectedLayer({ xPercent: 0.5 })}
-                            title="Center Horizontally"
-                            className="py-1.5 border border-border-light bg-bone hover:border-obsidian flex items-center justify-center gap-1"
-                          >
-                            <AlignHorizontalJustifyCenter className="w-3 h-3" /> Ctr H
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => updateSelectedLayer({ yPercent: 0.44 })}
-                            title="Center Vertically on Chest"
-                            className="py-1.5 border border-border-light bg-bone hover:border-obsidian flex items-center justify-center gap-1"
-                          >
-                            <AlignVerticalJustifyCenter className="w-3 h-3" /> Ctr V
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => updateSelectedLayer({ xPercent: 0.5, yPercent: 0.44 })}
-                            className="py-1.5 border border-border-light bg-bone hover:border-obsidian"
-                          >
-                            Reset Pos
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => updateSelectedLayer({ flipX: !selectedLayer.flipX })}
-                            className={`py-1.5 border flex items-center justify-center gap-1 ${
-                              selectedLayer.flipX
-                                ? "border-obsidian bg-obsidian text-pearl"
-                                : "border-border-light bg-bone"
-                            }`}
-                          >
-                            <FlipHorizontal2 className="w-3 h-3" /> Flip H
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => updateSelectedLayer({ flipY: !selectedLayer.flipY })}
-                            className={`py-1.5 border flex items-center justify-center gap-1 ${
-                              selectedLayer.flipY
-                                ? "border-obsidian bg-obsidian text-pearl"
-                                : "border-border-light bg-bone"
-                            }`}
-                          >
-                            <FlipVertical2 className="w-3 h-3" /> Flip V
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                          <div>
-                            <label className="block text-[10px] uppercase text-steel mb-1">
-                              X — {Math.round(selectedLayer.xPercent * 100)}%
-                            </label>
-                            <input
-                              type="range"
-                              min={10}
-                              max={90}
-                              value={Math.round(selectedLayer.xPercent * 100)}
-                              onChange={(e) =>
-                                updateSelectedLayer({ xPercent: parseInt(e.target.value, 10) / 100 })
-                              }
-                              className="w-full accent-obsidian"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[10px] uppercase text-steel mb-1">
-                              Y — {Math.round(selectedLayer.yPercent * 100)}%
-                            </label>
-                            <input
-                              type="range"
-                              min={10}
-                              max={90}
-                              value={Math.round(selectedLayer.yPercent * 100)}
-                              onChange={(e) =>
-                                updateSelectedLayer({ yPercent: parseInt(e.target.value, 10) / 100 })
-                              }
-                              className="w-full accent-obsidian"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                          <div>
-                            <label className="block text-[10px] uppercase text-steel mb-1">
-                              Width — {selectedLayer.widthCm.toFixed(1)} cm
-                            </label>
-                            <input
-                              type="range"
-                              min={3}
-                              max={Math.max(12, activeZoneW)}
-                              step={0.5}
-                              value={selectedLayer.widthCm}
-                              onChange={(e) =>
-                                updateSelectedLayer({ widthCm: parseFloat(e.target.value) })
-                              }
-                              className="w-full accent-obsidian"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[10px] uppercase text-steel mb-1">
-                              Height — {selectedLayer.heightCm.toFixed(1)} cm
-                            </label>
-                            <input
-                              type="range"
-                              min={3}
-                              max={Math.max(12, activeZoneH)}
-                              step={0.5}
-                              value={selectedLayer.heightCm}
-                              onChange={(e) =>
-                                updateSelectedLayer({ heightCm: parseFloat(e.target.value) })
-                              }
-                              className="w-full accent-obsidian"
-                            />
-                          </div>
-                        </div>
-
-                        {/* Non-Destructive Crop Panel */}
-                        {selectedLayer.kind !== "text" && (
-                          <div className="p-2.5 border border-border-light bg-bone/60 space-y-2 font-mono text-[10px]">
-                            <div className="flex items-center justify-between">
-                              <span className="inline-flex items-center gap-1 font-bold uppercase text-obsidian">
-                                <Crop className="w-3 h-3" /> Artwork Crop (Non-Destructive)
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => updateSelectedLayer({ crop: null })}
-                                className="underline text-ash hover:text-obsidian uppercase"
-                              >
-                                Reset Crop
-                              </button>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              <div>
-                                <label className="block text-[9px] text-steel">
-                                  Left Trim {Math.round((selectedLayer.crop?.x ?? 0) * 100)}%
-                                </label>
-                                <input
-                                  type="range"
-                                  min={0}
-                                  max={60}
-                                  value={Math.round((selectedLayer.crop?.x ?? 0) * 100)}
-                                  onChange={(e) => {
-                                    const nx = parseInt(e.target.value, 10) / 100;
-                                    const cur = selectedLayer.crop ?? { x: 0, y: 0, w: 1, h: 1 };
-                                    updateSelectedLayer({
-                                      crop: {
-                                        ...cur,
-                                        x: nx,
-                                        w: Math.max(0.15, Math.min(cur.w, 1 - nx)),
-                                      },
-                                    });
-                                  }}
-                                  className="w-full accent-obsidian"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[9px] text-steel">
-                                  Top Trim {Math.round((selectedLayer.crop?.y ?? 0) * 100)}%
-                                </label>
-                                <input
-                                  type="range"
-                                  min={0}
-                                  max={60}
-                                  value={Math.round((selectedLayer.crop?.y ?? 0) * 100)}
-                                  onChange={(e) => {
-                                    const ny = parseInt(e.target.value, 10) / 100;
-                                    const cur = selectedLayer.crop ?? { x: 0, y: 0, w: 1, h: 1 };
-                                    updateSelectedLayer({
-                                      crop: {
-                                        ...cur,
-                                        y: ny,
-                                        h: Math.max(0.15, Math.min(cur.h, 1 - ny)),
-                                      },
-                                    });
-                                  }}
-                                  className="w-full accent-obsidian"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[9px] text-steel">
-                                  Crop Width {Math.round((selectedLayer.crop?.w ?? 1) * 100)}%
-                                </label>
-                                <input
-                                  type="range"
-                                  min={20}
-                                  max={100}
-                                  value={Math.round((selectedLayer.crop?.w ?? 1) * 100)}
-                                  onChange={(e) => {
-                                    const nw = parseInt(e.target.value, 10) / 100;
-                                    const cur = selectedLayer.crop ?? { x: 0, y: 0, w: 1, h: 1 };
-                                    updateSelectedLayer({
-                                      crop: {
-                                        ...cur,
-                                        w: Math.min(nw, 1 - cur.x),
-                                      },
-                                    });
-                                  }}
-                                  className="w-full accent-obsidian"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[9px] text-steel">
-                                  Crop Height {Math.round((selectedLayer.crop?.h ?? 1) * 100)}%
-                                </label>
-                                <input
-                                  type="range"
-                                  min={20}
-                                  max={100}
-                                  value={Math.round((selectedLayer.crop?.h ?? 1) * 100)}
-                                  onChange={(e) => {
-                                    const nh = parseInt(e.target.value, 10) / 100;
-                                    const cur = selectedLayer.crop ?? { x: 0, y: 0, w: 1, h: 1 };
-                                    updateSelectedLayer({
-                                      crop: {
-                                        ...cur,
-                                        h: Math.min(nh, 1 - cur.y),
-                                      },
-                                    });
-                                  }}
-                                  className="w-full accent-obsidian"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        <div>
-                          <div className="flex items-center justify-between font-mono text-[10px] uppercase text-steel mb-1">
-                            <span>Rotation — {selectedLayer.rotationDeg}°</span>
-                            <div className="flex gap-1">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateSelectedLayer({
-                                    rotationDeg: Math.max(-180, selectedLayer.rotationDeg - 15),
-                                  })
-                                }
-                                className="px-1.5 py-0.5 border border-border-light"
-                                title="Rotate Anticlockwise"
-                              >
-                                <RotateCcw className="w-3 h-3" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateSelectedLayer({
-                                    rotationDeg: Math.min(180, selectedLayer.rotationDeg + 15),
-                                  })
-                                }
-                                className="px-1.5 py-0.5 border border-border-light"
-                                title="Rotate Clockwise"
-                              >
-                                <RotateCw className="w-3 h-3" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => updateSelectedLayer({ rotationDeg: 0 })}
-                                className="px-1.5 py-0.5 border border-border-light"
-                              >
-                                0°
-                              </button>
-                            </div>
-                          </div>
-                          <input
-                            type="range"
-                            min={-180}
-                            max={180}
-                            value={selectedLayer.rotationDeg}
-                            onChange={(e) =>
-                              updateSelectedLayer({ rotationDeg: parseInt(e.target.value, 10) })
-                            }
-                            className="w-full accent-obsidian"
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border-light font-mono text-[10px]">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setReplaceTargetId(selectedLayer.id);
-                              setActiveTab("collection");
-                            }}
-                            className="py-2 border border-obsidian bg-white text-obsidian font-bold uppercase hover:bg-off-white"
-                          >
-                            REPLACE DESIGN
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateSelectedLayer({
-                                widthCm: selectedLayer.defaultWidthCm ?? 16,
-                                heightCm: selectedLayer.defaultHeightCm ?? 16,
-                                rotationDeg: 0,
-                                flipX: false,
-                                flipY: false,
-                                crop: null,
-                              })
-                            }
-                            className="py-2 border border-border-light bg-bone text-obsidian uppercase hover:border-obsidian"
-                          >
-                            RESET SIZE
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (window.confirm("Reset all stickers and artwork on this garment?")) {
-                                commitLayers(() => []);
-                                setSelectedLayerId(null);
-                              }
-                            }}
-                            className="py-2 border border-border-light bg-bone text-obsidian uppercase hover:border-obsidian"
-                          >
-                            RESET DESIGN
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => removeLayer(selectedLayer.id)}
-                            className="py-2 border border-red-300 bg-red-50 text-red-700 uppercase hover:border-red-600"
-                          >
-                            REMOVE STICKER
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Checkout / Save / Put in Bag */}
-            <div className="bg-white border border-border-light p-5 space-y-3">
-              {hasAnyUpload && (
-                <label className="flex items-start gap-2 p-2.5 border border-obsidian bg-bone text-xs cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rightsDeclared}
-                    onChange={(e) => setRightsDeclared(e.target.checked)}
-                    className="mt-0.5 accent-obsidian"
-                  />
-                  <span>
-                    <strong>Commercial Rights:</strong> I own or hold print rights to my uploaded artwork.
+              {/* Quality Checker */}
+              <div className="bg-white border border-border-light p-4 space-y-2 text-xs">
+                <div className="flex justify-between font-mono font-bold uppercase text-obsidian">
+                  <span>Print Quality Check ({activeSide})</span>
+                  <span className="text-ash font-normal">
+                    {surfaceQualityReport.dpi.effectiveDpi} DPI · Roll {prodSettings.dtfRollWidthCm} cm
                   </span>
-                </label>
-              )}
+                </div>
+                {surfaceQualityReport.hasContent && (
+                  <p className="text-ash">{surfaceQualityReport.dpi.message}</p>
+                )}
+                {boundaryWarning && (
+                  <div className="flex items-start gap-2 text-amber-900 bg-amber-50 border border-amber-300 p-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>{boundaryWarning}</span>
+                  </div>
+                )}
+              </div>
+            </div>
 
-              <div className="flex justify-between items-baseline">
-                <span className="font-mono text-xs text-ash">Estimated Total</span>
-                <span className="font-mono text-xl font-bold text-obsidian">
-                  {formatMoney(unitPriceMinor * quantity, business.currencySymbol, business.currencyCode)}
+            {/* RIGHT: STICKER & LAYER EDITING WORKBENCH ONLY (5 cols) */}
+            <div className="lg:col-span-5 space-y-4 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
+              <div className="bg-white border border-border-light px-4 py-3 flex items-center justify-between gap-2 font-mono text-[11px]">
+                <span className="text-obsidian font-semibold uppercase">
+                  {colorCode === "black" ? "Pure Black" : "Pure White"} · {fitCode} · {sizeCode} × {quantity}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setEditorStep("setup")}
+                  className="px-2.5 py-1 border border-border-light bg-bone text-obsidian uppercase text-[10px] hover:border-obsidian"
+                >
+                  Change Base
+                </button>
               </div>
 
-              {cartError && <div className="p-2.5 bg-red-50 border border-red-300 text-red-900 text-xs">{cartError}</div>}
-              {savedNotice && (
-                <div className="p-2.5 bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-mono">
-                  <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
-                  {savedNotice}
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
-                  <span className="text-ash">Closet Status:</span>
-                  <div className="flex gap-1">
-                    {(["DRAFT", "COMPLETED"] as const).map((cat) => (
+              {/* Editor Tabs (Collection | Stickers | Text | Layers) */}
+              <div className="bg-white border border-border-light overflow-hidden">
+                <div className="grid grid-cols-4 border-b border-border-light">
+                  {[
+                    { id: "collection", label: "Collection", icon: Sparkles },
+                    { id: "stickers", label: "Stickers", icon: Layers },
+                    { id: "text", label: "Text", icon: Type },
+                    { id: "layers", label: `Layers (${layers.length})`, icon: Layers },
+                  ].map((t) => {
+                    const Icon = t.icon;
+                    return (
                       <button
-                        key={cat}
+                        key={t.id}
                         type="button"
-                        onClick={() => setDesignCategory(cat)}
-                        className={`px-2 py-0.5 border ${
-                          designCategory === cat
+                        onClick={() => setActiveTab(t.id as typeof activeTab)}
+                        className={`py-2.5 font-mono text-[10px] uppercase flex flex-col items-center justify-center gap-0.5 border-b-2 ${
+                          activeTab === t.id
                             ? "border-obsidian bg-obsidian text-pearl font-bold"
-                            : "border-border-light bg-bone text-ash"
+                            : "border-transparent text-ash hover:text-obsidian"
                         }`}
                       >
-                        {cat === "DRAFT" ? "Draft" : "Completed"}
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{t.label}</span>
                       </button>
-                    ))}
+                    );
+                  })}
+                </div>
+
+                <div className="p-4 space-y-4">
+                  {replaceTargetId && (
+                    <div className="bg-blue-50 border border-blue-400 text-blue-900 px-3 py-2 text-xs font-mono flex items-center justify-between">
+                      <span>Replacing selected design (position &amp; size preserved)</span>
+                      <button type="button" onClick={() => setReplaceTargetId(null)} className="underline">
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+
+                  {activeTab === "collection" && (
+                    <div className="space-y-3">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#7D5B3E] font-bold">
+                        VYBEX PRE-DESIGNED COLLECTION &amp; UPLOAD ({activeSide})
+                      </div>
+                      <input
+                        ref={fileInputRef}
+                        id="studio-upload-input"
+                        type="file"
+                        accept=".png,.jpg,.jpeg,.webp,.svg"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                      />
+                      <label
+                        htmlFor="studio-upload-input"
+                        className="flex items-center justify-center gap-2 border-2 border-dashed border-border-light hover:border-obsidian p-3 cursor-pointer font-mono text-xs"
+                      >
+                        <Upload className="w-4 h-4" />
+                        {uploading ? "Inspecting…" : `Upload Artwork (${activeSide})`}
+                      </label>
+                      {uploadError && <p className="text-xs text-red-700">{uploadError}</p>}
+
+                      <div className="flex gap-2">
+                        <select
+                          value={collectionCat}
+                          onChange={(e) => setCollectionCat(e.target.value)}
+                          className="border border-border-light bg-bone px-2 py-1.5 text-xs flex-1"
+                        >
+                          {PRE_DESIGNED_CATEGORIES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="search"
+                          value={designFilter}
+                          onChange={(e) => setDesignFilter(e.target.value)}
+                          placeholder="Search…"
+                          className="border border-border-light bg-bone px-2 py-1.5 text-xs w-28"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5 max-h-60 overflow-y-auto">
+                        {filteredDesigns.map((d) => (
+                          <div key={d.id} className="border border-border-light bg-bone p-2 space-y-1.5">
+                            <div
+                              draggable
+                              onDragStart={(e) =>
+                                e.dataTransfer.setData("application/x-vybex-design", JSON.stringify(d))
+                              }
+                              className="aspect-square bg-obsidian p-2 flex items-center justify-center cursor-grab"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={d.filePath} alt={d.title} className="w-full h-full object-contain" />
+                            </div>
+                            <div className="font-mono text-[10px] font-bold truncate">{d.title}</div>
+                            <div className="font-mono text-[9px] text-steel">{d.category}</div>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectDesign(d)}
+                              className="w-full py-1.5 bg-obsidian text-pearl font-mono text-[9px] uppercase tracking-wider hover:bg-charcoal"
+                            >
+                              SELECT DESIGN
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "stickers" && (
+                    <div className="space-y-3">
+                      <p className="text-xs text-ash">
+                        Drag onto the {activeSide} of the 3D shirt, then hover over the sticker to resize, rotate, or edit it.
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {STUDIO_STICKERS.map((st) => (
+                          <button
+                            key={st.id}
+                            type="button"
+                            draggable
+                            onDragStart={(e) =>
+                              e.dataTransfer.setData("application/x-vybex-sticker", JSON.stringify(st))
+                            }
+                            onClick={() => handleAddSticker(st)}
+                            className="border border-border-light bg-obsidian p-3 flex flex-col items-center gap-2 hover:border-acid-lime"
+                          >
+                            <div className="w-10 h-10" dangerouslySetInnerHTML={{ __html: st.svg }} />
+                            <span className="font-mono text-[9px] text-pearl text-center">{st.title}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "text" && (
+                    <div className="space-y-3">
+                      <input
+                        type="text"
+                        value={newTextCopy}
+                        onChange={(e) => setNewTextCopy(e.target.value)}
+                        placeholder="Enter text layer copy…"
+                        className="w-full border border-border-light bg-bone px-3 py-2 text-sm"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={newTextFont}
+                          onChange={(e) => setNewTextFont(e.target.value)}
+                          className="border border-border-light bg-bone px-2 py-2 text-xs"
+                        >
+                          {CUSTOMIZER_FONTS.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.label}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="color"
+                          value={newTextColor}
+                          onChange={(e) => setNewTextColor(e.target.value)}
+                          className="w-full h-9 border border-border-light bg-bone"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddTextLayer}
+                        className="w-full py-2.5 bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider"
+                      >
+                        Add Text Layer ({activeSide})
+                      </button>
+                    </div>
+                  )}
+
+                  {activeTab === "layers" && (
+                    <div className="space-y-2">
+                      {layers.length >= 2 && (
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-border-light font-mono text-[10px]">
+                          <span className="text-ash">
+                            Tick 2+ layers to group ({checkedLayerIds.length} checked)
+                          </span>
+                          <button
+                            type="button"
+                            disabled={checkedLayerIds.length < 2}
+                            onClick={groupCheckedLayers}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 border border-obsidian bg-obsidian text-pearl disabled:opacity-35 uppercase"
+                          >
+                            <Group className="w-3 h-3" /> Group Selected
+                          </button>
+                        </div>
+                      )}
+                      <div className="space-y-2 max-h-72 overflow-y-auto">
+                        {layers.length === 0 ? (
+                          <p className="text-xs text-ash">
+                            No stickers placed yet. Drag a design or sticker onto the shirt, then hover over it to move, resize, rotate, or edit.
+                          </p>
+                        ) : (
+                          layers.map((l, idx) => (
+                            <div
+                              key={l.id}
+                              onClick={() => {
+                                setSelectedLayerId(l.id);
+                                setStudioView(l.surface === "back" ? "back" : "front");
+                              }}
+                              className={`border p-2.5 text-xs space-y-1.5 cursor-pointer ${
+                                selectedLayerId === l.id
+                                  ? "border-obsidian bg-bone"
+                                  : "border-border-light bg-white"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={checkedLayerIds.includes(l.id)}
+                                  onClick={(e) => e.stopPropagation()}
+                                  onChange={(e) =>
+                                    setCheckedLayerIds((prev) =>
+                                      e.target.checked
+                                        ? [...prev, l.id]
+                                        : prev.filter((x) => x !== l.id)
+                                    )
+                                  }
+                                  aria-label={`Select ${l.name} for grouping`}
+                                  className="accent-obsidian"
+                                />
+                                <input
+                                  type="text"
+                                  value={l.name}
+                                  onClick={(e) => e.stopPropagation()}
+                                  onChange={(e) =>
+                                    commitLayers((prev) =>
+                                      prev.map((x) =>
+                                        x.id === l.id ? { ...x, name: e.target.value } : x
+                                      )
+                                    )
+                                  }
+                                  className="font-mono font-bold text-xs bg-transparent border-b border-transparent focus:border-obsidian outline-none flex-1 min-w-0"
+                                />
+                                {l.groupId && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      ungroupByGroupId(l.groupId!);
+                                    }}
+                                    title="Ungroup"
+                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-emerald-100 text-emerald-800 font-mono text-[9px] uppercase rounded"
+                                  >
+                                    <Ungroup className="w-2.5 h-2.5" /> Group
+                                  </button>
+                                )}
+                                <span className="font-mono text-[9px] uppercase text-steel shrink-0">
+                                  {l.surface}
+                                </span>
+                              </div>
+                              <div
+                                className="flex items-center gap-1.5 font-mono text-[10px]"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    commitLayers((prev) =>
+                                      prev.map((x) =>
+                                        x.id === l.id ? { ...x, visible: !x.visible } : x
+                                      )
+                                    )
+                                  }
+                                  title="Show/Hide"
+                                  className="p-1 border border-border-light"
+                                >
+                                  {l.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    commitLayers((prev) =>
+                                      prev.map((x) =>
+                                        x.id === l.id ? { ...x, locked: !x.locked } : x
+                                      )
+                                    )
+                                  }
+                                  title="Lock/Unlock"
+                                  className="p-1 border border-border-light"
+                                >
+                                  {l.locked ? <Lock className="w-3 h-3 text-amber-600" /> : <Unlock className="w-3 h-3" />}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={idx === layers.length - 1}
+                                  onClick={() => moveLayerOrder(l.id, "up")}
+                                  title="Bring Forward"
+                                  className="p-1 border border-border-light disabled:opacity-35"
+                                >
+                                  <ArrowUp className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={idx === 0}
+                                  onClick={() => moveLayerOrder(l.id, "down")}
+                                  title="Send Backward"
+                                  className="p-1 border border-border-light disabled:opacity-35"
+                                >
+                                  <ArrowDown className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => duplicateLayer(l.id)}
+                                  title="Duplicate"
+                                  className="p-1 border border-border-light"
+                                >
+                                  <Copy className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => removeLayer(l.id)}
+                                  title="Delete"
+                                  className="p-1 border border-red-300 text-red-700 ml-auto"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                      {layers.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm("Reset all stickers and artwork on this garment?")) {
+                              commitLayers(() => []);
+                              setSelectedLayerId(null);
+                            }
+                          }}
+                          className="w-full py-2 border border-border-light bg-bone text-obsidian font-mono text-[10px] uppercase hover:border-obsidian"
+                        >
+                          Clear All Stickers
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Checkout / Save / Put in Bag */}
+              <div className="bg-white border border-border-light p-5 space-y-3">
+                {hasAnyUpload && (
+                  <label className="flex items-start gap-2 p-2.5 border border-obsidian bg-bone text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={rightsDeclared}
+                      onChange={(e) => setRightsDeclared(e.target.checked)}
+                      className="mt-0.5 accent-obsidian"
+                    />
+                    <span>
+                      <strong>Commercial Rights:</strong> I own or hold print rights to my uploaded artwork.
+                    </span>
+                  </label>
+                )}
+
+                <div className="flex justify-between items-baseline">
+                  <span className="font-mono text-xs text-ash">Estimated Total</span>
+                  <span className="font-mono text-xl font-bold text-obsidian">
+                    {formatMoney(unitPriceMinor * quantity, business.currencySymbol, business.currencyCode)}
+                  </span>
+                </div>
+
+                {cartError && <div className="p-2.5 bg-red-50 border border-red-300 text-red-900 text-xs">{cartError}</div>}
+                {savedNotice && (
+                  <div className="p-2.5 bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-mono">
+                    <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
+                    {savedNotice}
                   </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={handleSaveDesign}
-                    className="py-2.5 border border-border-light bg-bone font-mono text-[11px] uppercase tracking-wider hover:border-obsidian"
-                  >
-                    SAVE TO CLOSET
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSaveSnapshotVersion}
-                    className="py-2.5 border border-border-light bg-bone font-mono text-[11px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
-                  >
-                    <BookmarkCheck className="w-3.5 h-3.5" /> SAVE VERSION
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={handleSharePreview}
-                    className="py-2.5 border border-border-light bg-white font-mono text-[10px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
-                  >
-                    <Share2 className="w-3.5 h-3.5" /> SHARE LINK
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleReviewDesign}
-                    className="py-2.5 border border-obsidian bg-white font-mono text-[10px] uppercase tracking-wider hover:bg-off-white"
-                  >
-                    REVIEW DESIGN
-                  </button>
-                </div>
-                {editingCartItemId ? (
-                  <button
-                    type="button"
-                    disabled={addingToCart}
-                    onClick={handleUpdateCartItem}
-                    className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
-                  >
-                    <ShoppingBag className="w-4 h-4 text-acid-lime" />
-                    {addingToCart ? "Updating Bag…" : "UPDATE ITEM IN BAG"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={addingToCart || isAnimating || !selectedVariant?.inStock}
-                    onClick={handlePutInBag}
-                    className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
-                  >
-                    <ShoppingBag className="w-4 h-4 text-acid-lime" />
-                    {addingToCart ? "Folding into Bag…" : "PUT IT IN THE BAG"}
-                  </button>
                 )}
-                {!customerSession && (
-                  <p className="text-[11px] text-ash text-center">
-                    Guest session active —{" "}
-                    <Link href="/my-closet" className="underline text-obsidian font-semibold">
-                      sign in inside My Closet
-                    </Link>{" "}
-                    to keep saved designs across devices.
-                  </p>
-                )}
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
+                    <span className="text-ash">Closet Status:</span>
+                    <div className="flex gap-1">
+                      {(["DRAFT", "COMPLETED"] as const).map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setDesignCategory(cat)}
+                          className={`px-2 py-0.5 border ${
+                            designCategory === cat
+                              ? "border-obsidian bg-obsidian text-pearl font-bold"
+                              : "border-border-light bg-bone text-ash"
+                          }`}
+                        >
+                          {cat === "DRAFT" ? "Draft" : "Completed"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSaveDesign}
+                      className="py-2.5 border border-border-light bg-bone font-mono text-[11px] uppercase tracking-wider hover:border-obsidian"
+                    >
+                      SAVE TO CLOSET
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveSnapshotVersion}
+                      className="py-2.5 border border-border-light bg-bone font-mono text-[11px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
+                    >
+                      <BookmarkCheck className="w-3.5 h-3.5" /> SAVE VERSION
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSharePreview}
+                      className="py-2.5 border border-border-light bg-white font-mono text-[10px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
+                    >
+                      <Share2 className="w-3.5 h-3.5" /> SHARE LINK
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleReviewDesign}
+                      className="py-2.5 border border-obsidian bg-white font-mono text-[10px] uppercase tracking-wider hover:bg-off-white"
+                    >
+                      REVIEW DESIGN
+                    </button>
+                  </div>
+                  {editingCartItemId ? (
+                    <button
+                      type="button"
+                      disabled={addingToCart}
+                      onClick={handleUpdateCartItem}
+                      className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
+                    >
+                      <ShoppingBag className="w-4 h-4 text-acid-lime" />
+                      {addingToCart ? "Updating Bag…" : "UPDATE ITEM IN BAG"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={addingToCart || isAnimating || !selectedVariant?.inStock}
+                      onClick={handlePutInBag}
+                      className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
+                    >
+                      <ShoppingBag className="w-4 h-4 text-acid-lime" />
+                      {addingToCart ? "Folding into Bag…" : "PUT IT IN THE BAG"}
+                    </button>
+                  )}
+                  {!customerSession && (
+                    <p className="text-[11px] text-ash text-center">
+                      Guest session active —{" "}
+                      <Link href="/my-closet" className="underline text-obsidian font-semibold">
+                        sign in inside My Closet
+                      </Link>{" "}
+                      to keep saved designs across devices.
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Before / After Comparison Modal */}
@@ -2498,8 +2173,6 @@ export default function CustomizerCanvas({
                     visualMode="realistic"
                     frontConfig={customConfig.front}
                     backConfig={customConfig.back}
-                    leftSleeveConfig={customConfig.leftSleeve}
-                    rightSleeveConfig={customConfig.rightSleeve}
                   />
                 </div>
               </div>
