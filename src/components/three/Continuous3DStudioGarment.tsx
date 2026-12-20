@@ -16,6 +16,8 @@ export interface Continuous3DStudioGarmentProps {
   resetSignal: number;
   layers: StudioLayerItem[];
   selectedLayerId: string | null;
+  autoRotate?: boolean;
+  autoRotateSpeed?: number;
   syncedRot?: { y: number; x: number } | null;
   onUserRotate?: (rot: { y: number; x: number }) => void;
   interactivePlacement?: boolean;
@@ -448,6 +450,54 @@ function drawPlacementGuide(
   ctx.restore();
 }
 
+function createSculptedTeeCore(isDark: boolean, fitCode: "regular" | "oversized") {
+  const isOversized = fitCode === "oversized";
+  const bumpTex = createJerseyBumpTexture();
+  const garmentMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(isDark ? "#0A0A0A" : "#FFFFFF"),
+    roughness: 0.86,
+    sheen: 0.45,
+    sheenColor: new THREE.Color(isDark ? "#333333" : "#FFFFFF"),
+    sheenRoughness: 0.72,
+    bumpMap: bumpTex,
+    bumpScale: 0.0022,
+    transparent: false,
+    opacity: 1,
+    side: THREE.DoubleSide,
+  });
+
+  const torsoGeo = buildSculptedTorso(isOversized);
+  const slvGeoL = buildDrapedSleeve(isOversized, -1);
+  const slvGeoR = buildDrapedSleeve(isOversized, 1);
+  const collarGeo = new THREE.TorusGeometry(isOversized ? 0.172 : 0.156, 0.021, 14, 42);
+  collarGeo.rotateX(Math.PI / 2 + 0.16);
+  collarGeo.translate(0, 0.515, 0.014);
+
+  return { isOversized, bumpTex, garmentMat, torsoGeo, slvGeoL, slvGeoR, collarGeo };
+}
+
+/**
+ * Builds a standalone sculpted Three.js T-shirt group for studio viewers.
+ */
+export function createSculptedTeeObject(options?: {
+  isDark?: boolean;
+  fitCode?: "regular" | "oversized";
+}): THREE.Group {
+  const { garmentMat, torsoGeo, slvGeoL, slvGeoR, collarGeo } = createSculptedTeeCore(
+    Boolean(options?.isDark),
+    options?.fitCode === "oversized" ? "oversized" : "regular"
+  );
+  const teeGroup = new THREE.Group();
+  teeGroup.name = "vybex-sculpted-tee";
+  teeGroup.add(
+    new THREE.Mesh(torsoGeo, garmentMat),
+    new THREE.Mesh(slvGeoL, garmentMat),
+    new THREE.Mesh(slvGeoR, garmentMat),
+    new THREE.Mesh(collarGeo, garmentMat)
+  );
+  return teeGroup;
+}
+
 export function Continuous3DStudioGarment({
   isDark,
   fitCode,
@@ -457,6 +507,8 @@ export function Continuous3DStudioGarment({
   resetSignal,
   layers,
   selectedLayerId,
+  autoRotate = false,
+  autoRotateSpeed = 0.4,
   syncedRot,
   onUserRotate,
   interactivePlacement = false,
@@ -552,19 +604,8 @@ export function Continuous3DStudioGarment({
     const group = new THREE.Group();
     scene.add(group);
 
-    const isOversized = fitCode === "oversized";
-    const bumpTex = createJerseyBumpTexture();
-    const garmentMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color("#0A0A0A"),
-      roughness: 0.86,
-      sheen: 0.45,
-      sheenRoughness: 0.72,
-      bumpMap: bumpTex,
-      bumpScale: 0.0022,
-      transparent: false,
-      opacity: 1,
-      side: THREE.DoubleSide,
-    });
+    const { isOversized, bumpTex, garmentMat, torsoGeo, slvGeoL, slvGeoR, collarGeo } =
+      createSculptedTeeCore(true, fitCode);
     garmentMatRef.current = garmentMat;
 
     const wireMat = new THREE.MeshBasicMaterial({
@@ -574,13 +615,6 @@ export function Continuous3DStudioGarment({
       opacity: 0.15,
     });
     wireMatRef.current = wireMat;
-
-    const torsoGeo = buildSculptedTorso(isOversized);
-    const slvGeoL = buildDrapedSleeve(isOversized, -1);
-    const slvGeoR = buildDrapedSleeve(isOversized, 1);
-    const collarGeo = new THREE.TorusGeometry(isOversized ? 0.172 : 0.156, 0.021, 14, 42);
-    collarGeo.rotateX(Math.PI / 2 + 0.16);
-    collarGeo.translate(0, 0.515, 0.014);
 
     group.add(
       new THREE.Mesh(torsoGeo, garmentMat),
@@ -659,8 +693,14 @@ export function Continuous3DStudioGarment({
     ro.observe(container);
 
     let rafId = 0;
-    const animate = () => {
+    let lastFrameTime = performance.now();
+    const animate = (time: number) => {
       rafId = requestAnimationFrame(animate);
+      const deltaSeconds = Math.min(Math.max((time - lastFrameTime) / 1000, 0), 0.05);
+      lastFrameTime = time;
+      if (autoRotate && !draggingRef.current) {
+        targetRotRef.current.y += autoRotateSpeed * deltaSeconds;
+      }
       currentRotRef.current.y +=
         (targetRotRef.current.y - currentRotRef.current.y) * 0.14;
       currentRotRef.current.x +=
@@ -671,7 +711,7 @@ export function Continuous3DStudioGarment({
       group.rotation.x = currentRotRef.current.x;
       renderer.render(scene, camera);
     };
-    animate();
+    animate(lastFrameTime);
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -701,7 +741,7 @@ export function Continuous3DStudioGarment({
       }
       texRef.current = null;
     };
-  }, [fitCode]);
+  }, [fitCode, autoRotate, autoRotateSpeed]);
 
   useEffect(() => {
     const mat = garmentMatRef.current;

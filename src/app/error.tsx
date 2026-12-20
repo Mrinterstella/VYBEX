@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import FuzzyText from "@/components/ui/FuzzyText";
 
 export default function GlobalError({
   error,
@@ -18,13 +19,22 @@ export default function GlobalError({
     <div className="min-h-[70vh] bg-off-white flex items-center justify-center px-4">
       <div className="max-w-md w-full border border-obsidian bg-white p-8 text-center space-y-5">
         <div className="font-mono text-xs uppercase tracking-[0.2em] text-red-700">
-          Unexpected Error
+          Temporary Service Interruption
         </div>
-        <h1 className="font-display text-3xl font-bold text-obsidian">
-          Something went wrong
-        </h1>
+        <div className="flex justify-center">
+          <FuzzyText
+            fontSize="clamp(2rem, 7vw, 3rem)"
+            color="#B04CA9"
+            baseIntensity={0.2}
+            hoverIntensity={0.45}
+            enableHover={false}
+            intro
+          >
+            SERVICE PAUSED
+          </FuzzyText>
+        </div>
         <p className="text-sm text-ash">
-          An error interrupted this request. You can retry or return to the storefront.
+          The server may be busy or temporarily unavailable. Retry the request in a moment.
         </p>
         <div className="flex flex-wrap gap-3 justify-center pt-2">
           <button

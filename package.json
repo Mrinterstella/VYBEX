@@ -21,8 +21,10 @@
     "backup:db": "node scripts/backup-db.mjs"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@prisma/client": "^6.3.0",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
     "jose": "^6.0.8",
     "lucide-react": "^0.474.0",
     "next": "15.1.6",

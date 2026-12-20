@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RotateCw, Sparkles, X } from "lucide-react";
 import { formatMoney } from "@/lib/pricing";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
 import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
+import TechText from "@/components/ui/TechText";
 
 export interface ClosetVariantSummary {
   id: string;
@@ -36,7 +37,6 @@ interface HangingGarmentSlot {
   colorName: string;
   fitCode: "regular" | "oversized";
   fitName: string;
-  displayPriceMinor: number;
   sizesAvailable: string[];
 }
 
@@ -57,9 +57,6 @@ export function VybexCloset({
   currencyCode: string;
 }) {
   const router = useRouter();
-  const railScrollRef = useRef<HTMLDivElement>(null);
-  const draggingRailRef = useRef(false);
-  const railDragStartRef = useRef({ x: 0, scrollLeft: 0, moved: false });
 
   const [colorFilter, setColorFilter] = useState<"all" | "black" | "white">("black");
   const [fitFilter, setFitFilter] = useState<"all" | "regular" | "oversized">("all");
@@ -80,65 +77,43 @@ export function VybexCloset({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Strict horizontal mouse-wheel binding:
-  // Wheel UP (deltaY < 0) -> moves horizontally RIGHT
-  // Wheel DOWN (deltaY > 0) -> moves horizontally LEFT
-  useEffect(() => {
-    const el = railScrollRef.current;
-    if (!el) return;
-
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 1 && Math.abs(e.deltaX) < 1) return;
-      e.preventDefault();
-      if (e.deltaY !== 0) {
-        // Up (< 0) scrolls right (+), Down (> 0) scrolls left (-)
-        el.scrollLeft += e.deltaY < 0 ? Math.abs(e.deltaY) * 1.2 : -Math.abs(e.deltaY) * 1.2;
-      } else {
-        el.scrollLeft += e.deltaX;
-      }
-    };
-
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
-  // Build Black T-shirt collection slots with distinct matte/carbon/onyx finishes
+  // Build closet slots for the selected colourway and fit filters.
   const rackSlots = useMemo(() => {
-    const blackSlots: HangingGarmentSlot[] = [];
+    const slots: HangingGarmentSlot[] = [];
+    const colors = colorFilter === "all" ? (["white", "black"] as const) : [colorFilter];
+    const colorCounts = { white: 0, black: 0 };
 
     for (const p of products) {
       for (const fitCode of ["regular", "oversized"] as const) {
+        if (fitFilter !== "all" && fitCode !== fitFilter) continue;
         const fitVariants = p.variants.filter((v) => v.fit.code === fitCode);
         if (fitVariants.length === 0) continue;
 
-        const matching = fitVariants.filter((v) => v.color.code === "black");
-        if (matching.length === 0) continue;
+        for (const colorCode of colors) {
+          if (colorCounts[colorCode] >= 4) continue;
+          const matching = fitVariants.filter((v) => v.color.code === colorCode);
+          if (matching.length === 0) continue;
 
-        const sample = matching[0];
-        const sizesAvailable = Array.from(new Set(matching.map((m) => m.size.code)));
-        const finishNames = ["Matte Obsidian", "Carbon Black", "Deep Onyx", "Studio Noir"];
-        const finishLabel = finishNames[blackSlots.length % finishNames.length];
-        blackSlots.push({
-          key: `${p.slug}-black-${fitCode}`,
-          product: p,
-          colorCode: "black",
-          colorName: finishLabel,
-          fitCode,
-          fitName: sample.fit.name,
-          displayPriceMinor: p.basePriceMinor + (sample.fit.priceDeltaMinor ?? 0),
-          sizesAvailable,
-        });
+          const sample = matching[0];
+          const sizesAvailable = Array.from(new Set(matching.map((m) => m.size.code)));
+          slots.push({
+            key: `${p.slug}-${colorCode}-${fitCode}`,
+            product: p,
+            colorCode,
+            colorName: colorCode === "white" ? "Pure White" : "Pure Black",
+            fitCode,
+            fitName: sample.fit.name,
+            sizesAvailable,
+          });
+          colorCounts[colorCode] += 1;
+        }
       }
     }
 
-    return blackSlots.filter((slot) => {
-      if (fitFilter !== "all" && slot.fitCode !== fitFilter) return false;
-      return true;
-    });
-  }, [products, fitFilter]);
+    return slots;
+  }, [products, colorFilter, fitFilter]);
 
   function openGarmentPopup(slot: HangingGarmentSlot) {
-    if (railDragStartRef.current.moved) return;
     setActiveSlot(slot);
     setModalColor(slot.colorCode);
     setModalFit(slot.fitCode);
@@ -160,12 +135,25 @@ export function VybexCloset({
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#7D5B3E] mb-1.5">
             01 // Walnut Wardrobe Rail
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-obsidian">
-            The Wooden Closet
+          <h2
+            aria-label="The Wooden Closet"
+            className="font-display text-3xl sm:text-4xl font-bold text-obsidian"
+          >
+            <span className="sr-only">The Wooden Closet</span>
+            <span className="block h-14 sm:h-16 w-[min(88vw,420px)]" aria-hidden="true">
+              <TechText
+                text="The Wooden Closet"
+                fontSize={120}
+                color="#F4F4F5"
+                accentColor="#B04CA9"
+                labels={false}
+                guides={false}
+                intro="fade"
+              />
+            </span>
           </h2>
           <p className="text-sm text-ash mt-1.5 max-w-2xl">
-            Scroll mouse wheel over the rail (up → right, down → left), drag, or swipe to
-            browse alternating Pure White and Pure Black garments.
+            Choose a colourway and fit to browse the available garments.
           </p>
         </div>
 
@@ -227,46 +215,22 @@ export function VybexCloset({
         {/* Top Wooden Shelf & Warm Integrated Sconce Light */}
         <div className="px-6 pt-3 pb-2 border-b-[5px] border-[#4A2E1B] bg-[linear-gradient(180deg,#6E4B32,#523622)] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAD9BE]">
           <span>VYBEX BOUTIQUE CLOSET</span>
-          <span>WHEEL UP → RIGHT · WHEEL DOWN → LEFT</span>
+          <span>PURE BLACK · PURE WHITE</span>
         </div>
         <div
           aria-hidden="true"
           className="h-1.5 w-full bg-gradient-to-r from-amber-200/40 via-amber-100 to-amber-200/40"
         />
 
-        {/* Horizontal Chrome Clothing Rail + Scrollable Garment Row */}
+        {/* Chrome Clothing Rail + Responsive Garment Grid */}
         <div
-          ref={railScrollRef}
-          onMouseLeave={() => {
-            setHoveredIdx(null);
-            draggingRailRef.current = false;
-          }}
-          onPointerDown={(e) => {
-            draggingRailRef.current = true;
-            railDragStartRef.current = {
-              x: e.clientX,
-              scrollLeft: railScrollRef.current?.scrollLeft ?? 0,
-              moved: false,
-            };
-          }}
-          onPointerMove={(e) => {
-            if (!draggingRailRef.current || !railScrollRef.current) return;
-            const dx = e.clientX - railDragStartRef.current.x;
-            if (Math.abs(dx) > 6) railDragStartRef.current.moved = true;
-            railScrollRef.current.scrollLeft = railDragStartRef.current.scrollLeft - dx;
-          }}
-          onPointerUp={() => {
-            draggingRailRef.current = false;
-            setTimeout(() => {
-              railDragStartRef.current.moved = false;
-            }, 60);
-          }}
-          className="relative px-6 sm:px-10 pt-8 pb-8 overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing"
+          onMouseLeave={() => setHoveredIdx(null)}
+          className="relative px-4 sm:px-10 pt-8 pb-8 overflow-hidden"
         >
           {/* Chrome Hanging Rail Bar */}
           <div
             aria-hidden="true"
-            className="min-w-[820px] h-2.5 rounded-full bg-gradient-to-b from-white via-[#D2D5DF] to-[#7A7E8A] border border-[#5B5F6A]/40 shadow-[0_5px_12px_rgba(20,12,6,0.28)]"
+            className="w-full h-2.5 rounded-full bg-gradient-to-b from-white via-[#D2D5DF] to-[#7A7E8A] border border-[#5B5F6A]/40 shadow-[0_5px_12px_rgba(20,12,6,0.28)]"
           />
 
           {rackSlots.length === 0 ? (
@@ -274,7 +238,7 @@ export function VybexCloset({
               No garments match your filter.
             </div>
           ) : (
-            <div className="min-w-[820px] flex items-start gap-2 sm:gap-4 pt-0">
+            <div className="grid grid-cols-2 sm:grid-cols-4 items-start gap-x-2 gap-y-4 sm:gap-x-4 pt-0">
               {rackSlots.map((slot, idx) => {
                 const isDark = slot.colorCode === "black";
                 const isOversized = slot.fitCode === "oversized";
@@ -293,7 +257,7 @@ export function VybexCloset({
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onClick={() => openGarmentPopup(slot)}
                     aria-label={`Inspect ${slot.product.name} in ${slot.colorName} ${slot.fitName}`}
-                    className="group relative shrink-0 flex flex-col items-center focus:outline-none transition-transform duration-300 ease-out"
+                    className="group relative w-full flex flex-col items-center focus:outline-none transition-transform duration-300 ease-out"
                     style={{
                       zIndex: isHovered || isActive ? 30 : 10 + (idx % 2),
                       transform: isHovered
@@ -305,7 +269,7 @@ export function VybexCloset({
                   >
                     <svg
                       viewBox="0 0 180 280"
-                      className={`w-44 sm:w-48 h-64 sm:h-72 transition-all duration-300 ${
+                      className={`w-full max-w-44 sm:max-w-48 h-64 sm:h-72 transition-all duration-300 ${
                         isHovered
                           ? "drop-shadow-[0_24px_26px_rgba(18,10,4,0.42)]"
                           : "drop-shadow-[0_10px_14px_rgba(18,10,4,0.24)]"
@@ -380,9 +344,6 @@ export function VybexCloset({
                     <div className="bg-[#2B1B10]/90 text-[#F7EFE4] px-3 py-1.5 text-center border border-[#7D5B3E]/40">
                       <div className="font-mono text-[10px] uppercase tracking-wider">
                         {slot.colorName} · {slot.fitCode === "oversized" ? "Oversized" : "Regular"}
-                      </div>
-                      <div className="font-mono text-[11px] font-bold text-[#EAD9BE]">
-                        {formatMoney(slot.displayPriceMinor, currencySymbol, currencyCode)}
                       </div>
                     </div>
                   </button>

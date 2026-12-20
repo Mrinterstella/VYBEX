@@ -1,18 +1,15 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { RotateCw, X } from "lucide-react";
 import type { CartItemView } from "@/components/CartProvider";
-import { RealisticTeeStudio } from "@/components/garment/RealisticTeeStudio";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
 import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
+import CardSwap, { Card } from "@/components/cart/CardSwap";
 import { extractLayersFromConfig } from "@/lib/studio-layers";
 import { formatMoney } from "@/lib/pricing";
 
-/**
- * Horizontal 3D Perspective Shopping Bag Carousel with full 360° interactive inspection
- * on the active centered item so customers can double-check front, back, and sleeves.
- */
 export function Cart3DCarousel({
   items,
   currencySymbol,
@@ -22,170 +19,232 @@ export function Cart3DCarousel({
   currencySymbol: string;
   currencyCode: string;
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [inspectIndex, setInspectIndex] = useState<number | null>(null);
   const [inspectAngle, setInspectAngle] = useState<GarmentAnglePreset>("front");
   const [resetSignal, setResetSignal] = useState(0);
 
-  const safeIdx = Math.min(activeIndex, Math.max(0, items.length - 1));
-  const activeItem = items[safeIdx] ?? null;
-
+  const inspectingItem =
+    inspectIndex === null ? null : (items[inspectIndex] ?? null);
   const activeLayers = useMemo(
-    () => (activeItem ? extractLayersFromConfig(activeItem.customConfig) : []),
-    [activeItem]
+    () =>
+      inspectingItem
+        ? extractLayersFromConfig(inspectingItem.customConfig)
+        : [],
+    [inspectingItem]
   );
 
-  if (items.length === 0 || !activeItem) return null;
+  useEffect(() => {
+    if (!inspectingItem) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setInspectIndex(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [inspectingItem]);
+
+  if (items.length === 0) return null;
 
   return (
-    <section
-      aria-label="3D Shopping Bag Carousel"
-      className="relative bg-pearl-studio border border-border-light p-6 sm:p-8 overflow-hidden mb-8 shadow-chrome"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-steel flex items-center gap-1.5">
-            <RotateCw className="w-3 h-3 text-obsidian" />
-            VYBEX 3D Shopping Bag · 360° Double-Check
-          </div>
-          <h2 className="font-display text-xl font-bold text-obsidian">
-            Inspect Garment ({safeIdx + 1} / {items.length})
-          </h2>
+    <>
+      <section
+        aria-label="Cart item cards"
+        className="relative mb-8 overflow-hidden border border-border-light bg-pearl-studio p-5 shadow-chrome sm:p-8"
+      >
+        <div className="mb-1 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-steel">
+          VYBEX Studio Bag · Your Selected Garments
         </div>
+        <h2 className="text-center font-display text-xl font-bold text-obsidian">
+          Grab a card to inspect your tee
+        </h2>
+        <p className="mt-1 text-center font-mono text-[10px] uppercase tracking-wider text-steel">
+          Drag to shuffle · Select a garment for interactive 360° inspection
+        </p>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* 360° Quick View Angle Pills for the active bag item */}
-          <div className="flex border border-border-light bg-white font-mono text-[10px]">
-            {(
-              [
-                ["front", "Front 0°"],
-                ["right", "R Sleeve 90°"],
-                ["back", "Back 180°"],
-                ["left", "L Sleeve -90°"],
-              ] as const
-            ).map(([angle, label]) => (
-              <button
-                key={angle}
-                type="button"
-                onClick={() => {
-                  setInspectAngle(angle);
-                  setResetSignal((n) => n + 1);
-                }}
-                className={`px-2.5 py-1.5 uppercase transition-colors ${
-                  inspectAngle === angle
-                    ? "bg-obsidian text-pearl font-bold"
-                    : "text-ash hover:text-obsidian"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="mx-auto mt-3 max-w-[500px]">
+          <CardSwap
+            width={300}
+            height={320}
+            cardDistance={46}
+            verticalDistance={32}
+            depth={100}
+            skewAmount={4}
+            visibleCards={3}
+            autoplay={false}
+            draggable
+            intro
+            theme="light"
+            className="cart-card-swap"
+            onCardClick={(index: number) => {
+              setInspectIndex(index);
+              setInspectAngle("front");
+              setResetSignal((current) => current + 1);
+            }}
+          >
+            {items.map((item, index) => {
+              const isDark = item.colorCode === "black";
+              return (
+                <Card
+                  key={item.id}
+                  customClass="cart-item-swap-card"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Inspect ${item.productName} in 3D`}
+                  onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setInspectIndex(index);
+                      setInspectAngle("front");
+                      setResetSignal((current) => current + 1);
+                    }
+                  }}
+                >
+                  <div className="flex h-full flex-col p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-steel">
+                        Garment {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="border border-border-light px-2 py-1 font-mono text-[9px] uppercase text-obsidian">
+                        ×{item.quantity}
+                      </span>
+                    </div>
 
-          {items.length > 1 && (
-            <div className="flex items-center gap-1.5">
+                    <div className="relative flex min-h-0 flex-1 items-center justify-center py-2">
+                      {item.frontPreviewDataUrl ? (
+                        <Image
+                          src={item.frontPreviewDataUrl}
+                          alt={`${item.productName} front preview`}
+                          fill
+                          sizes="300px"
+                          unoptimized
+                          draggable={false}
+                          className="h-full max-h-48 w-full object-contain"
+                        />
+                      ) : (
+                        <svg
+                          viewBox="0 0 180 220"
+                          aria-hidden="true"
+                          className="h-full max-h-48 w-full"
+                        >
+                          <path
+                            d="M66 20 C76 30 104 30 114 20 L138 30 C150 36 160 48 170 76 L148 90 L136 75 L136 198 C136 203 132 207 127 207 L53 207 C48 207 44 203 44 198 L44 75 L32 90 L10 76 C20 48 30 36 42 30 Z"
+                            fill={isDark ? "#111114" : "#FFFFFF"}
+                            stroke={isDark ? "#3B3B42" : "#A7A7AF"}
+                            strokeWidth="2"
+                          />
+                          <path
+                            d="M66 20 C74 39 106 39 114 20"
+                            fill="none"
+                            stroke={isDark ? "#45454C" : "#D1D1D6"}
+                            strokeWidth="2"
+                          />
+                        </svg>
+                      )}
+                    </div>
+
+                    <div className="border-t border-border-light pt-3">
+                      <div className="truncate font-display text-sm font-bold text-obsidian">
+                        {item.productName}
+                      </div>
+                      <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[10px] text-ash">
+                        <span className="truncate">
+                          {isDark ? "Pure Black" : "Pure White"} · {item.fitName} · {item.sizeCode}
+                        </span>
+                        <span className="shrink-0 font-bold text-obsidian">
+                          {formatMoney(item.lineTotalMinor, currencySymbol, currencyCode)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </CardSwap>
+        </div>
+      </section>
+
+      {inspectingItem && (
+        <div
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-obsidian/60 p-4 backdrop-blur-sm"
+          onClick={() => setInspectIndex(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`3D inspection: ${inspectingItem.productName}`}
+            className="w-full max-w-3xl border border-border-light bg-pearl shadow-elevated"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-border-light bg-white px-5 py-4">
+              <div className="min-w-0">
+                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel">
+                  Interactive 360° garment inspection
+                </div>
+                <h2 className="truncate font-display text-lg font-bold text-obsidian">
+                  {inspectingItem.productName}
+                </h2>
+              </div>
               <button
                 type="button"
-                onClick={() =>
-                  setActiveIndex((i) => (i - 1 + items.length) % items.length)
-                }
-                aria-label="Previous bag item"
-                className="p-2 border border-border-light bg-white hover:border-obsidian text-obsidian"
+                onClick={() => setInspectIndex(null)}
+                aria-label="Close 3D garment inspection"
+                className="shrink-0 border border-border-light p-2 text-obsidian hover:border-obsidian"
               >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveIndex((i) => (i + 1) % items.length)}
-                aria-label="Next bag item"
-                className="p-2 border border-border-light bg-white hover:border-obsidian text-obsidian"
-              >
-                <ChevronRight className="w-4 h-4" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-          )}
-        </div>
-      </div>
 
-      {/* 3D Perspective Carousel Stage */}
-      <div
-        className="relative h-80 sm:h-96 flex items-center justify-center"
-        style={{ perspective: "1200px" }}
-      >
-        {items.map((item, idx) => {
-          const offset = idx - safeIdx;
-          const isCenter = offset === 0;
-          const isDark = item.colorCode === "black";
-
-          if (Math.abs(offset) > 2) return null;
-
-          const translateX = offset * 240;
-          const translateZ = isCenter ? 0 : -150 - Math.abs(offset) * 40;
-          const rotateY = offset === 0 ? 0 : offset < 0 ? 28 : -28;
-          const scale = isCenter ? 1 : 0.78;
-          const opacity = isCenter ? 1 : 0.55;
-
-          return (
-            <div
-              key={item.id}
-              onClick={() => {
-                if (!isCenter) setActiveIndex(idx);
-              }}
-              className={`absolute w-64 sm:w-72 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isCenter ? "" : "cursor-pointer"
-              }`}
-              style={{
-                zIndex: isCenter ? 30 : 20 - Math.abs(offset),
-                opacity,
-                transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
-              }}
-            >
-              <div className="bg-white border border-border-light p-3 shadow-pearl">
-                <div className="h-56 bg-pearl-studio border border-border-light relative">
-                  {isCenter ? (
-                    <Continuous3DStudioStage
-                      isDark={isDark}
-                      fitCode={item.fitCode === "oversized" ? "oversized" : "regular"}
-                      visualMode="realistic"
-                      targetAngle={inspectAngle}
-                      zoomScale={1}
-                      resetSignal={resetSignal}
-                      layers={activeLayers}
-                      selectedLayerId={null}
-                    />
-                  ) : (
-                    <RealisticTeeStudio
-                      isDark={isDark}
-                      fitCode={item.fitCode === "oversized" ? "oversized" : "regular"}
-                      activeSide="front"
-                      visualMode="realistic"
-                      frontConfig={item.customConfig.front}
-                      backConfig={item.customConfig.back}
-                      leftSleeveConfig={item.customConfig.leftSleeve}
-                      rightSleeveConfig={item.customConfig.rightSleeve}
-                    />
-                  )}
-                </div>
-                <div className="pt-2.5 text-center space-y-0.5">
-                  <div className="font-display font-bold text-xs text-obsidian truncate">
-                    {item.productName}
-                  </div>
-                  <div className="font-mono text-[10px] text-ash">
-                    {isDark ? "Pure Black" : "Pure White"} · {item.fitName} · {item.sizeCode} · ×
-                    {item.quantity}
-                  </div>
-                  <div className="font-mono text-xs font-bold text-obsidian">
-                    {formatMoney(item.lineTotalMinor, currencySymbol, currencyCode)}
-                  </div>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+              <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-steel">
+                <RotateCw className="h-3.5 w-3.5" />
+                Drag the shirt to rotate
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ["front", "Front"],
+                    ["right", "Right sleeve"],
+                    ["back", "Back"],
+                    ["left", "Left sleeve"],
+                  ] as const
+                ).map(([angle, label]) => (
+                  <button
+                    key={angle}
+                    type="button"
+                    onClick={() => {
+                      setInspectAngle(angle);
+                      setResetSignal((current) => current + 1);
+                    }}
+                    className={`border px-2.5 py-1.5 font-mono text-[10px] uppercase ${
+                      inspectAngle === angle
+                        ? "border-obsidian bg-obsidian text-pearl"
+                        : "border-border-light bg-white text-ash hover:text-obsidian"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
-          );
-        })}
-      </div>
 
-      <p className="text-center font-mono text-[10px] uppercase tracking-wider text-steel mt-2">
-        Drag or swipe the centered garment 360° to double-check front, back &amp; sleeves before checkout
-      </p>
-    </section>
+            <div className="mx-auto h-[min(60vh,480px)] w-full max-w-xl">
+              <Continuous3DStudioStage
+                isDark={inspectingItem.colorCode === "black"}
+                fitCode={inspectingItem.fitCode === "oversized" ? "oversized" : "regular"}
+                visualMode="realistic"
+                targetAngle={inspectAngle}
+                zoomScale={1}
+                resetSignal={resetSignal}
+                layers={activeLayers}
+                selectedLayerId={null}
+              />
+            </div>
+
+            <div className="border-t border-border-light bg-white px-5 py-3 text-center font-mono text-[10px] uppercase tracking-wider text-steel">
+              {inspectingItem.colorName} · {inspectingItem.fitName} · Size {inspectingItem.sizeCode}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

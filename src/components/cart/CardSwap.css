@@ -1,0 +1,89 @@
+.card-swap {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  overflow: hidden;
+  color: var(--swap-ink);
+  outline: none;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.card-swap:focus-visible {
+  outline: 2px solid #b04ca9;
+  outline-offset: 3px;
+}
+
+.card-swap-sizer {
+  width: 100%;
+  aspect-ratio: var(--swap-ratio);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.card-swap-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--swap-stage-w);
+  height: var(--swap-stage-h);
+  transform: translate(-50%, -50%);
+  transform-style: preserve-3d;
+  perspective: 900px;
+  will-change: transform;
+}
+
+.card-swap-slot {
+  position: absolute;
+  top: var(--swap-oy);
+  left: var(--swap-ox);
+  width: var(--swap-w);
+  height: var(--swap-h);
+  transform-style: preserve-3d;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.card-swap-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--swap-tile-edge);
+  border-radius: var(--swap-radius);
+  color: var(--swap-ink);
+  background: var(--swap-tile);
+  box-shadow: var(--swap-shadow);
+  transform-style: preserve-3d;
+}
+
+.card-swap-card-rim {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--swap-tile-highlight);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.card-swap-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--swap-radius);
+  background: var(--swap-shade);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .card-swap {
+    height: 390px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-swap *,
+  .card-swap *::before,
+  .card-swap *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
