@@ -275,7 +275,7 @@ export function ModelViewer({
     rendererRef.current = renderer;
     const initialW = Math.max(120, container.clientWidth);
     const initialH = Math.max(120, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(initialW, initialH, false);
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = settingsRef.current.exposure;

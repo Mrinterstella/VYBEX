@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { PackageSearch } from "lucide-react";
 import { ORDER_STATUS_META } from "@/lib/constants";
-import { formatMoney } from "@/lib/pricing";
 
 export default function TrackOrderPage() {
   const [reference, setReference] = useState("");
@@ -148,27 +147,13 @@ export default function TrackOrderPage() {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-mono text-sm font-bold text-obsidian">
-                      {formatMoney(item.lineTotalMinor, order.currencySymbol, order.currencyCode)}
-                    </div>
-                    <div className="text-xs text-ash">×{item.quantity}</div>
+                    <div className="text-xs font-mono text-ash">×{item.quantity}</div>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="p-4 border-t border-border-light bg-bone space-y-1 text-sm">
-              <div className="flex justify-between text-ash">
-                <span>Subtotal</span>
-                <span className="font-mono">{formatMoney(order.subtotalMinor, order.currencySymbol, order.currencyCode)}</span>
-              </div>
-              <div className="flex justify-between text-ash">
-                <span>Shipping</span>
-                <span className="font-mono">{order.shippingMinor === 0 ? "FREE" : formatMoney(order.shippingMinor, order.currencySymbol, order.currencyCode)}</span>
-              </div>
-              <div className="flex justify-between font-bold text-obsidian border-t border-border-light pt-2 mt-2">
-                <span>Estimated Total</span>
-                <span className="font-mono">{formatMoney(order.totalMinor, order.currencySymbol, order.currencyCode)}</span>
-              </div>
+            <div className="p-4 border-t border-border-light bg-bone text-xs font-mono text-ash">
+              Final pricing confirmed via WhatsApp.
             </div>
           </div>
 

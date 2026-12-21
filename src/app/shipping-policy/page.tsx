@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
-import { formatMoney } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Shipping Policy" };
 
 export default async function ShippingPolicyPage() {
   const business = await prisma.businessSetting.findUnique({ where: { id: "default" } });
-  const symbol = business?.currencySymbol ?? "₹";
-  const code = business?.currencyCode ?? "INR";
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
       <div>
@@ -31,12 +28,12 @@ export default async function ShippingPolicyPage() {
             </thead>
             <tbody>
               <tr className="border-b border-border-light bg-white">
-                <td className="p-3">Below {formatMoney(business?.freeShippingThresholdMinor ?? 249900, symbol, code)}</td>
-                <td className="p-3 text-right font-semibold">{formatMoney(business?.shippingFlatMinor ?? 9900, symbol, code)}</td>
+                <td className="p-3">Standard Orders</td>
+                <td className="p-3 text-right font-semibold">Confirmed via WhatsApp</td>
               </tr>
               <tr className="bg-bone">
-                <td className="p-3">{formatMoney(business?.freeShippingThresholdMinor ?? 249900, symbol, code)} and above</td>
-                <td className="p-3 text-right font-semibold text-emerald-700">FREE</td>
+                <td className="p-3">Bulk Orders</td>
+                <td className="p-3 text-right font-semibold">Quoted per order</td>
               </tr>
             </tbody>
           </table>

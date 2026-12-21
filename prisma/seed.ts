@@ -84,10 +84,10 @@ async function main() {
 
   const black = await prisma.garmentColor.upsert({
     where: { code: "black" },
-    update: { name: "Pure Black", hex: "#0A0A0A", isDark: true, active: true, sortOrder: 1 },
+    update: { name: "BLACK", hex: "#0A0A0A", isDark: true, active: true, sortOrder: 1 },
     create: {
       code: "black",
-      name: "Pure Black",
+      name: "BLACK",
       hex: "#0A0A0A",
       isDark: true,
       active: true,
@@ -97,10 +97,10 @@ async function main() {
 
   const white = await prisma.garmentColor.upsert({
     where: { code: "white" },
-    update: { name: "Pure White", hex: "#FFFFFF", isDark: false, active: true, sortOrder: 2 },
+    update: { name: "WHITE", hex: "#FFFFFF", isDark: false, active: true, sortOrder: 2 },
     create: {
       code: "white",
-      name: "Pure White",
+      name: "WHITE",
       hex: "#FFFFFF",
       isDark: false,
       active: true,

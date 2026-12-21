@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Check, RotateCw, Ruler, ShoppingBag, Sparkles } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { usePutInBag } from "@/components/cart/PutInBagProvider";
-import { formatMoney } from "@/lib/pricing";
 import { createDefaultCustomConfig, type PrintSide } from "@/lib/types";
 import { RealisticTeeStudio } from "@/components/garment/RealisticTeeStudio";
 
@@ -35,8 +34,6 @@ interface MeasurementRow {
 export function ProductDetailClient({
   product,
   measurements,
-  currencySymbol,
-  currencyCode,
 }: {
   product: {
     id: string;
@@ -56,7 +53,7 @@ export function ProductDetailClient({
   currencyCode: string;
 }) {
   const router = useRouter();
-  const { refreshCart } = useCart();
+  const { addToBag } = useCart();
   const { triggerPutInBag, isAnimating } = usePutInBag();
   const stageContainerRef = useRef<HTMLDivElement>(null);
 
@@ -107,12 +104,6 @@ export function ProductDetailClient({
     );
   }, [measurements, selectedVariant]);
 
-  const unitPriceMinor = selectedVariant
-    ? selectedVariant.priceOverrideMinor ??
-      product.basePriceMinor +
-        selectedVariant.fit.priceDeltaMinor +
-        selectedVariant.size.priceDeltaMinor
-    : product.basePriceMinor;
 
   async function handleAddBlankToCart() {
     if (!selectedVariant) return;
@@ -129,29 +120,27 @@ export function ProductDetailClient({
         sourceEl: stageContainerRef.current,
       },
       async () => {
-        try {
-          const res = await fetch("/api/cart", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              productId: product.id,
-              variantId: selectedVariant.id,
-              quantity,
-              customConfig: blankConfig,
-            }),
-          });
-          const json = await res.json();
-          if (!json.ok) {
-            setFeedback(json.error || "Could not add item to cart.");
-            return false;
-          }
-          await refreshCart();
-          setFeedback("Added to your bag.");
-          return true;
-        } catch {
-          setFeedback("Network error adding item to cart.");
+        const res = await addToBag({
+          productId: product.id,
+          productSlug: product.slug,
+          productName: product.name,
+          variantId: selectedVariant.id,
+          sku: selectedVariant.sku,
+          colorCode: selectedVariant.color.code,
+          colorName: selectedVariant.color.name,
+          fitCode: selectedVariant.fit.code,
+          fitName: selectedVariant.fit.name,
+          sizeCode: selectedVariant.size.code,
+          quantity,
+          unitPriceMinor: selectedVariant.priceOverrideMinor ?? product.basePriceMinor,
+          customConfig: blankConfig,
+        });
+        if (!res.ok) {
+          setFeedback(res.error || "Could not add item to bag.");
           return false;
         }
+        setFeedback("Added to your bag.");
+        return true;
       }
     );
     setAdding(false);
@@ -219,16 +208,6 @@ export function ProductDetailClient({
             {product.name}
           </h1>
           <p className="text-base text-ash">{product.subtitle}</p>
-          <div className="pt-2 flex items-baseline gap-3">
-            <span className="font-mono text-2xl font-bold text-obsidian">
-              {formatMoney(unitPriceMinor, currencySymbol, currencyCode)}
-            </span>
-            {product.priceIsPlaceholder && (
-              <span className="text-xs font-mono bg-acid-lime text-obsidian px-2 py-0.5 uppercase font-semibold">
-                Placeholder Base Price — Confirmed on WhatsApp
-              </span>
-            )}
-          </div>
         </div>
 
         <p className="text-sm text-obsidian/80 leading-relaxed">{product.description}</p>
@@ -295,11 +274,6 @@ export function ProductDetailClient({
                 >
                   <div className="flex items-center justify-between font-display font-bold text-sm">
                     <span>{f.name}</span>
-                    {f.priceDeltaMinor > 0 && (
-                      <span className="font-mono text-xs text-acid-lime">
-                        +{formatMoney(f.priceDeltaMinor, currencySymbol, currencyCode)}
-                      </span>
-                    )}
                   </div>
                   <p className={`text-xs mt-1 ${active ? "text-zinc-300" : "text-ash"}`}>
                     {f.description}

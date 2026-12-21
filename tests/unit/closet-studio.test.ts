@@ -119,7 +119,7 @@ describe("Studio layers, crop, flip, grouping & closet validators", () => {
 
     expect(
       savedDesignUpsertSchema.safeParse({
-        name: "Pure Black Crest v2",
+        name: "BLACK Crest v2",
         category: "COMPLETED",
         isFavorite: true,
         colorCode: "black",

@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RotateCw, Sparkles, X } from "lucide-react";
-import { formatMoney } from "@/lib/pricing";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
 import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
 import TechText from "@/components/ui/TechText";
@@ -42,15 +41,13 @@ interface HangingGarmentSlot {
 
 /**
  * Interactive Wooden Wardrobe.
- * Arranges Pure White & Pure Black T-shirts in strict alternating order:
- * 1. Pure White -> 2. Pure Black -> 3. Pure White -> 4. Pure Black.
+ * Arranges WHITE & BLACK T-shirts in strict alternating order:
+ * 1. WHITE -> 2. BLACK -> 3. WHITE -> 4. BLACK.
  * Supports horizontal mouse-wheel browsing (up = right, down = left),
  * mouse dragging, touch swiping, hover lift + parting neighbours, and 3D pop-out inspection.
  */
 export function VybexCloset({
   products,
-  currencySymbol,
-  currencyCode,
 }: {
   products: ClosetProductItem[];
   currencySymbol: string;
@@ -77,10 +74,11 @@ export function VybexCloset({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Build closet slots for the selected colourway and fit filters.
+  // Build closet slots strictly matching the selected colourway and fit filters.
   const rackSlots = useMemo(() => {
     const slots: HangingGarmentSlot[] = [];
-    const colors = colorFilter === "all" ? (["white", "black"] as const) : [colorFilter];
+    const colors: ReadonlyArray<"white" | "black"> =
+      colorFilter === "all" ? ["white", "black"] : [colorFilter];
     const colorCounts = { white: 0, black: 0 };
 
     for (const p of products) {
@@ -90,8 +88,14 @@ export function VybexCloset({
         if (fitVariants.length === 0) continue;
 
         for (const colorCode of colors) {
+          if (colorFilter !== "all" && colorCode !== colorFilter) continue;
           if (colorCounts[colorCode] >= 4) continue;
-          const matching = fitVariants.filter((v) => v.color.code === colorCode);
+          const matching = fitVariants.filter((v) => {
+            const code = v.color.code.toLowerCase();
+            return colorCode === "white"
+              ? code === "white" && !v.color.isDark
+              : code === "black" && v.color.isDark;
+          });
           if (matching.length === 0) continue;
 
           const sample = matching[0];
@@ -100,7 +104,7 @@ export function VybexCloset({
             key: `${p.slug}-${colorCode}-${fitCode}`,
             product: p,
             colorCode,
-            colorName: colorCode === "white" ? "Pure White" : "Pure Black",
+            colorName: colorCode === "white" ? "WHITE" : "BLACK",
             fitCode,
             fitName: sample.fit.name,
             sizesAvailable,
@@ -132,29 +136,23 @@ export function VybexCloset({
     <section aria-label="VYBEX Interactive Wooden Wardrobe" className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#7D5B3E] mb-1.5">
-            01 // Walnut Wardrobe Rail
-          </div>
           <h2
             aria-label="The Wooden Closet"
-            className="font-display text-3xl sm:text-4xl font-bold text-obsidian"
+            className="font-display text-3xl sm:text-4xl font-bold text-[#1D4ED8]"
           >
             <span className="sr-only">The Wooden Closet</span>
             <span className="block h-14 sm:h-16 w-[min(88vw,420px)]" aria-hidden="true">
               <TechText
                 text="The Wooden Closet"
                 fontSize={120}
-                color="#F4F4F5"
-                accentColor="#B04CA9"
+                color="#1D4ED8"
+                accentColor="#3B82F6"
                 labels={false}
                 guides={false}
                 intro="fade"
               />
             </span>
           </h2>
-          <p className="text-sm text-ash mt-1.5 max-w-2xl">
-            Choose a colourway and fit to browse the available garments.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
@@ -162,8 +160,8 @@ export function VybexCloset({
             {(
               [
                 ["all", "All"],
-                ["white", "Pure White"],
-                ["black", "Pure Black"],
+                ["white", "WHITE"],
+                ["black", "BLACK"],
               ] as const
             ).map(([val, label]) => (
               <button
@@ -206,20 +204,20 @@ export function VybexCloset({
         </div>
       </div>
 
-      {/* Real Walnut & Oak Wardrobe Structure */}
+      {/* Blue-Green Blended Wardrobe Structure */}
       <div
-        className={`relative border-[10px] border-[#3E2718] bg-[linear-gradient(180deg,#593B25_0%,#8A6444_14%,#D8C1A5_22%,#C3A682_80%,#8E6848_100%)] shadow-[0_24px_50px_rgba(32,18,8,0.25),inset_0_32px_60px_rgba(24,14,7,0.45)] transition-all duration-300 ${
+        className={`relative border-[10px] border-[#12343B] bg-[linear-gradient(180deg,#184A52_0%,#2E7278_16%,#7EAFA8_34%,#94C0B5_78%,#2A666E_100%)] shadow-[0_24px_50px_rgba(12,40,44,0.28),inset_0_32px_60px_rgba(8,32,36,0.42)] transition-all duration-300 ${
           activeSlot ? "opacity-45 blur-[2px]" : "opacity-100"
         }`}
       >
-        {/* Top Wooden Shelf & Warm Integrated Sconce Light */}
-        <div className="px-6 pt-3 pb-2 border-b-[5px] border-[#4A2E1B] bg-[linear-gradient(180deg,#6E4B32,#523622)] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAD9BE]">
+        {/* Top Shelf & Soft Seafoam Sconce Light */}
+        <div className="px-6 pt-3 pb-2 border-b-[5px] border-[#103236] bg-[linear-gradient(180deg,#1B4D4F,#133C40)] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-[#E2F3F0]">
           <span>VYBEX BOUTIQUE CLOSET</span>
-          <span>PURE BLACK · PURE WHITE</span>
+          <span>BLACK · WHITE</span>
         </div>
         <div
           aria-hidden="true"
-          className="h-1.5 w-full bg-gradient-to-r from-amber-200/40 via-amber-100 to-amber-200/40"
+          className="h-1.5 w-full bg-gradient-to-r from-teal-200/40 via-emerald-100 to-cyan-200/40"
         />
 
         {/* Chrome Clothing Rail + Responsive Garment Grid */}
@@ -230,15 +228,18 @@ export function VybexCloset({
           {/* Chrome Hanging Rail Bar */}
           <div
             aria-hidden="true"
-            className="w-full h-2.5 rounded-full bg-gradient-to-b from-white via-[#D2D5DF] to-[#7A7E8A] border border-[#5B5F6A]/40 shadow-[0_5px_12px_rgba(20,12,6,0.28)]"
+            className="w-full h-2.5 rounded-full bg-gradient-to-b from-white via-[#D2E2E0] to-[#6E8B8A] border border-[#3F5F60]/40 shadow-[0_5px_12px_rgba(10,32,36,0.28)]"
           />
 
           {rackSlots.length === 0 ? (
-            <div className="py-16 text-center font-mono text-xs text-[#3B2618]">
+            <div className="py-16 text-center font-mono text-xs text-[#0F2F34]">
               No garments match your filter.
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 items-start gap-x-2 gap-y-4 sm:gap-x-4 pt-0">
+            <div
+              key={colorFilter}
+              className="grid grid-cols-2 sm:grid-cols-4 items-start gap-x-2 gap-y-4 sm:gap-x-4 pt-0"
+            >
               {rackSlots.map((slot, idx) => {
                 const isDark = slot.colorCode === "black";
                 const isOversized = slot.fitCode === "oversized";
@@ -250,9 +251,12 @@ export function VybexCloset({
                   shiftX = idx < hoveredIdx ? -12 : 12;
                 }
 
+                const shirtFill = isDark ? "#1E1E22" : "#F3F3EE";
+                const shirtStroke = isDark ? "#33333A" : "rgba(18,52,59,0.22)";
+
                 return (
                   <button
-                    key={slot.key}
+                    key={`${colorFilter}-${slot.key}`}
                     type="button"
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onClick={() => openGarmentPopup(slot)}
@@ -275,20 +279,7 @@ export function VybexCloset({
                           : "drop-shadow-[0_10px_14px_rgba(18,10,4,0.24)]"
                       }`}
                     >
-                      <defs>
-                        <linearGradient id={`w-dark-${idx}`} x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%" stopColor="#191919" />
-                          <stop offset="50%" stopColor="#0A0A0A" />
-                          <stop offset="100%" stopColor="#030303" />
-                        </linearGradient>
-                        <linearGradient id={`w-light-${idx}`} x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%" stopColor="#FFFFFF" />
-                          <stop offset="70%" stopColor="#FFFFFF" />
-                          <stop offset="100%" stopColor="#E6E7EB" />
-                        </linearGradient>
-                      </defs>
-
-                      {/* Chrome Hook + Walnut Wooden Hanger */}
+                      {/* Chrome Hook + Teal Hanger */}
                       <path
                         d="M90 0 C90 -4 97 -4 97 3 C97 8 90 10 90 15"
                         fill="none"
@@ -298,50 +289,39 @@ export function VybexCloset({
                       />
                       <path
                         d="M90 14 L42 38 L138 38 Z"
-                        fill="#5C3A22"
-                        stroke="#3B2212"
+                        fill="#1B4D4F"
+                        stroke="#0F2E32"
                         strokeWidth="2"
                         strokeLinejoin="round"
                       />
 
-                      {/* Hanging T-Shirt Body */}
+                      {/* Hanging T-Shirt Body (solid matte fill, zero gradient ID collisions) */}
                       {isOversized ? (
                         <path
                           d="M64 34 C76 42 104 42 116 34 L142 44 C154 50 164 62 172 90 L148 104 L138 86 L138 250 C138 254 134 257 129 257 L51 257 C46 257 42 254 42 250 L42 86 L32 104 L8 90 C16 62 26 50 38 44 Z"
-                          fill={isDark ? `url(#w-dark-${idx})` : `url(#w-light-${idx})`}
-                          stroke={isDark ? "#222222" : "rgba(10,10,12,0.16)"}
-                          strokeWidth="1"
+                          fill={shirtFill}
+                          stroke={shirtStroke}
+                          strokeWidth="1.2"
                         />
                       ) : (
                         <path
                           d="M66 35 C76 43 104 43 114 35 L136 44 C148 50 156 60 164 84 L142 97 L134 82 L132 248 C132 252 128 255 123 255 L57 255 C52 255 48 252 48 248 L46 82 L38 97 L16 84 C24 60 32 50 44 44 Z"
-                          fill={isDark ? `url(#w-dark-${idx})` : `url(#w-light-${idx})`}
-                          stroke={isDark ? "#222222" : "rgba(10,10,12,0.16)"}
-                          strokeWidth="1"
+                          fill={shirtFill}
+                          stroke={shirtStroke}
+                          strokeWidth="1.2"
                         />
                       )}
 
+                      {/* Neck collar inside */}
                       <path
                         d="M64 34 C74 52 106 52 116 34"
-                        fill={isDark ? "#050505" : "#E5E7EB"}
-                        stroke={isDark ? "#242424" : "#D4D5DD"}
+                        fill={isDark ? "#111114" : "#E1E2E0"}
+                        stroke={isDark ? "#2C2C33" : "#C9CBC8"}
                         strokeWidth="1.5"
-                      />
-                      <path
-                        d="M62 242 Q68 190 64 140"
-                        fill="none"
-                        stroke={isDark ? "rgba(255,255,255,0.07)" : "rgba(10,10,12,0.06)"}
-                        strokeWidth="2"
-                      />
-                      <path
-                        d="M118 244 Q112 192 116 144"
-                        fill="none"
-                        stroke={isDark ? "rgba(255,255,255,0.07)" : "rgba(10,10,12,0.06)"}
-                        strokeWidth="2"
                       />
                     </svg>
 
-                    <div className="bg-[#2B1B10]/90 text-[#F7EFE4] px-3 py-1.5 text-center border border-[#7D5B3E]/40">
+                    <div className="bg-[#0F2F34]/95 text-[#EAF6F4] px-3 py-1.5 text-center border border-[#4F9A96]/45">
                       <div className="font-mono text-[10px] uppercase tracking-wider">
                         {slot.colorName} · {slot.fitCode === "oversized" ? "Oversized" : "Regular"}
                       </div>
@@ -364,12 +344,12 @@ export function VybexCloset({
             role="dialog"
             aria-modal="true"
             aria-label={activeSlot.product.name}
-            className="bg-pearl border border-[#3E2718] shadow-elevated max-w-4xl w-full max-h-[92vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2"
+            className="bg-pearl border border-[#12343B] shadow-elevated max-w-4xl w-full max-h-[92vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Interactive 3D Front & Back Preview inside Popup */}
-            <div className="bg-[linear-gradient(180deg,#FAF5EE_0%,#ECE2D3_100%)] p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-border-light">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase text-[#5A3D28]">
+            <div className="bg-[#15181C] p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-border-light">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase text-zinc-300">
                 <span className="flex items-center gap-1">
                   <RotateCw className="w-3 h-3" /> Drag 360° Preview
                 </span>
@@ -378,18 +358,16 @@ export function VybexCloset({
                     [
                       ["front", "Front"],
                       ["back", "Back"],
-                      ["left", "L"],
-                      ["right", "R"],
                     ] as const
                   ).map(([ang, lbl]) => (
                     <button
                       key={ang}
                       type="button"
                       onClick={() => setModalAngle(ang)}
-                      className={`px-2 py-0.5 border ${
+                      className={`px-2.5 py-0.5 border ${
                         modalAngle === ang
-                          ? "border-obsidian bg-obsidian text-pearl font-bold"
-                          : "border-[#C4B199] bg-white text-obsidian"
+                          ? "border-acid-lime bg-acid-lime text-obsidian font-bold"
+                          : "border-zinc-600 bg-zinc-800 text-zinc-200 hover:border-zinc-400"
                       }`}
                     >
                       {lbl}
@@ -400,6 +378,7 @@ export function VybexCloset({
 
               <div className="h-72 sm:h-80 w-full my-2">
                 <Continuous3DStudioStage
+                  key={`${modalColor}-${modalFit}`}
                   isDark={modalColor === "black"}
                   fitCode={modalFit}
                   visualMode="realistic"
@@ -411,8 +390,8 @@ export function VybexCloset({
                 />
               </div>
 
-              <div className="font-mono text-[10px] text-center text-[#5A3D28] uppercase">
-                {modalColor === "black" ? "Pure Black (#0A0A0A)" : "Pure White (#FFFFFF)"} ·{" "}
+              <div className="font-mono text-[10px] text-center text-zinc-300 uppercase">
+                {modalColor === "black" ? "BLACK" : "WHITE"} ·{" "}
                 {modalFit === "oversized" ? "Oversized" : "Regular"}
               </div>
             </div>
@@ -422,7 +401,7 @@ export function VybexCloset({
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7D5B3E]">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#1F6A6C]">
                       {activeSlot.product.category}
                     </div>
                     <h3 className="font-display text-2xl font-bold text-obsidian mt-0.5">
@@ -439,14 +418,6 @@ export function VybexCloset({
                   </button>
                 </div>
 
-                <div className="font-mono text-xl font-bold text-obsidian">
-                  {formatMoney(
-                    activeSlot.product.basePriceMinor +
-                      (modalFit === "oversized" ? 15000 : 0),
-                    currencySymbol,
-                    currencyCode
-                  )}
-                </div>
 
                 <p className="text-xs text-ash leading-relaxed">{activeSlot.product.subtitle}</p>
 
@@ -466,7 +437,7 @@ export function VybexCloset({
                             : "border-border-light bg-bone text-obsidian"
                         }`}
                       >
-                        {c === "white" ? "Pure White" : "Pure Black"}
+                        {c === "white" ? "WHITE" : "BLACK"}
                       </button>
                     ))}
                   </div>

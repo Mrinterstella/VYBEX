@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { RotateCw, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
 import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
 import { extractLayersFromConfig } from "@/lib/studio-layers";
@@ -26,7 +26,6 @@ export function SharedPreviewClient({
   customConfig: TShirtCustomConfig;
 }) {
   const [angle, setAngle] = useState<GarmentAnglePreset>("front");
-  const [visualMode, setVisualMode] = useState<"realistic" | "hologram">("realistic");
 
   const isDark = String(colorCode).toLowerCase().includes("b");
   const normFit = String(fitCode).toLowerCase().includes("over") ? "oversized" : "regular";
@@ -44,7 +43,7 @@ export function SharedPreviewClient({
               {name}
             </h1>
             <p className="font-mono text-xs text-[#6B4A33] mt-1 uppercase">
-              {isDark ? "Pure Black" : "Pure White"} · {normFit} Fit · Size {sizeCode}
+              {isDark ? "BLACK" : "WHITE"} · {normFit} Fit · Size {sizeCode}
             </p>
           </div>
 
@@ -62,9 +61,7 @@ export function SharedPreviewClient({
             {(
               [
                 ["front", "Front"],
-                ["right", "R Sleeve"],
                 ["back", "Back"],
-                ["left", "L Sleeve"],
               ] as const
             ).map(([a, lbl]) => (
               <button
@@ -81,28 +78,13 @@ export function SharedPreviewClient({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              setVisualMode((m) => (m === "realistic" ? "hologram" : "realistic"))
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2A190E]"
-          >
-            <RotateCw className="w-3 h-3" /> View: {visualMode}
-          </button>
         </div>
 
-        <div
-          className={`h-[440px] rounded-2xl border ${
-            visualMode === "hologram"
-              ? "bg-charcoal border-emerald-500/50"
-              : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#D4C2A9]"
-          }`}
-        >
+        <div className="h-[440px] rounded-2xl border border-white/10 bg-[#14161A] overflow-hidden">
           <Continuous3DStudioStage
             isDark={isDark}
             fitCode={normFit}
-            visualMode={visualMode}
+            visualMode="realistic"
             targetAngle={angle}
             zoomScale={1}
             resetSignal={0}

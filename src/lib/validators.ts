@@ -71,6 +71,7 @@ export const studioLayerSchema = z.object({
   text: z.string().max(120).optional(),
   fontFamily: z.string().max(80).optional(),
   fontWeight: z.number().int().optional(),
+  thickness: z.number().int().min(0).max(4).optional(),
   colorHex: z.string().max(12).optional(),
   fontSizeCm: z.number().min(0.5).max(20).optional(),
   nativeWidthPx: z.number().positive().nullable().optional(),

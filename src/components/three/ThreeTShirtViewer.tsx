@@ -3,7 +3,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import {
+  addTeeStudioLights,
   buildTShirtRig,
+  computeTeeFitDistance,
+  createGroundShadowTexture,
   renderSideCanvasTexture,
   type BuiltTShirtRig,
 } from "@/components/three/TShirtModel";
@@ -134,46 +137,34 @@ export default function ThreeTShirtViewer({
     const height = Math.max(240, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = false;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
 
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 30);
-    camera.position.set(0, 0.02, 2.75);
+    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+    const fitDist = computeTeeFitDistance(camera.fov, width / height);
+    camera.position.set(0, -0.05, fitDist);
+    camera.lookAt(0, -0.05, 0);
 
-    // Architectural studio 3-point lighting + metallic rim
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xd8dae0, 1.15);
-    scene.add(hemi);
+    addTeeStudioLights(scene);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
-    keyLight.position.set(2.2, 2.8, 3.2);
-    keyLight.castShadow = true;
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0xdbe4ff, 0.95);
-    rimLight.position.set(-2.6, 1.4, -2.5);
-    scene.add(rimLight);
-
-    const fillLight = new THREE.DirectionalLight(0xf6f5f0, 0.55);
-    fillLight.position.set(-1.8, -0.5, 2.0);
-    scene.add(fillLight);
-
-    // Subtle pearl studio floor shadow disc
-    const shadowGeo = new THREE.CircleGeometry(0.75, 48);
-    shadowGeo.rotateX(-Math.PI / 2);
+    // Soft ground shadow plane 4.4 x 2.2 at y = -1.75
+    const shadowTex = createGroundShadowTexture();
+    const shadowGeo = new THREE.PlaneGeometry(4.4, 2.2);
     const shadowMat = new THREE.MeshBasicMaterial({
-      color: 0x0a0a0c,
+      map: shadowTex,
       transparent: true,
-      opacity: 0.07,
+      depthWrite: false,
     });
     const shadowDisc = new THREE.Mesh(shadowGeo, shadowMat);
-    shadowDisc.position.set(0, -0.78, 0);
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.set(0, -1.75, 0);
     scene.add(shadowDisc);
 
     // ResizeObserver for responsive container sizing
@@ -182,15 +173,26 @@ export default function ThreeTShirtViewer({
       if (!entry) return;
       const w = Math.max(200, entry.contentRect.width);
       const h = Math.max(200, entry.contentRect.height);
-      camera.aspect = w / h;
+      const aspect = w / h;
+      camera.aspect = aspect;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      const nextDist = computeTeeFitDistance(camera.fov, aspect);
+      camera.position.set(0, -0.05, nextDist);
+      camera.lookAt(0, -0.05, 0);
     });
     ro.observe(container);
+
+    let isVisible = true;
+    const io = new IntersectionObserver((entries) => {
+      isVisible = entries.some((entry) => entry.isIntersecting);
+    });
+    io.observe(container);
 
     let rafId = 0;
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      if (!isVisible) return;
       if (
         autoRotateRef.current &&
         !isDraggingRef.current &&
@@ -215,8 +217,10 @@ export default function ThreeTShirtViewer({
 
     return () => {
       cancelAnimationFrame(rafId);
+      io.disconnect();
       ro.disconnect();
       shadowGeo.dispose();
+      shadowTex.dispose();
       shadowMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

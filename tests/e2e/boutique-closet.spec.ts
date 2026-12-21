@@ -39,7 +39,7 @@ test.describe("VYBEX Wooden Boutique, 3D Studio & Personal Closet", () => {
     }
 
     const closet = page.getByRole("region", { name: "VYBEX Interactive Wooden Wardrobe" });
-    for (const color of ["Pure White", "Pure Black"]) {
+    for (const color of ["WHITE", "BLACK"]) {
       await closet.getByRole("button", { name: color, exact: true }).click();
 
       const garments = closet.getByRole("button", { name: /^Inspect / });

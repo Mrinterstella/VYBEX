@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight, Sparkles } from "lucide-react";
-import { formatMoney } from "@/lib/pricing";
 
 export interface ProductCardProps {
   slug: string;
@@ -85,14 +84,6 @@ export function ProductCard(props: ProductCardProps) {
                 {props.name}
               </Link>
             </h3>
-            <div className="text-right shrink-0">
-              <div className="font-mono font-bold text-sm text-obsidian">
-                {formatMoney(props.basePriceMinor, props.currencySymbol, props.currencyCode)}
-              </div>
-              {props.priceIsPlaceholder && (
-                <span className="text-[10px] font-mono text-ash uppercase">Est. Placeholder</span>
-              )}
-            </div>
           </div>
 
           <p className="text-sm text-ash line-clamp-2">{props.subtitle}</p>

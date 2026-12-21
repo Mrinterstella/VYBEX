@@ -15,12 +15,12 @@ import {
   Eye,
   EyeOff,
   FolderOpen,
-  Grid,
   Group,
   Heart,
   Layers,
   Lock,
   Magnet,
+  Plus,
   Redo2,
   Share2,
   ShoppingBag,
@@ -37,17 +37,19 @@ import {
   evaluateSideQuality,
   type DtfRollSettingsSnapshot,
 } from "@/lib/dtf-client";
-import { CUSTOMIZER_FONTS } from "@/lib/constants";
+import {
+  DEFAULT_FONT,
+  loadGoogleFont,
+  resolveFontThickness,
+} from "@/lib/fonts";
+import FontMenu from "@/components/studio/FontMenu";
+import ThicknessControl from "@/components/studio/ThicknessControl";
 import {
   createDefaultCustomConfig,
-  type PrintSide,
   type StudioLayerItem,
   type TShirtCustomConfig,
 } from "@/lib/types";
-import {
-  calculateUnitPriceMinor,
-  formatMoney,
-} from "@/lib/pricing";
+import { calculateUnitPriceMinor } from "@/lib/pricing";
 import {
   buildConfigFromLayers,
   extractLayersFromConfig,
@@ -60,7 +62,11 @@ import {
   type GarmentVisualMode,
 } from "@/components/garment/RealisticTeeStudio";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
-import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
+import {
+  clampLayerCenter,
+  type GarmentAnglePreset,
+} from "@/components/three/Continuous3DStudioGarment";
+import { normalizeTeeColorCode } from "@/components/three/TShirtModel";
 import { STUDIO_DRAFT_KEY, type StudioReviewDraft } from "@/lib/studio-draft";
 
 interface DesignAsset {
@@ -112,22 +118,136 @@ const PRE_DESIGNED_CATEGORIES = [
 const STUDIO_STICKERS: Array<{ id: string; title: string; svg: string }> = [
   {
     id: "sticker-vybex-core",
-    title: "VYBEX Telemetry",
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" fill="none" stroke="#C8FF00" stroke-width="4"/><text x="60" y="58" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="22">VYBEX</text><text x="60" y="80" text-anchor="middle" fill="#C8FF00" font-family="monospace" font-size="11">STUDIO // 01</text></svg>`,
+    title: "Telemetry",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" fill="none" stroke="#C8FF00" stroke-width="4"/><text x="60" y="58" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="22">VYBEX</text><text x="60" y="80" text-anchor="middle" fill="#C8FF00" font-family="monospace" font-size="11">STUDIO // 01</text></svg>`,
   },
   {
     id: "sticker-crosshair",
-    title: "Chrome Crosshair",
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="#D4D7DF" stroke-width="3"/><line x1="60" y1="6" x2="60" y2="114" stroke="#C8FF00" stroke-width="2"/><line x1="6" y1="60" x2="114" y2="60" stroke="#C8FF00" stroke-width="2"/><circle cx="60" cy="60" r="10" fill="#C8FF00"/></svg>`,
+    title: "Crosshair",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="#D4D7DF" stroke-width="3"/><line x1="60" y1="6" x2="60" y2="114" stroke="#C8FF00" stroke-width="2"/><line x1="6" y1="60" x2="114" y2="60" stroke="#C8FF00" stroke-width="2"/><circle cx="60" cy="60" r="10" fill="#C8FF00"/></svg>`,
   },
   {
     id: "sticker-meridian",
-    title: "Studio Meridian",
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#FFFFFF" stroke-width="3"/><ellipse cx="60" cy="60" rx="22" ry="46" fill="none" stroke="#C8FF00" stroke-width="2.5"/><line x1="14" y1="60" x2="106" y2="60" stroke="#FFFFFF" stroke-width="2"/></svg>`,
+    title: "Meridian",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#FFFFFF" stroke-width="3"/><ellipse cx="60" cy="60" rx="22" ry="46" fill="none" stroke="#C8FF00" stroke-width="2.5"/><line x1="14" y1="60" x2="106" y2="60" stroke="#FFFFFF" stroke-width="2"/></svg>`,
+  },
+  {
+    id: "sticker-starburst",
+    title: "Starburst",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><polygon points="60,8 71,44 109,44 78,66 90,104 60,81 30,104 42,66 11,44 49,44" fill="#C8FF00"/><circle cx="60" cy="60" r="11" fill="#0A0A0C"/></svg>`,
+  },
+  {
+    id: "sticker-bolt",
+    title: "Voltage",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><polygon points="70,8 22,68 56,68 48,112 98,50 64,50" fill="#7FD1C2" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  },
+  {
+    id: "sticker-chrome-heart",
+    title: "Heart",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><path d="M60 100 C22 72 12 52 12 36 A24 24 0 0 1 60 28 A24 24 0 0 1 108 36 C108 52 98 72 60 100 Z" fill="none" stroke="#F43F5E" stroke-width="6"/><path d="M60 88 C32 67 24 52 24 38 A14 14 0 0 1 52 34 L60 44 L68 34 A14 14 0 0 1 96 38 C96 52 88 67 60 88 Z" fill="#F43F5E"/></svg>`,
+  },
+  {
+    id: "sticker-flame",
+    title: "Flame",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><path d="M62 10 C78 32 96 48 92 74 C90 94 76 108 60 108 C42 108 26 94 26 74 C26 56 38 44 46 34 C46 46 54 50 54 50 C52 36 56 20 62 10 Z" fill="#F97316"/><path d="M60 48 C68 60 76 68 74 82 C72 92 66 98 60 98 C52 98 46 92 46 82 C46 70 54 62 60 48 Z" fill="#FDE047"/></svg>`,
+  },
+  {
+    id: "sticker-smile",
+    title: "Acid Smile",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="#C8FF00"/><circle cx="43" cy="48" r="6" fill="#0A0A0C"/><circle cx="77" cy="48" r="6" fill="#0A0A0C"/><path d="M34 68 Q60 94 86 68" fill="none" stroke="#0A0A0C" stroke-width="6" stroke-linecap="round"/></svg>`,
+  },
+  {
+    id: "sticker-skull",
+    title: "Cyber Skull",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><path d="M60 14 C32 14 20 34 20 56 C20 72 28 80 38 86 L38 102 L82 102 L82 86 C92 80 100 72 100 56 C100 34 88 14 60 14 Z" fill="#FFFFFF"/><circle cx="44" cy="56" r="11" fill="#0A0A0C"/><circle cx="76" cy="56" r="11" fill="#0A0A0C"/><polygon points="60,68 53,80 67,80" fill="#0A0A0C"/><line x1="50" y1="90" x2="50" y2="102" stroke="#0A0A0C" stroke-width="4"/><line x1="60" y1="90" x2="60" y2="102" stroke="#0A0A0C" stroke-width="4"/><line x1="70" y1="90" x2="70" y2="102" stroke="#0A0A0C" stroke-width="4"/></svg>`,
+  },
+  {
+    id: "sticker-diamond",
+    title: "Prism",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><polygon points="60,10 108,46 60,110 12,46" fill="none" stroke="#7FD1C2" stroke-width="5"/><polyline points="12,46 60,58 108,46" fill="none" stroke="#FFFFFF" stroke-width="3"/><line x1="60" y1="10" x2="60" y2="110" stroke="#7FD1C2" stroke-width="3"/></svg>`,
+  },
+  {
+    id: "sticker-barcode",
+    title: "Barcode",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><rect x="10" y="28" width="100" height="64" fill="#FFFFFF"/><g fill="#0A0A0C"><rect x="18" y="36" width="5" height="40"/><rect x="26" y="36" width="2" height="40"/><rect x="32" y="36" width="7" height="40"/><rect x="44" y="36" width="3" height="40"/><rect x="51" y="36" width="6" height="40"/><rect x="61" y="36" width="2" height="40"/><rect x="68" y="36" width="8" height="40"/><rect x="81" y="36" width="3" height="40"/><rect x="88" y="36" width="5" height="40"/><rect x="97" y="36" width="5" height="40"/></g><text x="60" y="87" text-anchor="middle" fill="#0A0A0C" font-family="monospace" font-size="9" font-weight="bold">VBX-001</text></svg>`,
+  },
+  {
+    id: "sticker-moon",
+    title: "Crescent",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><path d="M74 16 A46 46 0 1 0 104 82 A36 36 0 1 1 74 16 Z" fill="#E0F2FE"/><circle cx="84" cy="34" r="5" fill="#C8FF00"/><circle cx="96" cy="52" r="3" fill="#FFFFFF"/></svg>`,
+  },
+  {
+    id: "sticker-crown",
+    title: "Crown",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><polygon points="14,88 22,34 46,60 60,24 74,60 98,34 106,88" fill="#FACC15" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="92" width="92" height="10" rx="4" fill="#FACC15"/></svg>`,
+  },
+  {
+    id: "sticker-sparkle",
+    title: "Y2K Star",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><path d="M60 6 Q64 56 114 60 Q64 64 60 114 Q56 64 6 60 Q56 56 60 6 Z" fill="#FFFFFF"/><path d="M90 14 Q92 26 104 28 Q92 30 90 42 Q88 30 76 28 Q88 26 90 14 Z" fill="#C8FF00"/></svg>`,
+  },
+  {
+    id: "sticker-peace",
+    title: "Peace",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#FFFFFF" stroke-width="6"/><line x1="60" y1="14" x2="60" y2="106" stroke="#FFFFFF" stroke-width="6"/><line x1="60" y1="60" x2="28" y2="92" stroke="#FFFFFF" stroke-width="6"/><line x1="60" y1="60" x2="92" y2="92" stroke="#FFFFFF" stroke-width="6"/></svg>`,
+  },
+  {
+    id: "sticker-wings",
+    title: "Wings",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><path d="M60 72 C42 40 20 34 6 38 C16 48 18 54 14 60 C28 58 32 64 26 70 C40 68 46 76 60 88 Z" fill="#7FD1C2"/><path d="M60 72 C78 40 100 34 114 38 C104 48 102 54 106 60 C92 58 88 64 94 70 C80 68 74 76 60 88 Z" fill="#7FD1C2"/><circle cx="60" cy="66" r="10" fill="#FFFFFF"/></svg>`,
+  },
+  {
+    id: "sticker-orbit",
+    title: "Orbit",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><circle cx="60" cy="60" r="18" fill="#C8FF00"/><ellipse cx="60" cy="60" rx="50" ry="18" transform="rotate(-24 60 60)" fill="none" stroke="#FFFFFF" stroke-width="4"/><circle cx="102" cy="40" r="6" fill="#7FD1C2"/></svg>`,
+  },
+  {
+    id: "sticker-check",
+    title: "Race Flag",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><rect x="12" y="28" width="96" height="64" fill="#0A0A0C" stroke="#FFFFFF" stroke-width="4"/><g fill="#FFFFFF"><rect x="12" y="28" width="24" height="21"/><rect x="60" y="28" width="24" height="21"/><rect x="36" y="49" width="24" height="21"/><rect x="84" y="49" width="24" height="21"/><rect x="12" y="70" width="24" height="22"/><rect x="60" y="70" width="24" height="22"/></g></svg>`,
+  },
+  {
+    id: "sticker-wave",
+    title: "Soundwave",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><g stroke="#7FD1C2" stroke-width="7" stroke-linecap="round"><line x1="16" y1="50" x2="16" y2="70"/><line x1="30" y1="34" x2="30" y2="86"/><line x1="45" y1="20" x2="45" y2="100"/><line x1="60" y1="38" x2="60" y2="82"/><line x1="75" y1="24" x2="75" y2="96"/><line x1="90" y1="40" x2="90" y2="80"/><line x1="104" y1="52" x2="104" y2="68"/></g></svg>`,
+  },
+  {
+    id: "sticker-angel",
+    title: "Halo",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 120 120"><ellipse cx="60" cy="40" rx="44" ry="15" fill="none" stroke="#FDE047" stroke-width="7"/><text x="60" y="88" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="22" letter-spacing="4">HALO</text></svg>`,
   },
 ];
 
+const QUICK_TEXT_COLORS = [
+  "#C8FF00",
+  "#FFFFFF",
+  "#0A0A0C",
+  "#7FD1C2",
+  "#F43F5E",
+  "#F97316",
+  "#FACC15",
+  "#38BDF8",
+  "#A855F7",
+  "#10B981",
+];
+
 type StudioView = "front" | "back";
+
+function getDefaultPlacement(
+  surface: "front" | "back",
+  kind: "sticker" | "text" | "design"
+): { xPercent: number; yPercent: number } {
+  if (surface === "back") {
+    // Upper-back zone near the collar (between shoulder blades)
+    return kind === "text"
+      ? { xPercent: 0.5, yPercent: 0.38 }
+      : { xPercent: 0.5, yPercent: 0.22 };
+  }
+  // Front chest zone
+  return kind === "text"
+    ? { xPercent: 0.5, yPercent: 0.68 }
+    : { xPercent: 0.5, yPercent: 0.44 };
+}
 
 export default function CustomizerCanvas({
   initialProductSlug,
@@ -142,10 +262,12 @@ export default function CustomizerCanvas({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { refreshCart } = useCart();
+  const { cart, addToBag, removeItem } = useCart();
   const { triggerPutInBag, isAnimating } = usePutInBag();
   const stageRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const captureThumbRef = useRef<(() => string | null) | null>(null);
+  const colorPopoverRef = useRef<HTMLDivElement>(null);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [designs, setDesigns] = useState<DesignAsset[]>([]);
@@ -182,18 +304,17 @@ export default function CustomizerCanvas({
   const [sizeCode, setSizeCode] = useState(initialSizeCode || "M");
   const [quantity, setQuantity] = useState(1);
 
-  // Studio step, view & mode
-  const [editorStep, setEditorStep] = useState<"setup" | "studio">("setup");
+  // Studio step, view & mode (Step 1: design stickers first; Step 2: pick colour & size to add to cart)
+  const [editorStep, setEditorStep] = useState<"setup" | "studio">("studio");
   const [studioView, setStudioView] = useState<StudioView>("front");
   const activeSide: "front" | "back" = studioView;
-  const [visualMode, setVisualMode] = useState<GarmentVisualMode>("hologram");
+  const [visualMode, setVisualMode] = useState<GarmentVisualMode>("realistic");
   const [showCompareModal, setShowCompareModal] = useState(false);
 
   // Multi-layer state + Undo/Redo stacks
   const [layers, setLayers] = useState<StudioLayerItem[]>([]);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [rightsDeclared, setRightsDeclared] = useState(false);
-  const [printNotes, setPrintNotes] = useState("");
   const [pastLayers, setPastLayers] = useState<StudioLayerItem[][]>([]);
   const [futureLayers, setFutureLayers] = useState<StudioLayerItem[][]>([]);
 
@@ -228,23 +349,28 @@ export default function CustomizerCanvas({
   // Tooling state
   const [activeTab, setActiveTab] = useState<
     "collection" | "stickers" | "text" | "layers"
-  >("collection");
+  >("stickers");
   const [replaceTargetId, setReplaceTargetId] = useState<string | null>(null);
   const [collectionCat, setCollectionCat] = useState("All");
   const [designFilter, setDesignFilter] = useState("");
   const [newTextCopy, setNewTextCopy] = useState("");
-  const [newTextFont, setNewTextFont] = useState("Space Grotesk");
+  const [selectedFont, setSelectedFont] = useState<string>(DEFAULT_FONT);
+  const [previewFont, setPreviewFont] = useState<string | null>(null);
+  const [newTextThickness, setNewTextThickness] = useState<number>(2);
+  const [previewThickness, setPreviewThickness] = useState<number | null>(null);
   const [newTextColor, setNewTextColor] = useState("#C8FF00");
+  const [colorPopoverOpen, setColorPopoverOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [addingToCart, setAddingToCart] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [undoToast, setUndoToast] = useState<string | null>(null);
+  const undoToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [canvasDropActive, setCanvasDropActive] = useState(false);
 
   // Studio alignment, grouping, backend closet & cart editing state
   const [snapCenter, setSnapCenter] = useState(true);
-  const [showGrid, setShowGrid] = useState(false);
   const [alignmentHint, setAlignmentHint] = useState<string | null>(null);
   const [checkedLayerIds, setCheckedLayerIds] = useState<string[]>([]);
 
@@ -297,15 +423,22 @@ export default function CustomizerCanvas({
           setIsFavorite(Boolean(item.isFavorite));
           setShareToken(item.shareToken ?? null);
           if (item.productId) setSelectedProductId(item.productId);
-          setColorCode(String(item.colorCode).toLowerCase().includes("w") ? "white" : "black");
+          setColorCode(normalizeTeeColorCode(item.colorCode));
           setFitCode(String(item.fitCode).toLowerCase().includes("over") ? "oversized" : "regular");
           setSizeCode(item.sizeCode || "M");
           if (item.customConfig) {
             setRightsDeclared(Boolean(item.customConfig.rightsDeclared));
-            setPrintNotes(item.customConfig.customerPrintNotes || "");
             const restored = extractLayersFromConfig(item.customConfig);
             setLayers(restored);
             if (restored[0]) setSelectedLayerId(restored[0].id);
+            const restoredText = restored.find((l) => l.kind === "text" && l.fontFamily);
+            if (restoredText?.fontFamily) {
+              setSelectedFont(restoredText.fontFamily);
+              loadGoogleFont(restoredText.fontFamily);
+              if (typeof restoredText.thickness === "number") {
+                setNewTextThickness(restoredText.thickness);
+              }
+            }
           }
           setSaveStatus("saved");
           hydratedRef.current = true;
@@ -315,6 +448,34 @@ export default function CustomizerCanvas({
     }
 
     if (editCartParam) {
+      const localTarget = cart.items.find((it) => it.id === editCartParam);
+      if (localTarget) {
+        setEditingCartItemId(localTarget.id);
+        setDesignTitle(`${localTarget.productName || "Bag Item"} (Edited)`);
+        if (localTarget.productId) setSelectedProductId(localTarget.productId);
+        setColorCode(normalizeTeeColorCode(localTarget.colorCode));
+        const fc = String(localTarget.fitCode || "").toLowerCase();
+        setFitCode(fc.includes("over") ? "oversized" : "regular");
+        if (localTarget.sizeCode) setSizeCode(localTarget.sizeCode);
+        if (localTarget.quantity) setQuantity(localTarget.quantity);
+        if (localTarget.customConfig) {
+          setRightsDeclared(Boolean(localTarget.customConfig.rightsDeclared));
+          const restored = extractLayersFromConfig(localTarget.customConfig);
+          setLayers(restored);
+          if (restored[0]) setSelectedLayerId(restored[0].id);
+          const restoredText = restored.find((l) => l.kind === "text" && l.fontFamily);
+          if (restoredText?.fontFamily) {
+            setSelectedFont(restoredText.fontFamily);
+            loadGoogleFont(restoredText.fontFamily);
+            if (typeof restoredText.thickness === "number") {
+              setNewTextThickness(restoredText.thickness);
+            }
+          }
+        }
+        hydratedRef.current = true;
+        return;
+      }
+
       fetch("/api/cart", { cache: "no-store" })
         .then((r) => r.json())
         .then((j) => {
@@ -325,18 +486,24 @@ export default function CustomizerCanvas({
           setEditingCartItemId(target.id);
           setDesignTitle(`${target.product?.name || "Bag Item"} (Edited)`);
           if (target.productId) setSelectedProductId(target.productId);
-          const cc = String(target.variant?.color?.code || "").toLowerCase();
-          setColorCode(cc.includes("w") ? "white" : "black");
+          setColorCode(normalizeTeeColorCode(target.variant?.color?.code));
           const fc = String(target.variant?.fit?.code || "").toLowerCase();
           setFitCode(fc.includes("over") ? "oversized" : "regular");
           if (target.variant?.size?.code) setSizeCode(target.variant.size.code);
           if (target.quantity) setQuantity(target.quantity);
           if (target.customConfig) {
             setRightsDeclared(Boolean(target.customConfig.rightsDeclared));
-            setPrintNotes(target.customConfig.customerPrintNotes || "");
             const restored = extractLayersFromConfig(target.customConfig);
             setLayers(restored);
             if (restored[0]) setSelectedLayerId(restored[0].id);
+            const restoredText = restored.find((l) => l.kind === "text" && l.fontFamily);
+            if (restoredText?.fontFamily) {
+              setSelectedFont(restoredText.fontFamily);
+              loadGoogleFont(restoredText.fontFamily);
+              if (typeof restoredText.thickness === "number") {
+                setNewTextThickness(restoredText.thickness);
+              }
+            }
           }
           hydratedRef.current = true;
         })
@@ -352,22 +519,49 @@ export default function CustomizerCanvas({
         if (raw) {
           const draft = JSON.parse(raw) as StudioReviewDraft;
           setSelectedProductId(draft.productId);
-          setColorCode(draft.colorCode === "white" ? "white" : "black");
+          setColorCode(normalizeTeeColorCode(draft.colorCode));
           setFitCode(draft.fitCode === "oversized" ? "oversized" : "regular");
           setSizeCode(draft.sizeCode);
           setQuantity(draft.quantity);
           setRightsDeclared(Boolean(draft.customConfig.rightsDeclared));
-          setPrintNotes(draft.customConfig.customerPrintNotes || "");
           const restored = extractLayersFromConfig(draft.customConfig);
           setLayers(restored);
           if (restored[0]) setSelectedLayerId(restored[0].id);
+          const restoredText = restored.find((l) => l.kind === "text" && l.fontFamily);
+          if (restoredText?.fontFamily) {
+            setSelectedFont(restoredText.fontFamily);
+            loadGoogleFont(restoredText.fontFamily);
+            if (typeof restoredText.thickness === "number") {
+              setNewTextThickness(restoredText.thickness);
+            }
+          }
           hydratedRef.current = true;
         }
       } catch {
         // ignore
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
+
+  // Close text color popover on Escape or outside pointerdown
+  useEffect(() => {
+    if (!colorPopoverOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (colorPopoverRef.current && !colorPopoverRef.current.contains(e.target as Node)) {
+        setColorPopoverOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setColorPopoverOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [colorPopoverOpen]);
 
   // Load catalog & designs
   useEffect(() => {
@@ -499,9 +693,9 @@ export default function CustomizerCanvas({
     const base = createDefaultCustomConfig();
     base.rightsDeclared = rightsDeclared;
     base.rightsDeclaredAt = rightsDeclared ? new Date().toISOString() : null;
-    base.customerPrintNotes = printNotes;
+    base.customerPrintNotes = "";
     return buildConfigFromLayers(base, layers);
-  }, [layers, rightsDeclared, printNotes]);
+  }, [layers, rightsDeclared]);
 
   const unitPriceMinor = useMemo(() => {
     if (!selectedProduct || !selectedVariant) return 0;
@@ -550,10 +744,42 @@ export default function CustomizerCanvas({
   }, [layers, activeSide, activeZoneW, activeZoneH]);
 
   const hasAnyUpload = layers.some((l) => Boolean(l.uploadId));
+  const selectedLayer = useMemo(
+    () => (selectedLayerId ? layers.find((l) => l.id === selectedLayerId) ?? null : null),
+    [layers, selectedLayerId]
+  );
+
+  // Derived layers for 3D preview only — hovering a font/thickness NEVER mutates saved layers
+  const displayLayers = useMemo(() => {
+    if (!previewFont && previewThickness === null) return layers;
+    const targetTextId =
+      selectedLayer?.kind === "text"
+        ? selectedLayer.id
+        : layers.find((l) => l.kind === "text" && l.surface === activeSide)?.id ??
+          layers.find((l) => l.kind === "text")?.id ??
+          null;
+    if (!targetTextId) return layers;
+    return layers.map((l) => {
+      if (l.id !== targetTextId) return l;
+      const nextFont = previewFont ?? l.fontFamily ?? selectedFont;
+      const nextStep = previewThickness ?? l.thickness ?? newTextThickness;
+      const resolved = resolveFontThickness(nextFont, nextStep);
+      return {
+        ...l,
+        fontFamily: nextFont,
+        thickness: resolved.step,
+        fontWeight: resolved.fontWeight,
+      };
+    });
+  }, [layers, previewFont, previewThickness, selectedLayer, activeSide, selectedFont, newTextThickness]);
 
   // Add or Replace helper (Replace preserves position & dimensions!)
   const addOrReplaceGraphic = useCallback(
-    (item: Omit<StudioLayerItem, "id" | "xPercent" | "yPercent" | "rotationDeg" | "visible" | "locked">, dropX = 0.5, dropY = 0.44) => {
+    (
+      item: Omit<StudioLayerItem, "id" | "xPercent" | "yPercent" | "rotationDeg" | "visible" | "locked">,
+      dropX?: number,
+      dropY?: number
+    ) => {
       if (replaceTargetId) {
         commitLayers((prev) =>
           prev.map((l) =>
@@ -579,14 +805,31 @@ export default function CustomizerCanvas({
         return;
       }
 
+      const surf: "front" | "back" = item.surface === "back" ? "back" : "front";
+      const defaults = getDefaultPlacement(
+        surf,
+        item.kind === "sticker" ? "sticker" : "design"
+      );
+      const zW = surf === "back" ? prodSettings.backZoneWidthCm : prodSettings.frontZoneWidthCm;
+      const zH = surf === "back" ? prodSettings.backZoneHeightCm : prodSettings.frontZoneHeightCm;
+      const clamped = clampLayerCenter(
+        dropX ?? defaults.xPercent,
+        dropY ?? defaults.yPercent,
+        item.widthCm,
+        item.heightCm,
+        zW,
+        zH
+      );
+
       const id = uid(item.kind);
       commitLayers((prev) => [
         ...prev,
         {
           ...item,
+          surface: surf,
           id,
-          xPercent: dropX,
-          yPercent: dropY,
+          xPercent: clamped.xPercent,
+          yPercent: clamped.yPercent,
           rotationDeg: 0,
           visible: true,
           locked: false,
@@ -594,7 +837,7 @@ export default function CustomizerCanvas({
       ]);
       setSelectedLayerId(id);
     },
-    [commitLayers, replaceTargetId]
+    [commitLayers, prodSettings.backZoneHeightCm, prodSettings.backZoneWidthCm, prodSettings.frontZoneHeightCm, prodSettings.frontZoneWidthCm, replaceTargetId]
   );
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -638,7 +881,7 @@ export default function CustomizerCanvas({
     }
   }
 
-  function handleSelectDesign(d: DesignAsset, dx = 0.5, dy = 0.44) {
+  function handleSelectDesign(d: DesignAsset, dx?: number, dy?: number) {
     const w = Math.min(activeZoneW, d.defaultWidthCm || 18);
     const h = Math.min(activeZoneH, d.defaultHeightCm || 18);
     addOrReplaceGraphic(
@@ -659,9 +902,9 @@ export default function CustomizerCanvas({
     );
   }
 
-  function handleAddSticker(st: (typeof STUDIO_STICKERS)[number], dx = 0.5, dy = 0.44) {
+  function handleAddSticker(st: (typeof STUDIO_STICKERS)[number], dx?: number, dy?: number) {
     const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(st.svg)}`;
-    const sz = 12;
+    const sz = Math.round(activeZoneW * 0.22 * 10) / 10;
     addOrReplaceGraphic(
       {
         name: st.title,
@@ -680,9 +923,74 @@ export default function CustomizerCanvas({
     );
   }
 
+  const handleUpdateLayer = useCallback(
+    (layerId: string, patch: Partial<StudioLayerItem>, commit = false) => {
+      const updater = (prev: StudioLayerItem[]) =>
+        prev.map((l) => (l.id === layerId && !l.locked ? { ...l, ...patch } : l));
+      if (commit) {
+        commitLayers(updater);
+      } else {
+        setLayers(updater);
+      }
+    },
+    [commitLayers]
+  );
+
+  const handleSelectFont = useCallback(
+    (font: string) => {
+      const targetStep =
+        selectedLayer && selectedLayer.kind === "text"
+          ? selectedLayer.thickness ?? newTextThickness
+          : newTextThickness;
+      const resolved = resolveFontThickness(font, targetStep);
+      loadGoogleFont(font, resolved.fontWeight);
+      setPreviewFont(null);
+      setSelectedFont(font);
+      setNewTextThickness(resolved.step);
+      if (selectedLayer && selectedLayer.kind === "text" && !selectedLayer.locked) {
+        handleUpdateLayer(
+          selectedLayer.id,
+          { fontFamily: font, thickness: resolved.step, fontWeight: resolved.fontWeight },
+          true
+        );
+      }
+    },
+    [handleUpdateLayer, selectedLayer, newTextThickness]
+  );
+
+  const handleChangeThickness = useCallback(
+    (step: number) => {
+      const activeFont =
+        selectedLayer?.kind === "text" ? selectedLayer.fontFamily ?? selectedFont : selectedFont;
+      const resolved = resolveFontThickness(activeFont, step);
+      loadGoogleFont(activeFont, resolved.fontWeight);
+      setPreviewThickness(null);
+      setNewTextThickness(resolved.step);
+      if (selectedLayer && selectedLayer.kind === "text" && !selectedLayer.locked) {
+        handleUpdateLayer(
+          selectedLayer.id,
+          { thickness: resolved.step, fontWeight: resolved.fontWeight },
+          true
+        );
+      }
+    },
+    [handleUpdateLayer, selectedLayer, selectedFont]
+  );
+
   function handleAddTextLayer() {
     if (!newTextCopy.trim()) return;
     const id = uid("txt");
+    const resolved = resolveFontThickness(selectedFont, newTextThickness);
+    loadGoogleFont(selectedFont, resolved.fontWeight);
+    const textPos = getDefaultPlacement(activeSide, "text");
+    const clamped = clampLayerCenter(
+      textPos.xPercent,
+      textPos.yPercent,
+      18,
+      4.5,
+      activeZoneW,
+      activeZoneH
+    );
     commitLayers((prev) => [
       ...prev,
       {
@@ -690,8 +998,8 @@ export default function CustomizerCanvas({
         name: `Text: ${newTextCopy.trim().slice(0, 14)}`,
         kind: "text",
         surface: activeSide,
-        xPercent: 0.5,
-        yPercent: 0.7,
+        xPercent: clamped.xPercent,
+        yPercent: clamped.yPercent,
         widthCm: 18,
         heightCm: 4.5,
         defaultWidthCm: 18,
@@ -700,8 +1008,9 @@ export default function CustomizerCanvas({
         visible: true,
         locked: false,
         text: newTextCopy.trim(),
-        fontFamily: newTextFont,
-        fontWeight: 700,
+        fontFamily: selectedFont,
+        fontWeight: resolved.fontWeight,
+        thickness: resolved.step,
         colorHex: newTextColor,
         fontSizeCm: 3.2,
       },
@@ -719,19 +1028,6 @@ export default function CustomizerCanvas({
     setAlignmentHint(null);
     return val;
   }
-
-  const handleUpdateLayer = useCallback(
-    (layerId: string, patch: Partial<StudioLayerItem>, commit = false) => {
-      const updater = (prev: StudioLayerItem[]) =>
-        prev.map((l) => (l.id === layerId && !l.locked ? { ...l, ...patch } : l));
-      if (commit) {
-        commitLayers(updater);
-      } else {
-        setLayers(updater);
-      }
-    },
-    [commitLayers]
-  );
 
   function groupCheckedLayers() {
     if (checkedLayerIds.length < 2) return;
@@ -767,6 +1063,16 @@ export default function CustomizerCanvas({
     const src = layers.find((l) => l.id === id);
     if (!src) return;
     const newId = uid("dup");
+    const zW = src.surface === "back" ? prodSettings.backZoneWidthCm : prodSettings.frontZoneWidthCm;
+    const zH = src.surface === "back" ? prodSettings.backZoneHeightCm : prodSettings.frontZoneHeightCm;
+    const clamped = clampLayerCenter(
+      src.xPercent + 0.06,
+      src.yPercent + 0.06,
+      src.widthCm,
+      src.heightCm,
+      zW,
+      zH
+    );
     commitLayers((prev) => [
       ...prev,
       {
@@ -774,18 +1080,23 @@ export default function CustomizerCanvas({
         id: newId,
         groupId: null,
         name: `${src.name} (Copy)`,
-        xPercent: Math.min(0.85, src.xPercent + 0.06),
-        yPercent: Math.min(0.85, src.yPercent + 0.06),
+        xPercent: clamped.xPercent,
+        yPercent: clamped.yPercent,
         locked: false,
       },
     ]);
     setSelectedLayerId(newId);
   }
 
-  function removeLayer(id: string) {
+  function removeLayer(id: string, showUndoToast = false) {
     commitLayers((prev) => prev.filter((l) => l.id !== id));
     setCheckedLayerIds((prev) => prev.filter((cid) => cid !== id));
     if (selectedLayerId === id) setSelectedLayerId(null);
+    if (showUndoToast) {
+      setUndoToast("Sticker deleted");
+      if (undoToastTimerRef.current) clearTimeout(undoToastTimerRef.current);
+      undoToastTimerRef.current = setTimeout(() => setUndoToast(null), 5000);
+    }
   }
 
   function buildDraft(): StudioReviewDraft | null {
@@ -797,7 +1108,7 @@ export default function CustomizerCanvas({
       variantId: selectedVariant.id,
       sku: selectedVariant.sku,
       colorCode,
-      colorName: colorCode === "black" ? "Pure Black" : "Pure White",
+      colorName: colorCode === "black" ? "BLACK" : "WHITE",
       isDark: isDarkGarment,
       fitCode,
       fitName: fitCode === "oversized" ? "Oversized Fit" : "Regular Fit",
@@ -963,6 +1274,10 @@ export default function CustomizerCanvas({
   async function handleUpdateCartItem() {
     const draft = buildDraft();
     if (!draft || !editingCartItemId) return;
+    if (!colorCode || !sizeCode) {
+      setCartError("Choose a shirt colour and size before updating your bag.");
+      return;
+    }
     if (hasAnyUpload && !rightsDeclared) {
       setCartError("Confirm artwork rights before updating your bag item.");
       return;
@@ -970,27 +1285,34 @@ export default function CustomizerCanvas({
     setCartError(null);
     setAddingToCart(true);
     try {
-      const res = await fetch("/api/cart", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          itemId: editingCartItemId,
-          variantId: draft.variantId,
-          quantity,
-          customConfig,
-        }),
+      const thumb = captureThumbRef.current?.() ?? null;
+      await removeItem(editingCartItemId);
+      const res = await addToBag({
+        productId: draft.productId,
+        productSlug: draft.productSlug,
+        productName: draft.productName,
+        variantId: draft.variantId,
+        sku: draft.sku,
+        colorCode: draft.colorCode,
+        colorName: draft.colorName,
+        fitCode: draft.fitCode,
+        fitName: draft.fitName,
+        sizeCode: draft.sizeCode,
+        quantity,
+        unitPriceMinor: draft.unitPriceMinor,
+        customConfig,
+        thumbnailDataUrl: thumb,
+        rightsDeclared,
       });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        setCartError(json.error || "Could not update bag item.");
+      if (!res.ok) {
+        setCartError(res.error || "Could not update bag item.");
         setAddingToCart(false);
         return;
       }
-      await refreshCart();
       setSavedNotice("Bag item updated cleanly.");
       router.push("/cart");
     } catch {
-      setCartError("Network error updating bag item.");
+      setCartError("Could not update bag item.");
     } finally {
       setAddingToCart(false);
     }
@@ -999,6 +1321,10 @@ export default function CustomizerCanvas({
   async function handlePutInBag() {
     const draft = buildDraft();
     if (!draft) return;
+    if (!colorCode || !sizeCode) {
+      setCartError("Choose a shirt colour and size before adding to bag.");
+      return;
+    }
     if (!selectedVariant?.inStock) {
       setCartError("Selected size is out of stock.");
       return;
@@ -1010,6 +1336,7 @@ export default function CustomizerCanvas({
 
     setCartError(null);
     setAddingToCart(true);
+    const thumb = captureThumbRef.current?.() ?? null;
 
     await triggerPutInBag(
       {
@@ -1020,28 +1347,30 @@ export default function CustomizerCanvas({
         sourceEl: stageRef.current,
       },
       async () => {
-        try {
-          const res = await fetch("/api/cart", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              productId: draft.productId,
-              variantId: draft.variantId,
-              quantity,
-              customConfig,
-            }),
-          });
-          const json = await res.json();
-          if (!res.ok || !json.ok) {
-            setCartError(json.error || "Could not add to bag.");
-            return false;
-          }
-          await refreshCart();
-          return true;
-        } catch {
-          setCartError("Network error while adding to bag.");
+        const res = await addToBag({
+          productId: draft.productId,
+          productSlug: draft.productSlug,
+          productName: draft.productName,
+          variantId: draft.variantId,
+          sku: draft.sku,
+          colorCode: draft.colorCode,
+          colorName: draft.colorName,
+          fitCode: draft.fitCode,
+          fitName: draft.fitName,
+          sizeCode: draft.sizeCode,
+          quantity,
+          unitPriceMinor: draft.unitPriceMinor,
+          customConfig,
+          thumbnailDataUrl: thumb,
+          rightsDeclared,
+        });
+        if (!res.ok) {
+          setCartError(res.error || "Could not add to bag.");
           return false;
         }
+        setSavedNotice(`Added to bag (${res.itemCount} in bag).`);
+        setTimeout(() => setSavedNotice(null), 3000);
+        return true;
       }
     );
     setAddingToCart(false);
@@ -1147,93 +1476,94 @@ export default function CustomizerCanvas({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            {/* 2-Screen Step Switcher */}
-            <div className="flex items-center border border-border-light bg-bone p-0.5">
-              <button
-                type="button"
-                onClick={() => setEditorStep("setup")}
-                className={`px-3 py-1.5 uppercase transition-colors ${
-                  editorStep === "setup"
-                    ? "bg-obsidian text-pearl font-bold"
-                    : "text-ash hover:text-obsidian"
-                }`}
-              >
-                1. Color &amp; Size
-              </button>
+          {/* Stationary 2-Screen Step Switcher — pinned in one fixed slot so buttons never jump */}
+          <div className="shrink-0 font-mono text-[11px]">
+            <div className="inline-flex items-center border border-border-light bg-bone p-0.5">
               <button
                 type="button"
                 onClick={() => setEditorStep("studio")}
-                className={`px-3 py-1.5 uppercase transition-colors ${
+                className={`w-[148px] text-center px-3 py-1.5 uppercase transition-colors ${
                   editorStep === "studio"
                     ? "bg-obsidian text-pearl font-bold"
                     : "text-ash hover:text-obsidian"
                 }`}
               >
-                2. Sticker Studio
+                1. Edit Stickers
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditorStep("setup")}
+                className={`w-[152px] text-center px-3 py-1.5 uppercase transition-colors ${
+                  editorStep === "setup"
+                    ? "bg-obsidian text-pearl font-bold"
+                    : "text-ash hover:text-obsidian"
+                }`}
+              >
+                2. Colour &amp; Size
               </button>
             </div>
+          </div>
+        </div>
 
-            {editorStep === "studio" && (
+        {/* Contextual Toolbar row — swaps options below the fixed step buttons without moving them */}
+        <div className="border-t border-border-light bg-[#F8FAF9]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 min-h-[44px] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+            {editorStep === "studio" ? (
               <>
-                {(
-                  [
-                    ["hologram", "Green Hologram"],
-                    ["realistic", "Realistic Preview"],
-                    ["print-area", "Print Areas"],
-                  ] as const
-                ).map(([mode, label]) => (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      ["realistic", "Realistic Preview"],
+                      ["print-area", "Print Areas"],
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setVisualMode(mode)}
+                      className={`px-3 py-1 border uppercase transition-colors ${
+                        visualMode === mode
+                          ? "border-obsidian bg-obsidian text-pearl font-bold"
+                          : "border-border-light bg-white text-obsidian hover:border-obsidian"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
-                    key={mode}
                     type="button"
-                    onClick={() => setVisualMode(mode)}
-                    className={`px-3 py-1.5 border uppercase transition-colors ${
-                      visualMode === mode
-                        ? mode === "hologram"
-                          ? "border-emerald-600 bg-emerald-600 text-white font-bold"
-                          : "border-obsidian bg-obsidian text-pearl font-bold"
-                        : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                    onClick={() => setSnapCenter((s) => !s)}
+                    title="Toggle center snap"
+                    className={`px-2.5 py-1 border uppercase inline-flex items-center gap-1 ${
+                      snapCenter
+                        ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                        : "border-border-light bg-white text-obsidian"
                     }`}
                   >
-                    {label}
+                    <Magnet className="w-3.5 h-3.5" /> Snap
                   </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() => setShowGrid((g) => !g)}
-                  title="Toggle alignment grid overlay"
-                  className={`px-2.5 py-1.5 border uppercase inline-flex items-center gap-1 ${
-                    showGrid
-                      ? "border-obsidian bg-obsidian text-pearl"
-                      : "border-border-light bg-bone text-obsidian"
-                  }`}
-                >
-                  <Grid className="w-3.5 h-3.5" /> Grid
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSnapCenter((s) => !s)}
-                  title="Toggle center snap"
-                  className={`px-2.5 py-1.5 border uppercase inline-flex items-center gap-1 ${
-                    snapCenter
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                      : "border-border-light bg-bone text-obsidian"
-                  }`}
-                >
-                  <Magnet className="w-3.5 h-3.5" /> Snap
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCompareModal(true)}
-                  className="px-3 py-1.5 border border-obsidian bg-white text-obsidian uppercase hover:bg-off-white"
-                >
-                  Before / After
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCompareModal(true)}
+                    className="px-3 py-1 border border-obsidian bg-white text-obsidian uppercase hover:bg-off-white"
+                  >
+                    Before / After
+                  </button>
+                </div>
               </>
+            ) : (
+              <div className="flex items-center justify-between w-full text-[10px] uppercase tracking-wider text-steel">
+                <span>Step 2 · Choose shirt colour, fit, size &amp; quantity</span>
+                <span className="text-obsidian font-bold">
+                  {layers.length} {layers.length === 1 ? "layer" : "layers"} ready
+                </span>
+              </div>
             )}
           </div>
         </div>
+
         {editingCartItemId && (
           <div className="bg-amber-50 border-t border-amber-200 px-4 py-2 text-center font-mono text-[11px] text-amber-900">
             Editing item from your Shopping Bag — click &ldquo;Update Item in Bag&rdquo; when finished to keep your cart synced.
@@ -1243,7 +1573,7 @@ export default function CustomizerCanvas({
 
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
         {editorStep === "setup" ? (
-          /* SCREEN 1: COLOR, FIT & SIZE SELECTION ONLY */
+          /* STEP 2: CHOOSE COLOUR, FIT, SIZE & ADD TO CART */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 space-y-3">
               <div className="bg-white border border-border-light p-3 flex items-center justify-between gap-2">
@@ -1269,12 +1599,12 @@ export default function CustomizerCanvas({
                   ))}
                 </div>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-steel">
-                  Step 1 · Select Colour &amp; Size
+                  Step 2 · Preview &amp; Add to Cart
                 </span>
               </div>
 
-              <div className="border border-border-light bg-pearl-studio p-4 sm:p-6 shadow-pearl">
-                <div className="relative h-[420px] sm:h-[500px] w-full">
+              <div ref={stageRef} className="border border-white/10 bg-[#14161A] text-pearl p-4 sm:p-6 shadow-pearl">
+                <div className="relative h-[420px] sm:h-[520px] w-full">
                   <Continuous3DStudioStage
                     isDark={isDarkGarment}
                     fitCode={fitCode}
@@ -1285,6 +1615,9 @@ export default function CustomizerCanvas({
                     layers={layers}
                     selectedLayerId={null}
                     allowedSurfaces={["front", "back"]}
+                    onCaptureReady={(fn) => {
+                      captureThumbRef.current = fn;
+                    }}
                   />
                 </div>
               </div>
@@ -1292,16 +1625,25 @@ export default function CustomizerCanvas({
 
             <div className="lg:col-span-5 space-y-4">
               <div className="bg-white border border-border-light p-6 space-y-5 shadow-pearl">
-                <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
-                    Step 01 // Garment Base
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
+                      Step 02 // Final Details
+                    </div>
+                    <h2 className="font-display text-2xl font-bold text-obsidian mt-1">
+                      Choose Colour &amp; Size
+                    </h2>
+                    <p className="text-xs text-ash mt-1">
+                      Your custom design is ready ({layers.length} {layers.length === 1 ? "sticker" : "stickers"}). Select your garment options to add to bag.
+                    </p>
                   </div>
-                  <h2 className="font-display text-2xl font-bold text-obsidian mt-1">
-                    Choose Colour, Fit &amp; Size
-                  </h2>
-                  <p className="text-xs text-ash mt-1">
-                    Pick your blank tee specifications first, then continue to the Front &amp; Back sticker studio.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setEditorStep("studio")}
+                    className="px-3 py-1.5 border border-border-light bg-bone font-mono text-[10px] uppercase inline-flex items-center gap-1 hover:border-obsidian shrink-0"
+                  >
+                    <ArrowLeft className="w-3 h-3" /> Edit
+                  </button>
                 </div>
 
                 <div className="space-y-2">
@@ -1312,13 +1654,18 @@ export default function CustomizerCanvas({
                         key={c}
                         type="button"
                         onClick={() => setColorCode(c)}
-                        className={`py-3 border font-mono text-xs uppercase ${
+                        className={`py-3 border font-mono text-xs uppercase flex items-center justify-center gap-2 ${
                           colorCode === c
                             ? "border-obsidian bg-obsidian text-pearl font-bold"
                             : "border-border-light bg-bone text-obsidian hover:border-obsidian"
                         }`}
                       >
-                        {c === "black" ? "Pure Black" : "Pure White"}
+                        <span
+                          className={`w-3.5 h-3.5 rounded-full border ${
+                            c === "black" ? "bg-[#0A0A0C] border-neutral-500" : "bg-white border-neutral-400"
+                          }`}
+                        />
+                        {c === "black" ? "BLACK" : "WHITE"}
                       </button>
                     ))}
                   </div>
@@ -1375,20 +1722,116 @@ export default function CustomizerCanvas({
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-border-light flex items-baseline justify-between">
-                  <span className="font-mono text-xs text-ash uppercase">Estimated Total</span>
-                  <span className="font-mono text-xl font-bold text-obsidian">
-                    {formatMoney(unitPriceMinor * quantity, business.currencySymbol, business.currencyCode)}
-                  </span>
-                </div>
+                {hasAnyUpload && (
+                  <label className="flex items-start gap-2 p-2.5 border border-obsidian bg-bone text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={rightsDeclared}
+                      onChange={(e) => setRightsDeclared(e.target.checked)}
+                      className="mt-0.5 accent-obsidian"
+                    />
+                    <span>
+                      <strong>Commercial Rights:</strong> I own or hold print rights to my uploaded artwork.
+                    </span>
+                  </label>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => setEditorStep("studio")}
-                  className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal"
-                >
-                  Next: Edit Front &amp; Back Stickers <ArrowRight className="w-4 h-4 text-acid-lime" />
-                </button>
+                {cartError && <div className="p-2.5 bg-red-50 border border-red-300 text-red-900 text-xs">{cartError}</div>}
+                {savedNotice && (
+                  <div className="p-2.5 bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-mono">
+                    <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
+                    {savedNotice}
+                  </div>
+                )}
+
+                {editingCartItemId ? (
+                  <button
+                    type="button"
+                    disabled={addingToCart}
+                    onClick={handleUpdateCartItem}
+                    className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
+                  >
+                    <ShoppingBag className="w-4 h-4 text-acid-lime" />
+                    {addingToCart ? "Updating Bag…" : "UPDATE ITEM IN BAG"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={addingToCart || isAnimating || !selectedVariant?.inStock}
+                    onClick={handlePutInBag}
+                    className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
+                  >
+                    <ShoppingBag className="w-4 h-4 text-acid-lime" />
+                    {addingToCart ? "Folding into Bag…" : "ADD TO CART"}
+                  </button>
+                )}
+
+                <p className="text-[11px] font-mono text-steel text-center">
+                  Pricing is confirmed over WhatsApp before production.
+                </p>
+
+                <div className="pt-3 border-t border-border-light space-y-2">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
+                    <span className="text-ash">Closet Status:</span>
+                    <div className="flex gap-1">
+                      {(["DRAFT", "COMPLETED"] as const).map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setDesignCategory(cat)}
+                          className={`px-2 py-0.5 border ${
+                            designCategory === cat
+                              ? "border-obsidian bg-obsidian text-pearl font-bold"
+                              : "border-border-light bg-bone text-ash"
+                          }`}
+                        >
+                          {cat === "DRAFT" ? "Draft" : "Completed"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSaveDesign}
+                      className="py-2 border border-border-light bg-bone font-mono text-[10px] uppercase tracking-wider hover:border-obsidian"
+                    >
+                      Save to Closet
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveSnapshotVersion}
+                      className="py-2 border border-border-light bg-bone font-mono text-[10px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
+                    >
+                      <BookmarkCheck className="w-3.5 h-3.5" /> Save Version
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSharePreview}
+                      className="py-2 border border-border-light bg-white font-mono text-[10px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
+                    >
+                      <Share2 className="w-3.5 h-3.5" /> Share Link
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleReviewDesign}
+                      className="py-2 border border-obsidian bg-white font-mono text-[10px] uppercase tracking-wider hover:bg-off-white"
+                    >
+                      Review Design
+                    </button>
+                  </div>
+                  {!customerSession && (
+                    <p className="text-[11px] text-ash text-center pt-1">
+                      Guest session active —{" "}
+                      <Link href="/my-closet" className="underline text-obsidian font-semibold">
+                        sign in inside My Closet
+                      </Link>{" "}
+                      to keep saved designs across devices.
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -1439,13 +1882,6 @@ export default function CustomizerCanvas({
                   >
                     <Redo2 className="w-3.5 h-3.5" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditorStep("setup")}
-                    className="px-3 py-1.5 border border-border-light bg-bone font-mono text-[10px] uppercase inline-flex items-center gap-1 hover:border-obsidian"
-                  >
-                    <ArrowLeft className="w-3 h-3" /> Color &amp; Size
-                  </button>
                 </div>
               </div>
 
@@ -1483,19 +1919,13 @@ export default function CustomizerCanvas({
                     } catch { /* ignore */ }
                   }
                 }}
-                className={`border p-4 sm:p-6 shadow-pearl ${
-                  canvasDropActive ? "ring-2 ring-blue-500" : ""
-                } ${
-                  visualMode === "hologram"
-                    ? "border-emerald-500/60 bg-charcoal text-pearl"
-                    : "border-border-light bg-pearl-studio text-obsidian"
+                className={`border border-white/10 bg-[#242933] text-pearl p-4 sm:p-6 shadow-pearl ${
+                  canvasDropActive ? "ring-2 ring-[#7FD1C2]" : ""
                 }`}
               >
                 <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider mb-2">
-                  <span className={visualMode === "hologram" ? "text-emerald-400" : "text-steel"}>
-                    {visualMode === "hologram"
-                      ? "HOVER ANY STICKER ON TEE TO RESIZE, ROTATE OR EDIT"
-                      : "DRAG TEE TO ROTATE · HOVER STICKER TO RESIZE OR ROTATE"}
+                  <span className="text-zinc-400">
+                    DRAG TEE TO ROTATE · CLICK STICKER FOR CONTROLS · DOUBLE-CLICK TO RESET
                   </span>
                   {selectedProduct && selectedVariant && (
                     <div
@@ -1507,18 +1937,26 @@ export default function CustomizerCanvas({
                           "application/x-vybex-bag-item",
                           JSON.stringify({
                             productId: draft.productId,
+                            productSlug: draft.productSlug,
                             variantId: draft.variantId,
                             productName: draft.productName,
+                            sku: draft.sku,
+                            colorCode: draft.colorCode,
+                            colorName: draft.colorName,
+                            fitName: draft.fitName,
+                            sizeCode: draft.sizeCode,
+                            unitPriceMinor: draft.unitPriceMinor,
                             quantity,
                             isDark: isDarkGarment,
                             fitCode,
                             customConfig,
+                            thumbnailDataUrl: captureThumbRef.current?.() ?? null,
                           })
                         );
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-obsidian text-pearl border border-obsidian cursor-grab text-[10px]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/10 text-pearl border border-white/20 hover:border-[#7FD1C2] cursor-grab text-[10px]"
                     >
-                      <ShoppingBag className="w-3 h-3 text-acid-lime" /> Drag Tee to Bag
+                      <ShoppingBag className="w-3 h-3 text-[#7FD1C2]" /> Drag Tee to Bag
                     </div>
                   )}
                 </div>
@@ -1531,29 +1969,44 @@ export default function CustomizerCanvas({
                     targetAngle={targetAngle}
                     zoomScale={1}
                     resetSignal={0}
-                    layers={layers}
+                    layers={displayLayers}
                     selectedLayerId={selectedLayerId}
+                    editable
                     interactivePlacement
                     allowedSurfaces={["front", "back"]}
-                    fontOptions={CUSTOMIZER_FONTS}
+                    frontZoneSize={{
+                      widthCm: prodSettings.frontZoneWidthCm,
+                      heightCm: prodSettings.frontZoneHeightCm,
+                    }}
+                    backZoneSize={{
+                      widthCm: prodSettings.backZoneWidthCm,
+                      heightCm: prodSettings.backZoneHeightCm,
+                    }}
                     onSelectLayer={(id) => setSelectedLayerId(id)}
                     onMoveLayer={(layerId, surface, xPercent, yPercent) => {
                       const targetSurf: "front" | "back" = surface === "back" ? "back" : "front";
                       const sx = applySnap(xPercent, "X");
                       const sy = applySnap(yPercent, "Y");
+                      const zW = targetSurf === "back" ? prodSettings.backZoneWidthCm : prodSettings.frontZoneWidthCm;
+                      const zH = targetSurf === "back" ? prodSettings.backZoneHeightCm : prodSettings.frontZoneHeightCm;
                       setLayers((prev) =>
-                        prev.map((l) =>
-                          l.id === layerId && !l.locked
-                            ? { ...l, surface: targetSurf, xPercent: sx, yPercent: sy }
-                            : l
-                        )
+                        prev.map((l) => {
+                          if (l.id !== layerId || l.locked) return l;
+                          const clamped = clampLayerCenter(sx, sy, l.widthCm, l.heightCm, zW, zH);
+                          return {
+                            ...l,
+                            surface: targetSurf,
+                            xPercent: clamped.xPercent,
+                            yPercent: clamped.yPercent,
+                          };
+                        })
                       );
                     }}
                     onUpdateLayer={handleUpdateLayer}
-                    onDeleteLayer={removeLayer}
-                    onRequestReplace={(id) => {
-                      setReplaceTargetId(id);
-                      setActiveTab("collection");
+                    onDuplicateLayer={duplicateLayer}
+                    onDeleteLayer={(id, meta) => removeLayer(id, Boolean(meta?.viaTrash))}
+                    onCaptureReady={(fn) => {
+                      captureThumbRef.current = fn;
                     }}
                     onDropPayload={(surface, xPercent, yPercent, rawDesign, rawSticker) => {
                       const targetSurf: "front" | "back" = surface === "back" ? "back" : "front";
@@ -1588,7 +2041,7 @@ export default function CustomizerCanvas({
                         try {
                           const st = JSON.parse(rawSticker) as (typeof STUDIO_STICKERS)[number];
                           const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(st.svg)}`;
-                          const sz = 12;
+                          const sz = Math.round(zoneW * 0.22 * 10) / 10;
                           addOrReplaceGraphic(
                             {
                               name: st.title,
@@ -1609,19 +2062,29 @@ export default function CustomizerCanvas({
                       }
                     }}
                   />
-                  {showGrid && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0"
-                    >
-                      <div className="w-full h-full border border-emerald-400/30 bg-[linear-gradient(to_right,rgba(16,185,129,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.12)_1px,transparent_1px)] bg-[size:32px_32px]" />
-                      <div className="absolute left-1/2 top-0 bottom-0 w-px bg-acid-lime/50" />
-                      <div className="absolute top-1/2 left-0 right-0 h-px bg-acid-lime/50" />
-                    </div>
-                  )}
                   {alignmentHint && (
                     <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded bg-emerald-700/90 text-white font-mono text-[10px] uppercase tracking-wider">
                       {alignmentHint}
+                    </div>
+                  )}
+                  {undoToast && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-full border border-white/15 bg-[#0E1117]/95 px-4 py-2 font-mono text-xs text-zinc-100 shadow-2xl"
+                    >
+                      <span>{undoToast}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleUndo();
+                          setUndoToast(null);
+                          if (undoToastTimerRef.current) clearTimeout(undoToastTimerRef.current);
+                        }}
+                        className="font-bold text-[#7FD1C2] underline underline-offset-2 hover:text-white"
+                      >
+                        Undo
+                      </button>
                     </div>
                   )}
                 </div>
@@ -1647,20 +2110,8 @@ export default function CustomizerCanvas({
               </div>
             </div>
 
-            {/* RIGHT: STICKER & LAYER EDITING WORKBENCH ONLY (5 cols) */}
+            {/* RIGHT: STICKERS & LAYER CONTROLS ONLY (5 cols) */}
             <div className="lg:col-span-5 space-y-4 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
-              <div className="bg-white border border-border-light px-4 py-3 flex items-center justify-between gap-2 font-mono text-[11px]">
-                <span className="text-obsidian font-semibold uppercase">
-                  {colorCode === "black" ? "Pure Black" : "Pure White"} · {fitCode} · {sizeCode} × {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditorStep("setup")}
-                  className="px-2.5 py-1 border border-border-light bg-bone text-obsidian uppercase text-[10px] hover:border-obsidian"
-                >
-                  Change Base
-                </button>
-              </div>
 
               {/* Editor Tabs (Collection | Stickers | Text | Layers) */}
               <div className="bg-white border border-border-light overflow-hidden">
@@ -1774,63 +2225,182 @@ export default function CustomizerCanvas({
                   {activeTab === "stickers" && (
                     <div className="space-y-3">
                       <p className="text-xs text-ash">
-                        Drag onto the {activeSide} of the 3D shirt, then hover over the sticker to resize, rotate, or edit it.
+                        Scroll to browse stickers. Click or drag onto the {activeSide} of the shirt, then click the placed sticker to rotate, resize, or remove it.
                       </p>
-                      <div className="grid grid-cols-3 gap-2">
-                        {STUDIO_STICKERS.map((st) => (
-                          <button
-                            key={st.id}
-                            type="button"
-                            draggable
-                            onDragStart={(e) =>
-                              e.dataTransfer.setData("application/x-vybex-sticker", JSON.stringify(st))
-                            }
-                            onClick={() => handleAddSticker(st)}
-                            className="border border-border-light bg-obsidian p-3 flex flex-col items-center gap-2 hover:border-acid-lime"
-                          >
-                            <div className="w-10 h-10" dangerouslySetInnerHTML={{ __html: st.svg }} />
-                            <span className="font-mono text-[9px] text-pearl text-center">{st.title}</span>
-                          </button>
-                        ))}
+                      <div className="max-h-[360px] overflow-y-auto overflow-x-hidden pr-1 overscroll-contain">
+                        <div
+                          className="grid gap-2"
+                          style={{ gridTemplateColumns: "repeat(auto-fill, minmax(84px, 1fr))" }}
+                        >
+                          {STUDIO_STICKERS.map((st) => (
+                            <button
+                              key={st.id}
+                              type="button"
+                              draggable
+                              title={st.title}
+                              aria-label={`Add ${st.title} sticker`}
+                              onDragStart={(e) => {
+                                e.dataTransfer.setData("application/x-vybex-sticker", JSON.stringify(st));
+                                e.dataTransfer.effectAllowed = "copy";
+                                if (typeof document !== "undefined") {
+                                  const ghost = document.createElement("div");
+                                  ghost.style.position = "fixed";
+                                  ghost.style.top = "-9999px";
+                                  ghost.style.left = "-9999px";
+                                  ghost.style.width = "64px";
+                                  ghost.style.height = "64px";
+                                  ghost.style.padding = "6px";
+                                  ghost.style.borderRadius = "10px";
+                                  ghost.style.background = "#14171D";
+                                  ghost.style.border = "1px solid #7FD1C2";
+                                  ghost.style.display = "flex";
+                                  ghost.style.alignItems = "center";
+                                  ghost.style.justifyContent = "center";
+                                  ghost.style.pointerEvents = "none";
+                                  ghost.innerHTML = st.svg;
+                                  document.body.appendChild(ghost);
+                                  e.dataTransfer.setDragImage(ghost, 32, 32);
+                                  window.requestAnimationFrame(() => {
+                                    if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+                                  });
+                                }
+                              }}
+                              onClick={() => handleAddSticker(st)}
+                              className="no-pill group relative aspect-square overflow-hidden box-border rounded-[10px] border border-white/10 bg-[#14171D] p-1.5 flex flex-col items-center justify-between cursor-grab active:cursor-grabbing hover:border-[#7FD1C2] focus:outline-none focus:ring-2 focus:ring-[#7FD1C2]/60 transition-colors"
+                              style={{ borderRadius: "10px" }}
+                            >
+                              <div
+                                draggable={false}
+                                className="pointer-events-none flex-[0_0_62%] w-full p-1.5 flex items-center justify-center transition-transform group-hover:scale-[1.04]"
+                                dangerouslySetInnerHTML={{ __html: st.svg }}
+                              />
+                              <span className="pointer-events-none w-full truncate text-center font-mono text-[9px] leading-tight text-zinc-200">
+                                {st.title}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   )}
 
                   {activeTab === "text" && (
-                    <div className="space-y-3">
-                      <input
-                        type="text"
-                        value={newTextCopy}
-                        onChange={(e) => setNewTextCopy(e.target.value)}
-                        placeholder="Enter text layer copy…"
-                        className="w-full border border-border-light bg-bone px-3 py-2 text-sm"
-                      />
-                      <div className="grid grid-cols-2 gap-2">
-                        <select
-                          value={newTextFont}
-                          onChange={(e) => setNewTextFont(e.target.value)}
-                          className="border border-border-light bg-bone px-2 py-2 text-xs"
-                        >
-                          {CUSTOMIZER_FONTS.map((f) => (
-                            <option key={f.id} value={f.id}>
-                              {f.label}
-                            </option>
-                          ))}
-                        </select>
+                    <div className="space-y-2.5">
+                      {/* Row 1: Text input + color dot popover + circular add button */}
+                      <div className="flex items-center gap-2">
                         <input
-                          type="color"
-                          value={newTextColor}
-                          onChange={(e) => setNewTextColor(e.target.value)}
-                          className="w-full h-9 border border-border-light bg-bone"
+                          type="text"
+                          value={newTextCopy}
+                          onChange={(e) => {
+                            const nextVal = e.target.value;
+                            setNewTextCopy(nextVal);
+                            if (selectedLayer && selectedLayer.kind === "text" && !selectedLayer.locked) {
+                              handleUpdateLayer(
+                                selectedLayer.id,
+                                {
+                                  text: nextVal,
+                                  name: `Text: ${nextVal.trim().slice(0, 14) || "Text"}`,
+                                },
+                                false
+                              );
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && newTextCopy.trim()) {
+                              e.preventDefault();
+                              handleAddTextLayer();
+                            }
+                          }}
+                          placeholder="Enter text…"
+                          aria-label="Text layer copy"
+                          className="no-pill flex-1 min-w-[120px] rounded-lg border border-border-light bg-bone px-3 py-2 text-sm text-obsidian focus:border-obsidian outline-none"
+                          style={{ borderRadius: "8px" }}
+                        />
+
+                        <div ref={colorPopoverRef} className="relative shrink-0">
+                          <button
+                            type="button"
+                            aria-label="Text colour"
+                            aria-expanded={colorPopoverOpen}
+                            title={`Text colour (${newTextColor})`}
+                            onClick={() => setColorPopoverOpen((o) => !o)}
+                            className="w-[30px] h-[30px] rounded-full border-2 border-obsidian/20 shrink-0 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#7FD1C2]"
+                            style={{ backgroundColor: selectedLayer?.kind === "text" ? selectedLayer.colorHex || newTextColor : newTextColor }}
+                          />
+                          {colorPopoverOpen && (
+                            <div
+                              role="dialog"
+                              aria-label="Pick text colour"
+                              className="absolute right-0 top-[calc(100%+8px)] z-40 w-[200px] rounded-xl border border-white/15 bg-[#101318] p-2.5 shadow-xl space-y-2"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono text-[9px] uppercase text-zinc-400">Colour</span>
+                                <input
+                                  type="color"
+                                  value={selectedLayer?.kind === "text" ? selectedLayer.colorHex || newTextColor : newTextColor}
+                                  onChange={(e) => {
+                                    const hex = e.target.value;
+                                    setNewTextColor(hex);
+                                    if (selectedLayer?.kind === "text" && !selectedLayer.locked) {
+                                      handleUpdateLayer(selectedLayer.id, { colorHex: hex }, true);
+                                    }
+                                  }}
+                                  className="w-7 h-6 rounded border border-white/20 bg-transparent cursor-pointer"
+                                />
+                              </div>
+                              <div className="grid grid-cols-5 gap-1.5">
+                                {QUICK_TEXT_COLORS.map((hex) => (
+                                  <button
+                                    key={hex}
+                                    type="button"
+                                    aria-label={`Set colour ${hex}`}
+                                    onClick={() => {
+                                      setNewTextColor(hex);
+                                      if (selectedLayer?.kind === "text" && !selectedLayer.locked) {
+                                        handleUpdateLayer(selectedLayer.id, { colorHex: hex }, true);
+                                      }
+                                    }}
+                                    className={`w-6 h-6 rounded-full border transition-transform hover:scale-110 ${
+                                      (selectedLayer?.kind === "text" ? selectedLayer.colorHex || newTextColor : newTextColor).toLowerCase() === hex.toLowerCase()
+                                        ? "border-[#7FD1C2] ring-1 ring-[#7FD1C2]"
+                                        : "border-white/25"
+                                    }`}
+                                    style={{ backgroundColor: hex }}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={!newTextCopy.trim()}
+                          onClick={handleAddTextLayer}
+                          title={`Add text layer (${activeSide === "front" ? "Front" : "Back"})`}
+                          aria-label={`Add text layer (${activeSide === "front" ? "Front" : "Back"})`}
+                          className="h-10 w-10 rounded-full shrink-0 bg-obsidian text-pearl flex items-center justify-center hover:bg-charcoal disabled:opacity-35 transition-colors"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      {/* Row 2: Font dropdown + Thickness control */}
+                      <div className="flex items-center gap-2">
+                        <FontMenu
+                          className="flex-1 min-w-0"
+                          selectedFont={selectedLayer?.kind === "text" ? selectedLayer.fontFamily ?? selectedFont : selectedFont}
+                          previewText={newTextCopy || (selectedLayer?.kind === "text" ? selectedLayer.text || "" : "")}
+                          onSelectFont={handleSelectFont}
+                          onPreviewFont={setPreviewFont}
+                        />
+                        <ThicknessControl
+                          fontFamily={selectedLayer?.kind === "text" ? selectedLayer.fontFamily ?? selectedFont : selectedFont}
+                          value={selectedLayer?.kind === "text" ? selectedLayer.thickness ?? newTextThickness : newTextThickness}
+                          onPreview={setPreviewThickness}
+                          onChange={handleChangeThickness}
                         />
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleAddTextLayer}
-                        className="w-full py-2.5 bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider"
-                      >
-                        Add Text Layer ({activeSide})
-                      </button>
                     </div>
                   )}
 
@@ -2005,120 +2575,27 @@ export default function CustomizerCanvas({
                 </div>
               </div>
 
-              {/* Checkout / Save / Put in Bag */}
-              <div className="bg-white border border-border-light p-5 space-y-3">
-                {hasAnyUpload && (
-                  <label className="flex items-start gap-2 p-2.5 border border-obsidian bg-bone text-xs cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={rightsDeclared}
-                      onChange={(e) => setRightsDeclared(e.target.checked)}
-                      className="mt-0.5 accent-obsidian"
-                    />
-                    <span>
-                      <strong>Commercial Rights:</strong> I own or hold print rights to my uploaded artwork.
-                    </span>
-                  </label>
-                )}
 
-                <div className="flex justify-between items-baseline">
-                  <span className="font-mono text-xs text-ash">Estimated Total</span>
-                  <span className="font-mono text-xl font-bold text-obsidian">
-                    {formatMoney(unitPriceMinor * quantity, business.currencySymbol, business.currencyCode)}
-                  </span>
-                </div>
 
-                {cartError && <div className="p-2.5 bg-red-50 border border-red-300 text-red-900 text-xs">{cartError}</div>}
+              {/* Step 1 Primary CTA: Proceed to Colour, Size & Add to Cart */}
+              <div className="bg-white border border-border-light p-4 space-y-2.5">
                 {savedNotice && (
-                  <div className="p-2.5 bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-mono">
+                  <div className="p-2 bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-mono">
                     <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
                     {savedNotice}
                   </div>
                 )}
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
-                    <span className="text-ash">Closet Status:</span>
-                    <div className="flex gap-1">
-                      {(["DRAFT", "COMPLETED"] as const).map((cat) => (
-                        <button
-                          key={cat}
-                          type="button"
-                          onClick={() => setDesignCategory(cat)}
-                          className={`px-2 py-0.5 border ${
-                            designCategory === cat
-                              ? "border-obsidian bg-obsidian text-pearl font-bold"
-                              : "border-border-light bg-bone text-ash"
-                          }`}
-                        >
-                          {cat === "DRAFT" ? "Draft" : "Completed"}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSaveDesign}
-                      className="py-2.5 border border-border-light bg-bone font-mono text-[11px] uppercase tracking-wider hover:border-obsidian"
-                    >
-                      SAVE TO CLOSET
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSaveSnapshotVersion}
-                      className="py-2.5 border border-border-light bg-bone font-mono text-[11px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
-                    >
-                      <BookmarkCheck className="w-3.5 h-3.5" /> SAVE VERSION
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSharePreview}
-                      className="py-2.5 border border-border-light bg-white font-mono text-[10px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
-                    >
-                      <Share2 className="w-3.5 h-3.5" /> SHARE LINK
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleReviewDesign}
-                      className="py-2.5 border border-obsidian bg-white font-mono text-[10px] uppercase tracking-wider hover:bg-off-white"
-                    >
-                      REVIEW DESIGN
-                    </button>
-                  </div>
-                  {editingCartItemId ? (
-                    <button
-                      type="button"
-                      disabled={addingToCart}
-                      onClick={handleUpdateCartItem}
-                      className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
-                    >
-                      <ShoppingBag className="w-4 h-4 text-acid-lime" />
-                      {addingToCart ? "Updating Bag…" : "UPDATE ITEM IN BAG"}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={addingToCart || isAnimating || !selectedVariant?.inStock}
-                      onClick={handlePutInBag}
-                      className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
-                    >
-                      <ShoppingBag className="w-4 h-4 text-acid-lime" />
-                      {addingToCart ? "Folding into Bag…" : "PUT IT IN THE BAG"}
-                    </button>
-                  )}
-                  {!customerSession && (
-                    <p className="text-[11px] text-ash text-center">
-                      Guest session active —{" "}
-                      <Link href="/my-closet" className="underline text-obsidian font-semibold">
-                        sign in inside My Closet
-                      </Link>{" "}
-                      to keep saved designs across devices.
-                    </p>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditorStep("setup")}
+                  className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal"
+                >
+                  <ShoppingBag className="w-4 h-4 text-acid-lime" />
+                  Next: Choose Colour &amp; Size <ArrowRight className="w-4 h-4 text-acid-lime" />
+                </button>
+                <p className="text-[11px] font-mono text-steel text-center">
+                  Pick colour, fit &amp; size in the next step before adding to cart.
+                </p>
               </div>
             </div>
           </div>
@@ -2150,7 +2627,7 @@ export default function CustomizerCanvas({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="border border-border-light bg-white p-4">
                 <div className="font-mono text-xs uppercase text-steel mb-2">
-                  Before — Original {colorCode === "black" ? "Pure Black" : "Pure White"} Tee
+                  Before — Original {colorCode === "black" ? "BLACK" : "WHITE"} Tee
                 </div>
                 <div className="h-72 bg-pearl-studio">
                   <RealisticTeeStudio

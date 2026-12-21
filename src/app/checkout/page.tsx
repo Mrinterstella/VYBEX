@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Check, MessageCircle, AlertTriangle } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
-import { formatMoney } from "@/lib/pricing";
 
 function CheckoutField({
   label,
@@ -83,7 +82,7 @@ export default function CheckoutPage() {
             Reference: <strong>{orderResult.reference}</strong>
           </p>
           <p className="text-sm text-obsidian/80">
-            Estimated total: <strong>{formatMoney(orderResult.totalMinor, orderResult.currencySymbol, orderResult.currencyCode)}</strong> — pricing confirmed on WhatsApp before payment.
+            Pricing will be confirmed on WhatsApp before payment.
           </p>
         </div>
 
@@ -208,23 +207,11 @@ export default function CheckoutPage() {
                     <div className="font-medium text-obsidian">{item.productName} ×{item.quantity}</div>
                     <div className="text-xs text-ash">{item.fitName} · {item.colorName} · {item.sizeCode}</div>
                   </div>
-                  <span className="font-mono text-sm shrink-0">{formatMoney(item.lineTotalMinor, cart.currencySymbol, cart.currencyCode)}</span>
                 </div>
               ))}
             </div>
-            <div className="border-t border-border-light pt-3 space-y-1.5 text-sm">
-              <div className="flex justify-between text-ash">
-                <span>Subtotal</span>
-                <span className="font-mono">{formatMoney(cart.subtotalMinor, cart.currencySymbol, cart.currencyCode)}</span>
-              </div>
-              <div className="flex justify-between text-ash">
-                <span>Est. Shipping</span>
-                <span className="font-mono">{cart.shippingMinor === 0 ? "FREE" : formatMoney(cart.shippingMinor, cart.currencySymbol, cart.currencyCode)}</span>
-              </div>
-              <div className="flex justify-between font-bold text-obsidian border-t border-border-light pt-2 mt-2">
-                <span>Estimated Total</span>
-                <span className="font-mono">{formatMoney(cart.totalMinor, cart.currencySymbol, cart.currencyCode)}</span>
-              </div>
+            <div className="border-t border-border-light pt-3 text-xs font-mono text-ash">
+              Final pricing will be confirmed via WhatsApp after studio artwork review.
             </div>
           </div>
         </div>

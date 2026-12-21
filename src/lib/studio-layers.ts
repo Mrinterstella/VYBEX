@@ -80,6 +80,7 @@ export function extractLayersFromConfig(cfg: TShirtCustomConfig): StudioLayerIte
         text: sc.text.text,
         fontFamily: sc.text.fontFamily,
         fontWeight: sc.text.fontWeight,
+        thickness: sc.text.thickness ?? 2,
         colorHex: sc.text.colorHex,
         fontSizeCm: sc.text.fontSizeCm,
       });
@@ -133,6 +134,7 @@ export function buildConfigFromLayers(
         text: visibleText.text ?? "",
         fontFamily: visibleText.fontFamily ?? "Space Grotesk",
         fontWeight: visibleText.fontWeight ?? 700,
+        thickness: visibleText.thickness ?? 2,
         colorHex: visibleText.colorHex ?? "#C8FF00",
         fontSizeCm: visibleText.fontSizeCm ?? 3.2,
         letterSpacingEm: 0.08,

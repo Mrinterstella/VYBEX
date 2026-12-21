@@ -51,10 +51,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <ArrowLeft className="w-3.5 h-3.5" /> Back to Shop
       </Link>
 
-      {(product.priceIsPlaceholder || product.fabricIsPlaceholder) && (
+      {product.fabricIsPlaceholder && (
         <div className="mb-6">
           <PlaceholderNotice
-            description="Fabric weight (GSM), cotton composition, garment measurements, and pricing are placeholder values. Final specs confirmed via WhatsApp before payment."
+            description="Fabric weight (GSM), cotton composition, and garment measurements are placeholder values. Final specs confirmed via WhatsApp."
           />
         </div>
       )}
@@ -85,12 +85,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             name: product.name,
             description: product.subtitle,
             brand: { "@type": "Brand", name: "VYBEX" },
-            offers: {
-              "@type": "Offer",
-              priceCurrency: business?.currencyCode ?? "INR",
-              price: (product.basePriceMinor / 100).toFixed(2),
-              availability: "https://schema.org/InStock",
-            },
           }),
         }}
       />

@@ -5,11 +5,11 @@ import Link from "next/link";
 import { Minus, Pencil, Plus, ShoppingBag, Sparkles, Trash2 } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { Cart3DCarousel } from "@/components/cart/Cart3DCarousel";
-import { formatMoney } from "@/lib/pricing";
 
 export default function CartPage() {
   const { cart, loading, updateQuantity, removeItem } = useCart();
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [activePreviewId, setActivePreviewId] = useState<string | null>(null);
 
   if (loading) {
     return (
@@ -55,6 +55,7 @@ export default function CartPage() {
 
       <Cart3DCarousel
         items={cart.items}
+        selectedItemId={activePreviewId}
         currencySymbol={cart.currencySymbol}
         currencyCode={cart.currencyCode}
       />
@@ -62,31 +63,44 @@ export default function CartPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Items */}
         <div className="lg:col-span-2 space-y-4">
-          {cart.items.map((item) => {
+          {cart.items.map((item, idx) => {
             const isUpdating = updatingId === item.id;
             const isDark = item.colorCode === "black";
+            const isSelected = activePreviewId ? activePreviewId === item.id : idx === 0;
             return (
               <div
                 key={item.id}
-                className={`border border-border-light bg-white p-5 flex gap-5 ${isUpdating ? "opacity-60" : ""}`}
+                onClick={() => setActivePreviewId(item.id)}
+                className={`border bg-white p-5 flex gap-5 cursor-pointer transition-colors ${
+                  isSelected ? "border-obsidian ring-1 ring-obsidian" : "border-border-light hover:border-obsidian/50"
+                } ${isUpdating ? "opacity-60" : ""}`}
               >
                 {/* Mini tee preview */}
                 <div
-                  className={`w-20 h-24 shrink-0 flex items-center justify-center border ${isDark ? "bg-obsidian border-zinc-700" : "bg-off-white border-border-light"}`}
+                  className={`w-20 h-24 shrink-0 flex items-center justify-center border overflow-hidden ${isDark ? "bg-[#14161A] border-zinc-700" : "bg-off-white border-border-light"}`}
                 >
-                  <svg viewBox="0 0 80 90" className="w-14 h-16">
-                    <path
-                      d={item.fitCode === "oversized"
-                        ? "M18 10 L32 7 Q40 15 48 7 L62 10 L78 24 L68 44 L56 36 L56 82 L24 82 L24 36 L12 44 L2 24 Z"
-                        : "M20 10 L32 7 Q40 14 48 7 L60 10 L74 22 L64 40 L54 32 L54 82 L26 82 L26 32 L16 40 L6 22 Z"}
-                      fill={isDark ? "#0A0A0A" : "#FFFFFF"}
-                      stroke={isDark ? "#FFFFFF" : "#0A0A0A"}
-                      strokeWidth="2"
+                  {item.thumbnailDataUrl || item.frontPreviewDataUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={(item.thumbnailDataUrl || item.frontPreviewDataUrl) as string}
+                      alt={item.productName}
+                      className="w-full h-full object-contain"
                     />
-                    {item.customConfig.front.artwork.sourceType !== "none" && (
-                      <rect x="30" y="22" width="20" height="24" fill="none" stroke="#C8FF00" strokeDasharray="3 2" strokeWidth="1" />
-                    )}
-                  </svg>
+                  ) : (
+                    <svg viewBox="0 0 80 90" className="w-14 h-16">
+                      <path
+                        d={item.fitCode === "oversized"
+                          ? "M18 10 L32 7 Q40 15 48 7 L62 10 L78 24 L68 44 L56 36 L56 82 L24 82 L24 36 L12 44 L2 24 Z"
+                          : "M20 10 L32 7 Q40 14 48 7 L60 10 L74 22 L64 40 L54 32 L54 82 L26 82 L26 32 L16 40 L6 22 Z"}
+                        fill={isDark ? "#1E1E22" : "#F0F0EC"}
+                        stroke={isDark ? "#3F3F46" : "#CFCFD4"}
+                        strokeWidth="2"
+                      />
+                      {item.customConfig.front.artwork.sourceType !== "none" && (
+                        <rect x="30" y="22" width="20" height="24" fill="none" stroke="#C8FF00" strokeDasharray="3 2" strokeWidth="1" />
+                      )}
+                    </svg>
+                  )}
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-1">
@@ -118,10 +132,10 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col items-end justify-between gap-3 shrink-0">
-                  <div className="font-mono font-bold text-obsidian text-sm text-right">
-                    {formatMoney(item.lineTotalMinor, cart.currencySymbol, cart.currencyCode)}
-                  </div>
+                <div
+                  className="flex flex-col items-end justify-between gap-3 shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="flex items-center border border-border-light">
                     <button
                       type="button"
@@ -176,21 +190,17 @@ export default function CartPage() {
             <h2 className="font-display text-xl font-bold text-obsidian">Order Summary</h2>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between text-ash">
-                <span>Subtotal ({cart.itemCount} item{cart.itemCount !== 1 ? "s" : ""})</span>
-                <span className="font-mono">{formatMoney(cart.subtotalMinor, cart.currencySymbol, cart.currencyCode)}</span>
+                <span>Total Items</span>
+                <span className="font-mono font-bold text-obsidian">{cart.itemCount} item{cart.itemCount !== 1 ? "s" : ""}</span>
               </div>
               <div className="flex justify-between text-ash">
-                <span>Est. Shipping</span>
-                <span className="font-mono">{cart.shippingMinor === 0 ? "FREE" : formatMoney(cart.shippingMinor, cart.currencySymbol, cart.currencyCode)}</span>
-              </div>
-              <div className="border-t border-border-light pt-2 mt-2 flex justify-between font-bold text-obsidian">
-                <span>Estimated Total</span>
-                <span className="font-mono">{formatMoney(cart.totalMinor, cart.currencySymbol, cart.currencyCode)}</span>
+                <span>Pricing</span>
+                <span className="font-mono text-xs text-obsidian uppercase">Confirmed on WhatsApp</span>
               </div>
             </div>
 
             <div className="text-xs text-ash border-t border-border-light pt-3">
-              Final pricing confirmed via WhatsApp after artwork review. No payment taken until confirmation.
+              Final pricing will be confirmed via WhatsApp after artwork review. No payment taken until confirmation.
             </div>
 
             <Link

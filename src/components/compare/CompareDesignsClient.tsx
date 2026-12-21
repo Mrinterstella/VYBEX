@@ -37,7 +37,6 @@ export function CompareDesignsClient() {
   const [rightId, setRightId] = useState("");
   const [rightVersionId, setRightVersionId] = useState("");
   const [anglePreset, setAnglePreset] = useState<GarmentAnglePreset>("front");
-  const [visualMode, setVisualMode] = useState<"realistic" | "hologram">("realistic");
   const [syncRotation, setSyncRotation] = useState(true);
   const [sharedRot, setSharedRot] = useState<{ y: number; x: number } | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
@@ -144,9 +143,7 @@ export function CompareDesignsClient() {
             {(
               [
                 ["front", "Front (0°)"],
-                ["right", "R Sleeve"],
                 ["back", "Back (180°)"],
-                ["left", "L Sleeve"],
               ] as const
             ).map(([ang, lbl]) => (
               <button
@@ -177,16 +174,6 @@ export function CompareDesignsClient() {
             >
               {syncRotation ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
               Sync Rotation
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setVisualMode((m) => (m === "realistic" ? "hologram" : "realistic"))
-              }
-              className="px-3 py-1.5 rounded-lg border border-[#2A190E] bg-white"
-            >
-              {visualMode === "realistic" ? "Realistic" : "Hologram"}
             </button>
 
             <button
@@ -229,13 +216,7 @@ export function CompareDesignsClient() {
                 </Link>
               </div>
 
-              <div
-                className={`h-[420px] rounded-xl border ${
-                  visualMode === "hologram"
-                    ? "bg-charcoal border-emerald-500/50"
-                    : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#D4C2A9]"
-                }`}
-              >
+              <div className="h-[420px] rounded-xl border border-white/10 bg-[#14161A] overflow-hidden">
                 <Continuous3DStudioStage
                   isDark={String(leftDesign.colorCode).toLowerCase().includes("b")}
                   fitCode={
@@ -243,7 +224,7 @@ export function CompareDesignsClient() {
                       ? "oversized"
                       : "regular"
                   }
-                  visualMode={visualMode}
+                  visualMode="realistic"
                   targetAngle={anglePreset}
                   zoomScale={1}
                   resetSignal={resetSignal}
@@ -257,8 +238,8 @@ export function CompareDesignsClient() {
                 <span>{leftDesign.name}</span>
                 <span>
                   {String(leftDesign.colorCode).toLowerCase().includes("b")
-                    ? "Pure Black"
-                    : "Pure White"}{" "}
+                    ? "BLACK"
+                    : "WHITE"}{" "}
                   · {leftDesign.fitCode} · Size {leftDesign.sizeCode}
                 </span>
               </div>
@@ -309,13 +290,7 @@ export function CompareDesignsClient() {
                 </Link>
               </div>
 
-              <div
-                className={`h-[420px] rounded-xl border ${
-                  visualMode === "hologram"
-                    ? "bg-charcoal border-emerald-500/50"
-                    : "bg-gradient-to-b from-[#FAF5EC] to-[#EADCC7] border-[#D4C2A9]"
-                }`}
-              >
+              <div className="h-[420px] rounded-xl border border-white/10 bg-[#14161A] overflow-hidden">
                 <Continuous3DStudioStage
                   isDark={String(rightEffective.colorCode).toLowerCase().includes("b")}
                   fitCode={
@@ -323,7 +298,7 @@ export function CompareDesignsClient() {
                       ? "oversized"
                       : "regular"
                   }
-                  visualMode={visualMode}
+                  visualMode="realistic"
                   targetAngle={anglePreset}
                   zoomScale={1}
                   resetSignal={resetSignal}
@@ -337,8 +312,8 @@ export function CompareDesignsClient() {
                 <span>{rightEffective.title}</span>
                 <span>
                   {String(rightEffective.colorCode).toLowerCase().includes("b")
-                    ? "Pure Black"
-                    : "Pure White"}{" "}
+                    ? "BLACK"
+                    : "WHITE"}{" "}
                   · {rightEffective.fitCode} · Size {rightEffective.sizeCode}
                 </span>
               </div>

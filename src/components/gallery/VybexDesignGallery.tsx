@@ -6,7 +6,6 @@ import { ChevronLeft, ChevronRight, Pause, Play, ShoppingBag, Sparkles } from "l
 import { useCart } from "@/components/CartProvider";
 import { usePutInBag } from "@/components/cart/PutInBagProvider";
 import { createDefaultCustomConfig } from "@/lib/types";
-import { formatMoney } from "@/lib/pricing";
 
 export interface GalleryDesignAsset {
   id: string;
@@ -36,15 +35,13 @@ export interface GalleryProductTarget {
 
 /**
  * Interactive VYBEX Design Gallery.
- * Features a prominent Central Matched Pair (Left: Pure Black + White Typography,
- * Right: Pure White + Black Typography with identical design, layout, and scale)
+ * Features a prominent Central Matched Pair (Left: BLACK + White Typography,
+ * Right: WHITE + Black Typography with identical design, layout, and scale)
  * plus a 3D perspective carousel of ready-made studio collections.
  */
 export function VybexDesignGallery({
   designs,
   featuredProduct,
-  currencySymbol,
-  currencyCode,
 }: {
   designs: GalleryDesignAsset[];
   featuredProduct: GalleryProductTarget | null;
@@ -52,7 +49,7 @@ export function VybexDesignGallery({
   currencyCode: string;
 }) {
   const router = useRouter();
-  const { refreshCart } = useCart();
+  const { addToBag } = useCart();
   const { triggerPutInBag, isAnimating } = usePutInBag();
   const carouselRef = useRef<HTMLDivElement>(null);
 
@@ -140,20 +137,21 @@ export function VybexDesignGallery({
         customConfig: cfg,
       },
       async () => {
-        const res = await fetch("/api/cart", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            productId: featuredProduct.id,
-            variantId: variant.id,
-            quantity: 1,
-            customConfig: cfg,
-          }),
+        const res = await addToBag({
+          productId: featuredProduct.id,
+          productSlug: featuredProduct.slug,
+          productName: design ? `${featuredProduct.name} — ${design.title}` : `${featuredProduct.name} — Duo Series`,
+          variantId: variant.id,
+          colorCode: variant.color.code,
+          colorName: variant.color.code === "black" ? "BLACK" : "WHITE",
+          fitCode: variant.fit.code,
+          fitName: variant.fit.code === "oversized" ? "Oversized" : "Regular",
+          sizeCode: variant.size.code,
+          quantity: 1,
+          unitPriceMinor: featuredProduct.basePriceMinor,
+          customConfig: cfg,
         });
-        const json = await res.json();
-        if (!res.ok || !json.ok) return false;
-        await refreshCart();
-        return true;
+        return res.ok;
       }
     );
   }
@@ -175,7 +173,7 @@ export function VybexDesignGallery({
             </h2>
             <p className="text-sm text-ash mt-2 max-w-2xl">
               Explore our signature dual-colourway release — identical editorial typography
-              and proportions on Pure Black and Pure White garments — plus ready-made collections.
+              and proportions on BLACK and WHITE garments — plus ready-made collections.
             </p>
           </div>
 
@@ -197,7 +195,7 @@ export function VybexDesignGallery({
           </div>
         </div>
 
-        {/* CENTRAL FEATURED DISPLAY: IDENTICAL MATCHING PAIR (Pure Black + White Text | Pure White + Black Text) */}
+        {/* CENTRAL FEATURED DISPLAY: IDENTICAL MATCHING PAIR (BLACK + White Text | WHITE + Black Text) */}
         <div className="bg-white border border-[#D4C3AE] shadow-pearl p-6 sm:p-10 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-light pb-4">
             <div>
@@ -208,15 +206,6 @@ export function VybexDesignGallery({
                 VYBEX STUDIO // FORM 01 — Twin Colour Edition
               </h3>
             </div>
-            {featuredProduct && (
-              <div className="font-mono text-sm font-bold text-obsidian">
-                {formatMoney(
-                  featuredProduct.basePriceMinor,
-                  currencySymbol,
-                  currencyCode
-                )}
-              </div>
-            )}
           </div>
 
           {/* Side-by-side Matching Pair — Strictly Identical Artwork, Typography, Proportions & Placement */}
@@ -225,14 +214,14 @@ export function VybexDesignGallery({
               [
                 {
                   code: "black" as const,
-                  label: "Pure Black · White Typography",
+                  label: "BLACK · White Typography",
                   fill: "#0A0A0A",
                   ink: "#FFFFFF",
                   stroke: "#242424",
                 },
                 {
                   code: "white" as const,
-                  label: "Pure White · Black Typography",
+                  label: "WHITE · Black Typography",
                   fill: "#FFFFFF",
                   ink: "#0A0A0A",
                   stroke: "rgba(10,10,12,0.18)",

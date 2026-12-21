@@ -32,6 +32,7 @@ export interface SideTextConfig {
   text: string;
   fontFamily: string;
   fontWeight: number;
+  thickness?: number;
   colorHex: string;
   fontSizeCm: number;
   letterSpacingEm: number;
@@ -72,6 +73,7 @@ export interface StudioLayerItem {
   text?: string;
   fontFamily?: string;
   fontWeight?: number;
+  thickness?: number;
   colorHex?: string;
   fontSizeCm?: number;
   nativeWidthPx?: number | null;

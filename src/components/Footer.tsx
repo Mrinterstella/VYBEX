@@ -45,7 +45,6 @@ export async function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm text-zinc-300">
               <li><Link href="/size-guide" className="hover:text-acid-lime transition-colors">Size Guide (Regular &amp; Oversized)</Link></li>
-              <li><Link href="/how-it-works" className="hover:text-acid-lime transition-colors">How Roll DTF Works</Link></li>
               <li><Link href="/track-order" className="hover:text-acid-lime transition-colors">Track Order</Link></li>
               <li><Link href="/faq" className="hover:text-acid-lime transition-colors">FAQ</Link></li>
               <li><Link href="/about" className="hover:text-acid-lime transition-colors">About VYBEX</Link></li>

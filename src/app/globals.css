@@ -5,15 +5,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #0B0C10;
-    color: #F4F4F5;
-    color-scheme: dark;
+    background-color: #FFFFFF;
+    color: #0F2F34;
+    color-scheme: light;
   }
 
   body {
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-    background-color: #0B0C10;
-    color: #F4F4F5;
+    background-color: #FFFFFF;
+    color: #0F2F34;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -29,7 +29,7 @@
     color: #FFFFFF;
   }
 
-  :where(button, [role="button"], a[class*="px-"][class*="py-"]) {
+  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill) {
     border-radius: 9999px !important;
     transition:
       translate 620ms cubic-bezier(0.34, 1.4, 0.64, 1),
@@ -58,11 +58,11 @@
 
 @layer utilities {
   .bg-pearl-studio {
-    background: radial-gradient(circle at 50% 25%, #22232C 0%, #15161D 58%, #101116 100%);
+    background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F4F8F7 60%, #EAF3F2 100%);
   }
 
   .bg-chrome-surface {
-    background: linear-gradient(135deg, #20212A 0%, #171820 45%, #111218 100%);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F2F7F6 50%, #E7F0EE 100%);
   }
 
   .bg-chrome-dark {
@@ -70,19 +70,19 @@
   }
 
   .chrome-hairline {
-    border-color: rgba(138, 142, 153, 0.28);
+    border-color: rgba(18, 52, 59, 0.16);
   }
 
   .metallic-text {
-    background: linear-gradient(135deg, #FFFFFF 0%, #C6C9D2 48%, #F4F4F5 100%);
+    background: linear-gradient(135deg, #0F2F34 0%, #2E7278 52%, #12343B 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .bg-grid-pattern {
-    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(18, 52, 59, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(18, 52, 59, 0.05) 1px, transparent 1px);
     background-size: 36px 36px;
   }
 
@@ -100,49 +100,6 @@
     scrollbar-width: none;
   }
 
-  .bg-pearl,
-  .bg-off-white,
-  .bg-bone,
-  .bg-white,
-  .bg-platinum {
-    background-color: #17181F !important;
-  }
-
-  [class*="bg-white/"],
-  [class*="bg-pearl/"],
-  [class*="bg-bone/"],
-  [class*="bg-off-white/"],
-  [class*="bg-platinum/"] {
-    background-color: rgba(23, 24, 31, 0.92) !important;
-  }
-
-  [class*="from-pearl"],
-  [class*="from-[#EFE3D2]"],
-  [class*="bg-[linear-gradient(180deg,#FAF5EE"] {
-    background-image: none !important;
-    background-color: #17181F !important;
-  }
-
-  .hover\:bg-off-white:hover,
-  .hover\:bg-white:hover,
-  .hover\:bg-pearl:hover,
-  .hover\:bg-bone:hover {
-    background-color: #262732 !important;
-    color: #F4F4F5 !important;
-  }
-
-  .bg-charcoal {
-    background-color: #17181F !important;
-  }
-
-  .bg-graphite {
-    background-color: #22232C !important;
-  }
-
-  .text-obsidian {
-    color: #F4F4F5 !important;
-  }
-
   /* Enforce dark ink over bright acid-lime surfaces (opposite-color contrast) */
   .bg-acid-lime,
   .bg-acid-lime .text-obsidian,
@@ -152,57 +109,25 @@
     color: #0A0A0C !important;
   }
 
-  .text-ash {
-    color: #B9BAC3 !important;
-  }
-
-  .text-steel {
-    color: #A2A5B0 !important;
-  }
-
-  .border-border-light {
-    border-color: #383A45 !important;
-  }
-
-  .border-border-dark {
-    border-color: #30313A !important;
-  }
-
-  .border-obsidian {
-    border-color: #777985 !important;
-  }
-
-  .shadow-pearl,
-  .shadow-elevated,
-  .shadow-editorial,
-  .shadow-chrome {
-    box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.7) !important;
-  }
-
-  [class*="bg-[#FAF6F0]"],
-  [class*="bg-[#FAF7F2]"],
-  [class*="bg-[#F7F1E8]"],
-  [class*="bg-[#F7F1E5]"],
-  [class*="bg-[#EFE3D2]"],
-  [class*="bg-[#EFE5D5]"],
-  [class*="bg-[#F5EFE6]"],
-  [class*="bg-[#F4EBD9]"],
-  [class*="bg-[#FAF5EE]"],
-  [class*="bg-[#ECE2D3]"] {
-    background-color: #17181F !important;
-    background-image: none !important;
-  }
-
-  [class*="text-[#2A190E]"],
-  [class*="text-[#3B2618]"],
-  [class*="text-[#5A3D28]"],
-  [class*="text-[#7D5B3E]"] {
-    color: #D0C8BC !important;
-  }
-
   a[class*="px-"][class*="py-"] {
     text-decoration-thickness: 1px;
   }
+}
+
+.shuffle-parent {
+  display: inline-block;
+  white-space: normal;
+  word-wrap: break-word;
+  visibility: visible;
+}
+
+.shuffle-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.shuffle-char {
+  display: inline-block;
 }
 
 @keyframes vybex-bag-bounce {

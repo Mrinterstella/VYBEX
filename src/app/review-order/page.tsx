@@ -7,7 +7,7 @@ import { ArrowLeft, CheckCircle2, ShoppingBag } from "lucide-react";
 import { RealisticTeeStudio } from "@/components/garment/RealisticTeeStudio";
 import { useCart } from "@/components/CartProvider";
 import { usePutInBag } from "@/components/cart/PutInBagProvider";
-import { formatMoney, sideHasPrintContent } from "@/lib/pricing";
+import { sideHasPrintContent } from "@/lib/pricing";
 import type { PrintSideConfig } from "@/lib/types";
 import { STUDIO_DRAFT_KEY, type StudioReviewDraft } from "@/lib/studio-draft";
 
@@ -235,32 +235,15 @@ export default function ReviewOrderPage() {
 
           <div className="lg:col-span-5 bg-white border border-border-light p-6 space-y-4">
             <h2 className="font-display text-xl font-bold text-obsidian">
-              Estimated Price Breakdown
+              Ready to Add to Bag
             </h2>
             <div className="space-y-2 font-mono text-xs">
               <div className="flex justify-between text-ash">
-                <span>Unit Estimate</span>
-                <span>
-                  {formatMoney(
-                    draft.unitPriceMinor,
-                    draft.currencySymbol,
-                    draft.currencyCode
-                  )}
-                </span>
-              </div>
-              <div className="flex justify-between text-ash">
                 <span>Quantity</span>
-                <span>× {draft.quantity}</span>
+                <span className="font-bold text-obsidian">× {draft.quantity}</span>
               </div>
-              <div className="border-t border-border-light pt-3 flex justify-between text-base font-bold text-obsidian">
-                <span>Line Total</span>
-                <span>
-                  {formatMoney(
-                    draft.unitPriceMinor * draft.quantity,
-                    draft.currencySymbol,
-                    draft.currencyCode
-                  )}
-                </span>
+              <div className="border-t border-border-light pt-3 text-ash">
+                Pricing will be confirmed via WhatsApp before payment.
               </div>
             </div>
 
