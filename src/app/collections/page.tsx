@@ -27,9 +27,9 @@ export default async function CollectionsPage() {
   const code = business?.currencyCode ?? "INR";
 
   return (
-    <div className="bg-[#F1F8F7] text-[#0F2F34] min-h-screen">
+    <div className="bg-[#D8DCE2] text-[#111827] min-h-screen">
       {/* Horizontal Collection Showcase */}
-      <section className="py-16 bg-[#F1F8F7] border-b border-[#B8D6D1]">
+      <section className="py-16 bg-[#D8DCE2] border-b border-[#C4C9D2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <HorizontalCollectionTrack

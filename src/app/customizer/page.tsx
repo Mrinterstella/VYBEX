@@ -23,7 +23,7 @@ export default async function CustomizerPage({ searchParams }: PageProps) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[70vh] bg-off-white flex items-center justify-center">
+        <div className="min-h-[70vh] bg-[#D8DCE2] flex items-center justify-center">
           <div className="w-10 h-10 border-2 border-obsidian border-t-acid-lime rounded-full animate-spin" />
         </div>
       }

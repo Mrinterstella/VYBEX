@@ -1,8 +1,30 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Layers, Sparkles, Upload } from "lucide-react";
+import {
+  ArrowRight,
+  Bookmark,
+  Check,
+  Copy,
+  Heart,
+  Layers,
+  Mail,
+  MessageCircle,
+  Share2,
+  Sparkles,
+  Upload,
+} from "lucide-react";
+import ClickSpark from "@/components/ui/ClickSpark";
+import type { ClickSparkHandle } from "@/components/ui/ClickSpark";
+import StarBorder from "@/components/ui/StarBorder";
+import {
+  getLikedPresets,
+  getSavedPresets,
+  subscribeClosetStore,
+  toggleLikedPreset,
+  toggleSavedPreset,
+} from "@/lib/closetStore";
 
 export interface PresetDesignItem {
   id: string;
@@ -14,250 +36,640 @@ export interface PresetDesignItem {
   defaultWidthCm: number;
   defaultHeightCm: number;
   tags: string;
+  teeColor?: "black" | "white";
+}
+
+interface ToastState {
+  message: string;
+  showViewLink?: boolean;
+}
+
+function SharePopover({
+  shareUrl,
+  title,
+  anchorRect,
+  onClose,
+  onCopied,
+}: {
+  shareUrl: string;
+  title: string;
+  anchorRect: DOMRect | null;
+  onClose: () => void;
+  onCopied: () => void;
+}) {
+  const popRef = useRef<HTMLDivElement | null>(null);
+  const fallbackInputRef = useRef<HTMLInputElement | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
+
+  useEffect(() => {
+    const onOutside = (e: PointerEvent) => {
+      if (popRef.current && !popRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("pointerdown", onOutside);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onOutside);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  useEffect(() => {
+    if (copyFailed) {
+      fallbackInputRef.current?.focus();
+      fallbackInputRef.current?.select();
+    }
+  }, [copyFailed]);
+
+  const posStyle = useMemo<React.CSSProperties>(() => {
+    if (!anchorRect || typeof window === "undefined") {
+      return { bottom: "56px", right: "12px" };
+    }
+    const popW = 248;
+    const popH = copyFailed ? 236 : 196;
+    const pad = 12;
+    let left = anchorRect.right - popW;
+    if (left < pad) left = Math.max(pad, Math.min(window.innerWidth - popW - pad, anchorRect.left));
+    if (left + popW > window.innerWidth - pad) left = window.innerWidth - popW - pad;
+    let top = anchorRect.bottom + 8;
+    if (top + popH > window.innerHeight - pad) {
+      top = Math.max(pad, anchorRect.top - popH - 8);
+    }
+    return { position: "fixed", top: `${top}px`, left: `${left}px`, width: `${popW}px`, zIndex: 70 };
+  }, [anchorRect, copyFailed]);
+
+  const shareText = `Check out "${title}" on VYBEX`;
+  const encodedUrl = encodeURIComponent(shareUrl);
+  const encodedText = encodeURIComponent(shareText);
+  const encodedBody = encodeURIComponent(`${shareText}\n${shareUrl}`);
+
+  async function handleCopy() {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopyFailed(false);
+        onCopied();
+        onClose();
+        return;
+      }
+      throw new Error("Clipboard unavailable");
+    } catch {
+      setCopyFailed(true);
+    }
+  }
+
+  return (
+    <div
+      ref={popRef}
+      role="dialog"
+      aria-label={`Share ${title}`}
+      style={posStyle}
+      onClick={(e) => e.stopPropagation()}
+      className="rounded-2xl border border-white/15 bg-[#12121a]/98 p-2.5 text-[#f5f5f5] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] space-y-1"
+    >
+      <div className="px-2 pb-1.5 mb-1 border-b border-white/10 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+        Share Design
+      </div>
+
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="no-pill w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC]"
+      >
+        <Copy className="w-3.5 h-3.5 text-[#FF9FFC]" />
+        <span>Copy link</span>
+      </button>
+
+      <a
+        href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClose}
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC]"
+      >
+        <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+        <span>WhatsApp</span>
+      </a>
+
+      <a
+        href={`https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClose}
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC]"
+      >
+        <Share2 className="w-3.5 h-3.5 text-sky-400" />
+        <span>X</span>
+      </a>
+
+      <a
+        href={`mailto:?subject=${encodedText}&body=${encodedBody}`}
+        onClick={onClose}
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC]"
+      >
+        <Mail className="w-3.5 h-3.5 text-violet-300" />
+        <span>Email</span>
+      </a>
+
+      {copyFailed && (
+        <div className="pt-2 px-1 space-y-1">
+          <p className="font-mono text-[10px] text-amber-300">
+            Copy unavailable — press Ctrl/Cmd+C:
+          </p>
+          <input
+            ref={fallbackInputRef}
+            type="text"
+            readOnly
+            value={shareUrl}
+            aria-label="Shareable design link"
+            onFocus={(e) => e.currentTarget.select()}
+            className="w-full rounded-lg border border-white/20 bg-black/40 px-2 py-1.5 font-mono text-[10px] text-white outline-none focus:ring-2 focus:ring-[#FF9FFC]"
+          />
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function PresetDesignsClient({
   designs,
   featuredProductSlug,
+  initialDesignParam = null,
 }: {
   designs: PresetDesignItem[];
   featuredProductSlug: string;
+  initialDesignParam?: string | null;
 }) {
-  const [selectedFit, setSelectedFit] = useState<"regular" | "oversized">("oversized");
-  const [selectedDesignSlug, setSelectedDesignSlug] = useState<string>(
-    designs[0]?.slug ?? ""
-  );
-  const [activeSlotTab, setActiveSlotTab] = useState<"all" | "slot1" | "slot2">("all");
+  const sparkRef = useRef<ClickSparkHandle | null>(null);
+  const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Two distinct replaceable logo/design collection slots
-  const { slot1Designs, slot2Designs } = useMemo(() => {
-    const mid = Math.ceil(designs.length / 2);
-    return {
-      slot1Designs: designs.slice(0, mid),
-      slot2Designs: designs.slice(mid),
+  const [selectedFit, setSelectedFit] = useState<"regular" | "oversized">("oversized");
+  const [activeColorTab, setActiveColorTab] = useState<"all" | "black" | "white">("all");
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const [openShare, setOpenShare] = useState<{
+    design: PresetDesignItem;
+    rect: DOMRect;
+  } | null>(null);
+
+  const syncStore = useCallback(() => {
+    setSavedIds(new Set(getSavedPresets().map((p) => p.presetId)));
+    setLikedIds(new Set(getLikedPresets().map((p) => p.presetId)));
+  }, []);
+
+  useEffect(() => {
+    syncStore();
+    return subscribeClosetStore(syncStore);
+  }, [syncStore]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
-  }, [designs]);
+  }, []);
+
+  // Scroll & glow when arriving from a shared link (?design=<id>)
+  useEffect(() => {
+    if (!initialDesignParam) return;
+    const matched = designs.find(
+      (d) => d.id === initialDesignParam || d.slug === initialDesignParam
+    );
+    if (!matched) return;
+    setActiveColorTab("all");
+    setHighlightedId(matched.id);
+    const tScroll = setTimeout(() => {
+      const el = cardRefs.current.get(matched.id);
+      el?.scrollIntoView({ behavior: "auto", block: "center" });
+    }, 40);
+    const tClear = setTimeout(() => setHighlightedId(null), 3200);
+    return () => {
+      clearTimeout(tScroll);
+      clearTimeout(tClear);
+    };
+  }, [designs, initialDesignParam]);
+
+  const showToast = useCallback((next: ToastState) => {
+    setToast(next);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3600);
+  }, []);
+
+  const { blackDesigns, whiteDesigns } = useMemo(
+    () => ({
+      blackDesigns: designs.filter((d) => (d.teeColor ?? "black") === "black"),
+      whiteDesigns: designs.filter((d) => d.teeColor === "white"),
+    }),
+    [designs]
+  );
 
   const visibleDesigns =
-    activeSlotTab === "slot1"
-      ? slot1Designs
-      : activeSlotTab === "slot2"
-        ? slot2Designs
+    activeColorTab === "black"
+      ? blackDesigns
+      : activeColorTab === "white"
+        ? whiteDesigns
         : designs;
 
-  const selectedDesign =
-    designs.find((d) => d.slug === selectedDesignSlug) ?? designs[0] ?? null;
+  const buildCustomizeHref = (design: PresetDesignItem) => {
+    const color = design.teeColor === "white" ? "white" : "black";
+    return `/customizer?product=${encodeURIComponent(featuredProductSlug)}&color=${color}&fit=${selectedFit}&design=${encodeURIComponent(design.slug)}`;
+  };
+
+  const handleSavePreset = (
+    design: PresetDesignItem,
+    btnEl: HTMLButtonElement | null
+  ) => {
+    const teeColor = design.teeColor === "white" ? "white" : "black";
+    const res = toggleSavedPreset({
+      presetId: design.id,
+      slug: design.slug,
+      title: design.title,
+      category: design.category,
+      description: design.description,
+      thumbnail: design.filePath,
+      teeColor,
+      fit: selectedFit,
+      front: [
+        {
+          id: `preset_${design.id}_front`,
+          kind: "design",
+          surface: "front",
+          name: design.title,
+          src: design.filePath,
+          widthCm: design.defaultWidthCm || 18,
+          heightCm: design.defaultHeightCm || 18,
+          xPercent: 0.5,
+          yPercent: 0.44,
+          rotationDeg: 0,
+        },
+      ],
+      back: [],
+    });
+
+    if (res.saved) {
+      if (btnEl && sparkRef.current) {
+        const sparkRoot = btnEl.closest("[data-click-spark-root='true']") as HTMLElement | null;
+        const btnRect = btnEl.getBoundingClientRect();
+        if (sparkRoot) {
+          const rootRect = sparkRoot.getBoundingClientRect();
+          const cx = btnRect.left + btnRect.width / 2 - rootRect.left;
+          const cy = btnRect.top + btnRect.height / 2 - rootRect.top;
+          sparkRef.current.spark(cx, cy);
+        } else {
+          sparkRef.current.spark();
+        }
+      }
+      showToast({ message: "Saved to My Closet", showViewLink: true });
+    } else {
+      showToast({ message: "Removed from My Closet" });
+    }
+  };
+
+  const handleLikePreset = (design: PresetDesignItem) => {
+    const teeColor = design.teeColor === "white" ? "white" : "black";
+    const res = toggleLikedPreset({
+      presetId: design.id,
+      slug: design.slug,
+      title: design.title,
+      category: design.category,
+      thumbnail: design.filePath,
+      teeColor,
+      fit: selectedFit,
+    });
+    showToast({
+      message: res.liked ? "Added to Liked items" : "Removed from Liked items",
+    });
+  };
+
+  const handleShareClick = async (
+    design: PresetDesignItem,
+    btnEl: HTMLButtonElement
+  ) => {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "";
+    const shareUrl = `${origin}/preset-designs?design=${encodeURIComponent(design.id)}`;
+
+    if (
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function"
+    ) {
+      try {
+        await navigator.share({
+          title: design.title,
+          text: `Check out "${design.title}" on VYBEX`,
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    const rect = btnEl.getBoundingClientRect();
+    setOpenShare((prev) =>
+      prev?.design.id === design.id ? null : { design, rect }
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-[#2A190E] py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#DFD2C0] pb-6">
-          <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E] mb-2">
-              <Layers className="w-3.5 h-3.5" />
-              VYBEX Studio Collections · Black Edition
-            </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#2A190E]">
-              Preset Designs
-            </h1>
-            <p className="text-sm text-[#5E4534] max-w-2xl mt-2">
-              Select a ready-made design from our two replaceable logo &amp; graphic collections, preview it on a Black T-shirt, and launch directly into the 3D Customizer.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 font-mono text-xs">
-            {(["regular", "oversized"] as const).map((fit) => (
-              <button
-                key={fit}
-                type="button"
-                onClick={() => setSelectedFit(fit)}
-                className={`px-4 py-2 rounded-lg border uppercase ${
-                  selectedFit === fit
-                    ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                    : "bg-white text-[#2A190E] border-[#CBB89E]"
-                }`}
-              >
-                {fit} Fit
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Two Replaceable Collection Slots Selector */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-2 font-mono text-xs uppercase">
-            <button
-              type="button"
-              onClick={() => setActiveSlotTab("all")}
-              className={`px-4 py-2 rounded-lg border ${
-                activeSlotTab === "all"
-                  ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                  : "bg-white text-[#2A190E] border-[#CBB89E]"
-              }`}
-            >
-              All Collections ({designs.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSlotTab("slot1")}
-              className={`px-4 py-2 rounded-lg border ${
-                activeSlotTab === "slot1"
-                  ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                  : "bg-white text-[#2A190E] border-[#CBB89E]"
-              }`}
-            >
-              Collection Slot 1 — Brand Marks ({slot1Designs.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSlotTab("slot2")}
-              className={`px-4 py-2 rounded-lg border ${
-                activeSlotTab === "slot2"
-                  ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                  : "bg-white text-[#2A190E] border-[#CBB89E]"
-              }`}
-            >
-              Collection Slot 2 — Studio Graphics ({slot2Designs.length})
-            </button>
-          </div>
-
-          <Link
-            href="/admin/designs"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#6B4A33] hover:text-[#2A190E] underline"
-          >
-            <Upload className="w-3.5 h-3.5" /> Manage / Replace Artwork in Admin
-          </Link>
-        </div>
-
-        {/* Main Grid: Live Black Tee Preview (Left) + Replaceable Collection Gallery (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Selected Black Tee Preview */}
-          <div className="lg:col-span-5 bg-white border border-[#DFD2C0] rounded-3xl p-6 space-y-5 lg:sticky lg:top-24 shadow-sm">
-            <div className="flex items-center justify-between border-b border-[#EFE5D5] pb-3">
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#7D5B3E]">
-                  Black Edition Preview
-                </span>
-                <h2 className="font-display text-xl font-bold text-[#2A190E]">
-                  {selectedDesign ? selectedDesign.title : "Select a Design"}
-                </h2>
+    <ClickSpark
+      ref={sparkRef}
+      style={{ height: "auto", minHeight: "100%" }}
+      sparkColor={["#5227FF", "#FF9FFC", "#FFFFFF"]}
+      shape="star"
+      sparkCount={10}
+      sparkRadius={34}
+      sparkSize={14}
+      sparkWidth={2}
+      duration={550}
+      easing="ease-out"
+      glow={0.4}
+      randomness={0.3}
+      layer="front"
+    >
+      <div
+        data-click-spark-root="true"
+        className="min-h-screen bg-[#D8DCE2] text-[#111827] py-10 px-4 sm:px-6 lg:px-8"
+      >
+        <div className="max-w-7xl mx-auto space-y-8">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B8BFC9] pb-6">
+            <div>
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#5B21B6] mb-2">
+                <Layers className="w-3.5 h-3.5" />
+                VYBEX Studio Collections · {designs.length} Ready-Made Tees
               </div>
-              <span className="px-2.5 py-1 rounded bg-[#0A0A0A] text-white font-mono text-[10px] uppercase">
-                {selectedFit}
-              </span>
+              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#111827]">
+                Preset Designs
+              </h1>
+              <p className="text-sm text-[#374151] max-w-2xl mt-2">
+                Browse 50 streetwear T-shirts across BLACK and WHITE editions. Heart your favourites, save to your wardrobe, share, or open straight in Custom.
+              </p>
             </div>
 
-            <div className="relative h-80 rounded-2xl bg-gradient-to-b from-[#F5ECDF] to-[#E8D8C3] border border-[#D4C2A9] flex items-center justify-center p-6">
-              <div className="relative w-56 h-64 flex items-center justify-center">
-                <svg viewBox="0 0 220 240" className="w-full h-full drop-shadow-xl">
-                  <path
-                    d="M72 20 C84 35, 136 35, 148 20 L196 42 L212 96 L176 106 L168 82 L168 220 L52 220 L52 82 L44 106 L8 96 L24 42 Z"
-                    fill="#0A0A0A"
-                    stroke="#242424"
-                    strokeWidth="2"
-                  />
-                  <path
-                    d="M84 22 Q110 42 136 22"
-                    fill="none"
-                    stroke="#272727"
-                    strokeWidth="3"
-                  />
-                </svg>
-                {selectedDesign && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={selectedDesign.filePath}
-                    alt={selectedDesign.title}
-                    className="absolute top-[36%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 object-contain pointer-events-none"
-                  />
-                )}
-              </div>
-            </div>
-
-            {selectedDesign && (
-              <div className="space-y-3">
-                <p className="text-xs text-[#5E4534] leading-relaxed">
-                  {selectedDesign.description || "Ready-to-print studio graphic prepared for DTF transfer on Black cotton."}
-                </p>
-                <Link
-                  href={`/customizer?product=${encodeURIComponent(
-                    featuredProductSlug
-                  )}&color=black&fit=${selectedFit}&design=${encodeURIComponent(
-                    selectedDesign.slug
-                  )}`}
-                  className="w-full py-3.5 px-5 rounded-xl bg-[#2A190E] text-[#FAF6F0] font-mono text-xs uppercase tracking-[0.15em] font-bold flex items-center justify-center gap-2 hover:bg-[#4A2E1B] transition-colors"
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+              {(["regular", "oversized"] as const).map((fit) => (
+                <button
+                  key={fit}
+                  type="button"
+                  onClick={() => setSelectedFit(fit)}
+                  className={`no-pill px-4 py-2 rounded-lg border uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] ${
+                    selectedFit === fit
+                      ? "bg-[#111827] text-white border-[#111827] font-bold"
+                      : "bg-[#E8EBEF] text-[#1F2937] border-[#B4BCC7] hover:border-[#111827]"
+                  }`}
                 >
-                  <Sparkles className="w-4 h-4 text-[#D4B483]" />
-                  Customize in 3D Studio
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            )}
+                  {fit} Fit
+                </button>
+              ))}
+              {designs[0] && (
+                <StarBorder
+                  as={Link}
+                  href={`/customizer?product=${encodeURIComponent(featuredProductSlug)}&fit=${selectedFit}`}
+                  theme="dark"
+                  color="#FF9FFC"
+                  trailColor="#5227FF"
+                  duration={4}
+                  thickness={1.5}
+                  radius={12}
+                  trailLength={0.3}
+                  stars={1}
+                  glow={0.6}
+                  sparkle
+                  hover="lap"
+                  clickPulse
+                  className="!px-4 !min-h-[38px] font-mono text-xs uppercase tracking-wider"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#FF9FFC]" />
+                  <span>Open Custom</span>
+                </StarBorder>
+              )}
+            </div>
           </div>
 
-          {/* Right: Design Cards */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {visibleDesigns.map((d) => {
-              const isSelected = selectedDesign?.slug === d.slug;
+          {/* Filter Row */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-2 font-mono text-xs uppercase">
+              {(
+                [
+                  ["all", `All Tees (${designs.length})`],
+                  ["black", `Black Tees (${blackDesigns.length})`],
+                  ["white", `White Tees (${whiteDesigns.length})`],
+                ] as const
+              ).map(([tab, label]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveColorTab(tab)}
+                  className={`no-pill px-4 py-2 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] ${
+                    activeColorTab === tab
+                      ? "bg-[#111827] text-white border-[#111827] font-bold"
+                      : "bg-[#E8EBEF] text-[#1F2937] border-[#B4BCC7] hover:border-[#111827]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <Link
+              href="/admin/designs"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#374151] hover:text-[#5B21B6] underline"
+            >
+              <Upload className="w-3.5 h-3.5" /> Manage Artwork in Admin
+            </Link>
+          </div>
+
+          {/* Full-Width 3-Per-Row Grid of 50 T-Shirts */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {visibleDesigns.map((d, idx) => {
+              const isWhiteTee = d.teeColor === "white";
+              const isSaved = savedIds.has(d.id);
+              const isLiked = likedIds.has(d.id);
+              const isHighlighted = highlightedId === d.id;
+
               return (
                 <div
                   key={d.id}
-                  onClick={() => setSelectedDesignSlug(d.slug)}
-                  className={`cursor-pointer rounded-2xl border p-4 bg-white transition-all flex flex-col justify-between gap-3 ${
-                    isSelected
-                      ? "border-[#2A190E] ring-2 ring-[#2A190E]/20 shadow-md"
-                      : "border-[#DFD2C0] hover:border-[#8C6D53]"
+                  ref={(node) => {
+                    if (node) cardRefs.current.set(d.id, node);
+                    else cardRefs.current.delete(d.id);
+                  }}
+                  className={`rounded-2xl border p-4 bg-[#E8EBEF] transition-all duration-150 flex flex-col justify-between gap-3 ${
+                    isHighlighted
+                      ? "border-[#5227FF] ring-2 ring-[#5227FF]/60 shadow-[0_0_28px_rgba(82,39,255,0.3)]"
+                      : "border-[#B8BFC9] hover:border-[#111827]/60 hover:shadow-[0_14px_34px_-18px_rgba(17,24,39,0.28)]"
                   }`}
                 >
                   <div>
-                    <div className="aspect-square rounded-xl bg-[#0A0A0A] p-6 flex items-center justify-center mb-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={d.filePath}
-                        alt={d.title}
-                        className="w-full h-full object-contain"
-                      />
+                    {/* Contrasting tee stage: cream for black tee, navy blue for white tee */}
+                    <div
+                      className={`relative aspect-[4/4.2] rounded-xl border p-5 flex items-center justify-center mb-3 overflow-hidden ${
+                        isWhiteTee
+                          ? "bg-[#0F1E3D] border-[#1E3A6D]"
+                          : "bg-[#FBE9C7] border-[#E3CCA2]"
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase tracking-wider border ${
+                          isWhiteTee
+                            ? "bg-[#1A315E] text-[#E2E8F0] border-[#314E87]"
+                            : "bg-[#E6D5B6] text-[#2C241B] border-[#C9B38D]"
+                        }`}
+                      >
+                        #{String(idx + 1).padStart(2, "0")} · {isWhiteTee ? "WHITE" : "BLACK"}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleLikePreset(d);
+                        }}
+                        aria-label={isLiked ? `Remove heart from ${d.title}` : `Heart ${d.title}`}
+                        aria-pressed={isLiked}
+                        title={isLiked ? "Remove heart" : "Heart"}
+                        className="no-pill absolute top-2.5 right-2.5 w-9 h-9 rounded-full border border-[#6B7280]/40 bg-[#E8EBEF]/95 flex items-center justify-center text-[#1F2937] hover:border-rose-500 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] transition-transform duration-150"
+                      >
+                        <Heart
+                          className={`w-4 h-4 ${isLiked ? "fill-rose-500 text-rose-500" : ""}`}
+                        />
+                      </button>
+
+                      {/* T-Shirt Silhouette with Graphic on Chest */}
+                      <div className="relative w-[82%] max-w-[240px] aspect-[220/240] flex items-center justify-center">
+                        <svg viewBox="0 0 220 240" className="w-full h-full drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)]">
+                          <path
+                            d="M72 20 C84 35, 136 35, 148 20 L196 42 L212 96 L176 106 L168 82 L168 220 L52 220 L52 82 L44 106 L8 96 L24 42 Z"
+                            fill={isWhiteTee ? "#F4F4F0" : "#151519"}
+                            stroke={isWhiteTee ? "#CBD5E1" : "#34343f"}
+                            strokeWidth="2.5"
+                          />
+                          <path
+                            d="M84 22 Q110 42 136 22"
+                            fill="none"
+                            stroke={isWhiteTee ? "#CBD5E1" : "#2d2d37"}
+                            strokeWidth="3"
+                          />
+                        </svg>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={d.filePath}
+                          alt={d.title}
+                          loading="lazy"
+                          className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[39%] h-[39%] object-contain pointer-events-none"
+                        />
+                      </div>
                     </div>
-                    <div className="font-mono text-[10px] uppercase text-[#7D5B3E]">
+
+                    <div className="font-mono text-[10px] uppercase text-[#5B21B6]">
                       {d.category} · {d.defaultWidthCm}×{d.defaultHeightCm} cm
                     </div>
-                    <h3 className="font-display font-bold text-lg text-[#2A190E]">
+                    <h3 className="font-display font-bold text-lg text-[#111827] mt-0.5 truncate">
                       {d.title}
                     </h3>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#EFE5D5] font-mono text-[10px] uppercase">
+                  {/* Single non-wrapping row: [Main StarBorder] [Save] [Share] */}
+                  <div
+                    className="flex items-center gap-2 flex-nowrap pt-2 border-t border-[#C4C9D2]"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <StarBorder
+                      as={Link}
+                      href={buildCustomizeHref(d)}
+                      theme="dark"
+                      color="#FF9FFC"
+                      trailColor="#5227FF"
+                      duration={4}
+                      thickness={1.5}
+                      radius={12}
+                      trailLength={0.3}
+                      stars={1}
+                      glow={0.6}
+                      sparkle
+                      hover="reveal"
+                      clickPulse
+                      className="flex-1 min-w-0 !px-3 !min-h-[44px] sm:!min-h-[40px] font-mono text-[11px] uppercase tracking-wider"
+                    >
+                      <span className="truncate">Customize</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </StarBorder>
+
+                    {/* Plain round SAVE button */}
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedDesignSlug(d.slug);
-                      }}
-                      className={`py-2 rounded-lg border ${
-                        isSelected
-                          ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E] font-bold"
-                          : "bg-[#FAF6F0] text-[#2A190E] border-[#CBB89E]"
+                      onClick={(e) => handleSavePreset(d, e.currentTarget)}
+                      aria-label={isSaved ? "Saved. Click to remove" : "Save to My Closet"}
+                      aria-pressed={isSaved}
+                      title={isSaved ? "Saved. Click to remove" : "Save to My Closet"}
+                      className={`no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border flex items-center justify-center transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] ${
+                        isSaved
+                          ? "border-[#5227FF] bg-[#5227FF] text-white"
+                          : "border-[#9CA3AF] bg-[#D8DCE2] text-[#111827] hover:border-[#111827] hover:bg-[#CFD4DC]"
                       }`}
                     >
-                      {isSelected ? "Selected ✓" : "Select"}
+                      <Bookmark className={`w-4 h-4 ${isSaved ? "fill-white" : ""}`} />
                     </button>
-                    <Link
-                      href={`/customizer?product=${encodeURIComponent(
-                        featuredProductSlug
-                      )}&color=black&fit=${selectedFit}&design=${encodeURIComponent(d.slug)}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="py-2 rounded-lg bg-[#D4B483] text-[#2A190E] font-bold text-center hover:bg-[#E1C69A]"
+
+                    {/* Plain round SHARE button */}
+                    <button
+                      type="button"
+                      onClick={(e) => void handleShareClick(d, e.currentTarget)}
+                      aria-label={`Share ${d.title}`}
+                      title="Share"
+                      className="no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border border-[#9CA3AF] bg-[#D8DCE2] text-[#111827] flex items-center justify-center hover:border-[#111827] hover:bg-[#CFD4DC] hover:scale-110 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
                     >
-                      Customize →
-                    </Link>
+                      <Share2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
+
+        {/* Share fallback popover */}
+        {openShare && typeof window !== "undefined" && (
+          <SharePopover
+            shareUrl={`${window.location.origin}/preset-designs?design=${encodeURIComponent(
+              openShare.design.id
+            )}`}
+            title={openShare.design.title}
+            anchorRect={openShare.rect}
+            onClose={() => setOpenShare(null)}
+            onCopied={() => showToast({ message: "Link copied" })}
+          />
+        )}
+
+        {/* Toast notification */}
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] flex items-center gap-3 rounded-full border border-white/20 bg-[#14141d]/98 px-4 py-2.5 text-xs font-mono text-[#f5f5f5] shadow-[0_18px_50px_-10px_rgba(0,0,0,0.85)]"
+          >
+            <Check className="w-3.5 h-3.5 text-[#FF9FFC] shrink-0" />
+            <span>{toast.message}</span>
+            {toast.showViewLink && (
+              <Link
+                href="/my-closet?tab=saved"
+                className="font-bold text-[#FF9FFC] underline underline-offset-2 hover:text-white"
+              >
+                View
+              </Link>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </ClickSpark>
   );
 }

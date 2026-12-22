@@ -41,6 +41,8 @@ export interface Continuous3DStudioGarmentProps {
   interactivePlacement?: boolean;
   /** Cart auto-rotate: smoothly spins 1 turn every 12s, pauses on drag, resumes 2s after release. */
   autoRotate?: boolean;
+  /** When false, disables free drag-orbit so only Front/Back buttons control the side. */
+  allowOrbit?: boolean;
   /** Optional fallback thumbnail image displayed if WebGL fails to initialize. */
   fallbackThumbnailUrl?: string | null;
   /** Optional real-world print zone cm sizes (defaults: front 28x36, back 30x40). */
@@ -128,6 +130,9 @@ type RasterResult =
   | { status: "error"; message: string };
 
 const rasterCache = new Map<string, Promise<RasterResult>>();
+const resolvedRasterCache = new Map<string, RasterResult>();
+const fontReadyCache = new Map<string, boolean>();
+const pendingFontKeys = new Set<string>();
 
 function normalizeSvgDimensions(svgText: string, minLongSide: number): {
   svg: string;
@@ -183,11 +188,13 @@ function loadRawImage(src: string, useCrossOrigin: boolean): Promise<HTMLImageEl
 }
 
 function rasterizeArtworkToCanvas(src: string): Promise<RasterResult> {
+  const already = resolvedRasterCache.get(src);
+  if (already) return Promise.resolve(already);
+
   const cached = rasterCache.get(src);
   if (cached) return cached;
 
-  const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-  const targetLongSide = Math.max(1024, Math.round(1024 * Math.max(1, dpr / 1.5)));
+  const targetLongSide = 1024;
 
   const job = (async (): Promise<RasterResult> => {
     try {
@@ -222,7 +229,9 @@ function rasterizeArtworkToCanvas(src: string): Promise<RasterResult> {
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, width, height);
-          return { status: "ok", canvas: c, width, height };
+          const ok: RasterResult = { status: "ok", canvas: c, width, height };
+          resolvedRasterCache.set(src, ok);
+          return ok;
         } finally {
           URL.revokeObjectURL(blobUrl);
         }
@@ -249,7 +258,9 @@ function rasterizeArtworkToCanvas(src: string): Promise<RasterResult> {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, 0, 0, width, height);
-      return { status: "ok", canvas: c, width, height };
+      const ok: RasterResult = { status: "ok", canvas: c, width, height };
+      resolvedRasterCache.set(src, ok);
+      return ok;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error("[VYBEX Decal] Failed to rasterize artwork:", src.slice(0, 120), err);
@@ -283,7 +294,7 @@ function drawBrokenArtworkIcon(ctx: CanvasRenderingContext2D, w: number, h: numb
   ctx.restore();
 }
 
-async function paintSurfaceBuffer(params: {
+function paintSurfaceBufferSync(params: {
   buffer: HTMLCanvasElement;
   surface: PrintSide;
   layers: StudioLayerItem[];
@@ -295,7 +306,7 @@ async function paintSurfaceBuffer(params: {
   draggingLayerId: string | null;
   overTrash: boolean;
   deletingLayerId: string | null;
-}) {
+}): { missingAssets: string[]; missingFonts: Array<{ family: string; weight: number; px: number; key: string }> } {
   const {
     buffer,
     surface,
@@ -310,7 +321,9 @@ async function paintSurfaceBuffer(params: {
     deletingLayerId,
   } = params;
   const ctx = buffer.getContext("2d");
-  if (!ctx) return;
+  const missingAssets: string[] = [];
+  const missingFonts: Array<{ family: string; weight: number; px: number; key: string }> = [];
+  if (!ctx) return { missingAssets, missingFonts };
 
   const W = buffer.width;
   const H = buffer.height;
@@ -322,27 +335,19 @@ async function paintSurfaceBuffer(params: {
   if (visualMode === "print-area") {
     ctx.save();
     ctx.strokeStyle = isDark ? "rgba(200, 255, 0, 0.78)" : "rgba(20, 22, 26, 0.55)";
-    ctx.lineWidth = Math.max(5, Math.round(W * 0.003));
-    ctx.strokeRect(8, 8, W - 16, H - 16);
+    ctx.lineWidth = Math.max(4, Math.round(W * 0.004));
+    ctx.strokeRect(6, 6, W - 12, H - 12);
     ctx.restore();
   }
 
   const surfaceLayers = layers.filter((l) => l.surface === surface && l.visible);
 
-  // Pre-rasterize all image layers in parallel so frames paint swiftly
-  const rasterResults = await Promise.all(
-    surfaceLayers.map(async (layer) => {
-      if (layer.kind === "text" || !layer.src) return null;
-      return rasterizeArtworkToCanvas(layer.src);
-    })
-  );
-
   for (let i = 0; i < surfaceLayers.length; i++) {
     const layer = surfaceLayers[i];
     const cx = layer.xPercent * W;
     const cy = layer.yPercent * H;
-    const drawW = Math.min(W * 0.96, Math.max(48, (layer.widthCm / zoneWidthCm) * W));
-    const drawH = Math.min(H * 0.96, Math.max(48, (layer.heightCm / zoneHeightCm) * H));
+    const drawW = Math.min(W * 0.96, Math.max(32, (layer.widthCm / zoneWidthCm) * W));
+    const drawH = Math.min(H * 0.96, Math.max(32, (layer.heightCm / zoneHeightCm) * H));
 
     let extraScale = 1;
     let extraAlpha = 1;
@@ -361,11 +366,15 @@ async function paintSurfaceBuffer(params: {
     ctx.scale((layer.flipX ? -1 : 1) * extraScale, (layer.flipY ? -1 : 1) * extraScale);
 
     if (layer.kind === "text" && layer.text?.trim()) {
-      const px = Math.max(36, Math.round(((layer.fontSizeCm ?? 3.2) / zoneHeightCm) * H));
+      const px = Math.max(20, Math.round(((layer.fontSizeCm ?? 3.2) / zoneHeightCm) * H));
       const requestedFont = layer.fontFamily || "Space Grotesk";
       const resolved = resolveFontThickness(requestedFont, layer.thickness ?? 2);
-      const ready = await ensureFontLoaded(requestedFont, resolved.fontWeight, px);
-      const fontCss = ready ? getCanvasFontFamily(requestedFont) : "sans-serif";
+      const fontKey = `${requestedFont}::${resolved.fontWeight}`;
+      const isReady = fontReadyCache.get(fontKey);
+      if (isReady === undefined && !pendingFontKeys.has(fontKey)) {
+        missingFonts.push({ family: requestedFont, weight: resolved.fontWeight, px, key: fontKey });
+      }
+      const fontCss = isReady ? getCanvasFontFamily(requestedFont) : "sans-serif";
       const color = layer.colorHex || (isDark ? "#F2F2EF" : "#1A1A1C");
       ctx.font = `${resolved.fontWeight} ${px}px ${fontCss}`;
       ctx.fillStyle = color;
@@ -373,14 +382,14 @@ async function paintSurfaceBuffer(params: {
       ctx.textBaseline = "middle";
       if (resolved.fauxStrokeRatio > 0) {
         ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(2, px * resolved.fauxStrokeRatio);
+        ctx.lineWidth = Math.max(1.5, px * resolved.fauxStrokeRatio);
         ctx.lineJoin = "round";
         ctx.miterLimit = 2;
         ctx.strokeText(layer.text.trim(), 0, 0, W * 0.92);
       }
       ctx.fillText(layer.text.trim(), 0, 0, W * 0.92);
     } else if (layer.src) {
-      const raster = rasterResults[i];
+      const raster = resolvedRasterCache.get(layer.src);
       if (raster && raster.status === "ok") {
         const nw = raster.width;
         const nh = raster.height;
@@ -398,8 +407,15 @@ async function paintSurfaceBuffer(params: {
           fw = drawH * aspect;
         }
         ctx.drawImage(raster.canvas, sx, sy, sw, sh, -fw / 2, -fh / 2, fw, fh);
-      } else {
+      } else if (raster && raster.status === "error") {
         drawBrokenArtworkIcon(ctx, drawW, drawH);
+      } else {
+        missingAssets.push(layer.src);
+        // Subtle dashed outline placeholder only while a brand-new URL loads the first time
+        ctx.strokeStyle = isDark ? "rgba(255,255,255,0.45)" : "rgba(17,24,39,0.35)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 8]);
+        ctx.strokeRect(-drawW / 2, -drawH / 2, drawW, drawH);
       }
     }
 
@@ -410,15 +426,17 @@ async function paintSurfaceBuffer(params: {
   if (activeGuide && activeGuide.surface === surface) {
     const cx = activeGuide.xPercent * W;
     const cy = activeGuide.yPercent * H;
-    const gw = Math.min(W * 0.94, Math.max(72, (activeGuide.widthCm / zoneWidthCm) * W));
-    const gh = Math.min(H * 0.94, Math.max(72, (activeGuide.heightCm / zoneHeightCm) * H));
+    const gw = Math.min(W * 0.94, Math.max(48, (activeGuide.widthCm / zoneWidthCm) * W));
+    const gh = Math.min(H * 0.94, Math.max(48, (activeGuide.heightCm / zoneHeightCm) * H));
     ctx.save();
     ctx.strokeStyle = activeGuide.valid ? "#7FD1C2" : "#F87171";
-    ctx.lineWidth = Math.max(5, Math.round(W * 0.003));
-    ctx.setLineDash([20, 14]);
+    ctx.lineWidth = Math.max(4, Math.round(W * 0.004));
+    ctx.setLineDash([14, 10]);
     ctx.strokeRect(cx - gw / 2, cy - gh / 2, gw, gh);
     ctx.restore();
   }
+
+  return { missingAssets, missingFonts };
 }
 
 export function createSculptedTeeObject(options?: {
@@ -519,6 +537,7 @@ export function Continuous3DStudioGarment({
   editable,
   interactivePlacement = false,
   autoRotate = false,
+  allowOrbit = true,
   fallbackThumbnailUrl = null,
   frontZoneSize,
   backZoneSize,
@@ -600,8 +619,12 @@ export function Continuous3DStudioGarment({
   const userDraggingOrbitRef = useRef(false);
   const autoRotateRef = useRef(autoRotate);
   autoRotateRef.current = autoRotate;
+  const allowOrbitRef = useRef(allowOrbit);
+  allowOrbitRef.current = allowOrbit;
   const resumeAutoRotateAtRef = useRef<number>(0);
 
+  const isDarkRef = useRef(isDark);
+  isDarkRef.current = isDark;
   const layersRef = useRef(layers);
   layersRef.current = layers;
   const allowedSurfacesRef = useRef(allowedSurfaces);
@@ -658,7 +681,9 @@ export function Continuous3DStudioGarment({
 
   const fabricMatRef = useRef<THREE.MeshLambertMaterial | null>(null);
   const innerMatRef = useRef<THREE.MeshLambertMaterial | null>(null);
-  const paintSeqRef = useRef(0);
+  const lastSurfaceSigRef = useRef<{ front: string; back: string }>({ front: "", back: "" });
+  const repaintRafRef = useRef<number | null>(null);
+  const [assetRevision, setAssetRevision] = useState(0);
 
   // Rotate selected sticker +90° clockwise around its center (wraps 360 -> 0), undoable
   const rotateSelected90 = useCallback(() => {
@@ -850,8 +875,7 @@ export function Continuous3DStudioGarment({
     shadowMesh.renderOrder = 0;
     scene.add(shadowMesh);
 
-    // High-resolution double-buffered 2048×2560 decal textures
-    const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+    // Crisp fast 1024×1280 double-buffered decal textures (no mipmap regen during drag)
     const makeTex = (cw: number, ch: number) => {
       const canvas = document.createElement("canvas");
       canvas.width = cw;
@@ -862,16 +886,16 @@ export function Continuous3DStudioGarment({
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.premultiplyAlpha = false;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = true;
-      tex.anisotropy = maxAniso;
+      tex.generateMipmaps = false;
       return { canvas, buffer, tex };
     };
 
-    const frontT = makeTex(2048, 2560);
-    const backT = makeTex(2048, 2560);
+    const frontT = makeTex(1024, 1280);
+    const backT = makeTex(1024, 1280);
     texRef.current = { front: frontT, back: backT };
+    lastSurfaceSigRef.current = { front: "", back: "" };
 
     // toneMapped: false ensures true sRGB print colors matching the sticker picker with zero lighting washout
     const makeDecalMat = (tex: THREE.CanvasTexture) =>
@@ -902,6 +926,7 @@ export function Continuous3DStudioGarment({
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
     controls.enableZoom = false;
+    controls.enableRotate = allowOrbitRef.current;
     controls.minPolarAngle = LOCKED_POLAR;
     controls.maxPolarAngle = LOCKED_POLAR;
     controls.minDistance = 1.5;
@@ -955,7 +980,7 @@ export function Continuous3DStudioGarment({
         thumb.height = 192;
         const tctx = thumb.getContext("2d");
         if (!tctx) return null;
-        tctx.fillStyle = "#262B35";
+        tctx.fillStyle = isDarkRef.current ? "#FBE9C7" : "#0F1E3D";
         tctx.fillRect(0, 0, 160, 192);
         const scale = Math.min(160 / src.width, 192 / src.height);
         const dw = src.width * scale;
@@ -1195,65 +1220,122 @@ export function Continuous3DStudioGarment({
     }
   }, [isDark]);
 
-  // Double-buffered repaint of front/back 2048×2560 decal textures
+  // Synchronous rAF-coalesced repaint of front/back decal textures (zero blank frames during drag)
   useEffect(() => {
     const tex = texRef.current;
     if (!tex) return;
-    const seq = ++paintSeqRef.current;
 
     const frontZ = getZoneSize("front");
     const backZ = getZoneSize("back");
 
-    async function syncAll() {
-      if (!tex) return;
-      await Promise.all([
-        paintSurfaceBuffer({
-          buffer: tex.front.buffer,
-          surface: "front",
-          layers,
-          visualMode,
-          isDark,
-          zoneWidthCm: frontZ.zw,
-          zoneHeightCm: frontZ.zh,
-          activeGuide,
-          draggingLayerId: isDraggingSticker ? selectedLayerId : null,
-          overTrash: isOverTrash,
-          deletingLayerId,
-        }),
-        paintSurfaceBuffer({
-          buffer: tex.back.buffer,
-          surface: "back",
-          layers,
-          visualMode,
-          isDark,
-          zoneWidthCm: backZ.zw,
-          zoneHeightCm: backZ.zh,
-          activeGuide,
-          draggingLayerId: isDraggingSticker ? selectedLayerId : null,
-          overTrash: isOverTrash,
-          deletingLayerId,
-        }),
-      ]);
-
-      // Ignore stale async finishes so rapid edits never overwrite newer state
-      if (seq !== paintSeqRef.current || !texRef.current) return;
-
-      const copyBuf = (entry: {
-        canvas: HTMLCanvasElement;
-        buffer: HTMLCanvasElement;
-        tex: THREE.CanvasTexture;
-      }) => {
-        const ctx = entry.canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.clearRect(0, 0, entry.canvas.width, entry.canvas.height);
-        ctx.drawImage(entry.buffer, 0, 0);
-        entry.tex.needsUpdate = true;
-      };
-      copyBuf(texRef.current.front);
-      copyBuf(texRef.current.back);
+    if (repaintRafRef.current !== null) {
+      cancelAnimationFrame(repaintRafRef.current);
     }
 
-    void syncAll();
+    repaintRafRef.current = requestAnimationFrame(() => {
+      repaintRafRef.current = null;
+      const curTex = texRef.current;
+      if (!curTex) return;
+
+      const draggingId = isDraggingSticker ? selectedLayerId : null;
+      const missingAssetsSet = new Set<string>();
+      const missingFontsMap = new Map<string, { family: string; weight: number; px: number; key: string }>();
+
+      const paintIfDirty = (
+        surface: "front" | "back",
+        entry: { canvas: HTMLCanvasElement; buffer: HTMLCanvasElement; tex: THREE.CanvasTexture },
+        z: { zw: number; zh: number }
+      ) => {
+        const surfLayers = layers.filter((l) => l.surface === surface && l.visible);
+        const guideSig =
+          activeGuide && activeGuide.surface === surface
+            ? `${activeGuide.xPercent},${activeGuide.yPercent},${activeGuide.widthCm},${activeGuide.heightCm},${activeGuide.valid}`
+            : "";
+        const sig = JSON.stringify({
+          a: assetRevision,
+          m: visualMode,
+          d: isDark,
+          z,
+          g: guideSig,
+          drag: draggingId && surfLayers.some((l) => l.id === draggingId) ? `${draggingId}:${isOverTrash}` : "",
+          del: deletingLayerId && surfLayers.some((l) => l.id === deletingLayerId) ? deletingLayerId : "",
+          l: surfLayers.map((l) => [
+            l.id,
+            l.xPercent,
+            l.yPercent,
+            l.widthCm,
+            l.heightCm,
+            l.rotationDeg,
+            l.flipX,
+            l.flipY,
+            l.src,
+            l.text,
+            l.fontFamily,
+            l.fontSizeCm,
+            l.thickness,
+            l.colorHex,
+            l.crop,
+          ]),
+        });
+        if (lastSurfaceSigRef.current[surface] === sig) return;
+        lastSurfaceSigRef.current[surface] = sig;
+
+        const missing = paintSurfaceBufferSync({
+          buffer: entry.buffer,
+          surface,
+          layers,
+          visualMode,
+          isDark,
+          zoneWidthCm: z.zw,
+          zoneHeightCm: z.zh,
+          activeGuide,
+          draggingLayerId: draggingId,
+          overTrash: isOverTrash,
+          deletingLayerId,
+        });
+        for (const u of missing.missingAssets) missingAssetsSet.add(u);
+        for (const f of missing.missingFonts) missingFontsMap.set(f.key, f);
+
+        const ctx = entry.canvas.getContext("2d");
+        if (ctx) {
+          ctx.clearRect(0, 0, entry.canvas.width, entry.canvas.height);
+          ctx.drawImage(entry.buffer, 0, 0);
+          entry.tex.needsUpdate = true;
+        }
+      };
+
+      paintIfDirty("front", curTex.front, frontZ);
+      paintIfDirty("back", curTex.back, backZ);
+
+      if (missingAssetsSet.size > 0 || missingFontsMap.size > 0) {
+        const jobs: Array<Promise<unknown>> = [];
+        for (const src of missingAssetsSet) {
+          jobs.push(rasterizeArtworkToCanvas(src));
+        }
+        for (const f of missingFontsMap.values()) {
+          pendingFontKeys.add(f.key);
+          jobs.push(
+            ensureFontLoaded(f.family, f.weight, f.px)
+              .then((ready) => {
+                fontReadyCache.set(f.key, ready);
+              })
+              .finally(() => {
+                pendingFontKeys.delete(f.key);
+              })
+          );
+        }
+        void Promise.all(jobs).then(() => {
+          setAssetRevision((r) => r + 1);
+        });
+      }
+    });
+
+    return () => {
+      if (repaintRafRef.current !== null) {
+        cancelAnimationFrame(repaintRafRef.current);
+        repaintRafRef.current = null;
+      }
+    };
   }, [
     layers,
     visualMode,
@@ -1264,15 +1346,19 @@ export function Continuous3DStudioGarment({
     isOverTrash,
     selectedLayerId,
     deletingLayerId,
+    assetRevision,
+    sceneReady,
   ]);
+
+  const stageBackdrop = isDark
+    ? "#FBE9C7"
+    : "radial-gradient(circle at 50% 45%, #172B54 0%, #0F1E3D 65%, #0A152C 100%)";
 
   if (webglError) {
     if (fallbackThumbnailUrl) {
       return (
         <div
-          style={{
-            background: "radial-gradient(circle at 50% 45%, #3C424E 0%, #262B35 48%, #181B22 100%)",
-          }}
+          style={{ background: stageBackdrop }}
           className="flex h-full w-full items-center justify-center p-6"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1285,11 +1371,15 @@ export function Continuous3DStudioGarment({
       );
     }
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-[#242933] p-6 text-center text-zinc-200">
+      <div
+        className={`flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl border border-red-500/30 p-6 text-center ${
+          isDark ? "bg-[#FBE9C7] text-[#1F1A14]" : "bg-[#0F1E3D] text-[#F1F5F9]"
+        }`}
+      >
         <p className="font-mono text-xs uppercase tracking-wider text-red-400">
           3D Preview Unavailable
         </p>
-        <p className="max-w-sm text-xs text-zinc-300">{webglError}</p>
+        <p className={`max-w-sm text-xs ${isDark ? "text-[#4B3F31]" : "text-[#CBD5E1]"}`}>{webglError}</p>
       </div>
     );
   }
@@ -1498,11 +1588,8 @@ export function Continuous3DStudioGarment({
   return (
     <div
       ref={containerRef}
-      style={{
-        background:
-          "radial-gradient(circle at 50% 45%, #3C424E 0%, #262B35 48%, #181B22 100%)",
-      }}
-      className={`relative w-full h-full select-none touch-none overflow-hidden ${cursorClass}`}
+      style={{ background: stageBackdrop }}
+      className={`relative w-full h-full select-none touch-none overflow-hidden rounded-xl ${cursorClass}`}
       onDoubleClick={() => {
         moveCameraToAngle("front", baseFitDistRef.current);
       }}
@@ -1546,7 +1633,7 @@ export function Continuous3DStudioGarment({
           if (!over) {
             const hit = raycastSurface(e.clientX, e.clientY);
             if (hit && hit.surface === dragStickerRef.current.surface) {
-              const movedLayer = layers.find((l) => l.id === dragStickerRef.current?.layerId);
+              const movedLayer = layersRef.current.find((l) => l.id === dragStickerRef.current?.layerId);
               const { zw, zh } = getZoneSize(hit.surface);
               const clamped = clampLayerCenter(
                 hit.xPercent,
@@ -1656,9 +1743,17 @@ export function Continuous3DStudioGarment({
       <div ref={canvasHostRef} className="w-full h-full" />
 
       {!sceneReady && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#20242C]/85">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#7FD1C2] border-t-transparent" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-300">
+        <div
+          className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 ${
+            isDark ? "bg-[#FBE9C7]/90 text-[#1F1A14]" : "bg-[#0F1E3D]/90 text-[#F1F5F9]"
+          }`}
+        >
+          <div
+            className={`h-7 w-7 animate-spin rounded-full border-2 border-t-transparent ${
+              isDark ? "border-[#1F1A14]" : "border-[#F1F5F9]"
+            }`}
+          />
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em]">
             Building 3D Garment…
           </span>
         </div>

@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
+import { buildPresetCatalog50 } from "@/lib/presetCatalog50";
 import { PresetDesignsClient } from "@/components/preset/PresetDesignsClient";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Preset Designs | VYBEX Studio Collections",
+  title: "Preset Designs | VYBEX 50-Tee Studio Collection",
   description:
-    "Browse VYBEX ready-made logo and graphic collections, preview on Black T-shirts, and launch directly into the 3D Customizer.",
+    "Browse 50 ready-made VYBEX streetwear T-shirts across BLACK and WHITE editions, save to My Wardrobe, share, and launch into Custom.",
 };
 
-export default async function PresetDesignsPage() {
-  const [designs, featuredProduct] = await Promise.all([
+export default async function PresetDesignsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ design?: string }>;
+}) {
+  const [dbDesigns, featuredProduct, params] = await Promise.all([
     prisma.designAsset.findMany({
       where: { active: true },
       orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
@@ -21,12 +26,16 @@ export default async function PresetDesignsPage() {
       orderBy: [{ featured: "desc" }, { createdAt: "asc" }],
       select: { slug: true },
     }),
+    searchParams ?? Promise.resolve({} as { design?: string }),
   ]);
+
+  const designs = buildPresetCatalog50(dbDesigns);
 
   return (
     <PresetDesignsClient
       designs={designs}
       featuredProductSlug={featuredProduct?.slug ?? "vybex-core-tee"}
+      initialDesignParam={params.design ?? null}
     />
   );
 }

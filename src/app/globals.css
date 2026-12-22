@@ -5,15 +5,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #FFFFFF;
-    color: #0F2F34;
+    background-color: #D8DCE2;
+    color: #111827;
     color-scheme: light;
   }
 
   body {
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-    background-color: #FFFFFF;
-    color: #0F2F34;
+    background-color: #D8DCE2;
+    color: #111827;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -25,33 +25,27 @@
   }
 
   ::selection {
-    background-color: #B04CA9;
-    color: #FFFFFF;
+    background-color: #FF9FFC;
+    color: #0a0a0f;
   }
 
-  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill) {
+  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border) {
     border-radius: 9999px !important;
     transition:
-      translate 620ms cubic-bezier(0.34, 1.4, 0.64, 1),
-      scale 620ms cubic-bezier(0.34, 1.4, 0.64, 1),
-      background-color 200ms ease,
-      border-color 200ms ease,
-      color 200ms ease,
-      box-shadow 200ms ease;
+      scale 140ms ease,
+      translate 140ms ease;
   }
 
-  :where(button, [role="button"], a[class*="px-"][class*="py-"]):hover:not(:disabled) {
-    translate: 0 -1px;
-    scale: 1.02;
+  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border):hover:not(:disabled) {
+    scale: 1.05;
   }
 
-  :where(button, [role="button"], a[class*="px-"][class*="py-"]):active:not(:disabled) {
-    translate: 0 0;
-    scale: 0.97;
+  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border):active:not(:disabled) {
+    scale: 1.03;
   }
 
   :where(button, [role="button"], a[class*="px-"][class*="py-"]):focus-visible {
-    outline: 2px solid #B04CA9;
+    outline: 2px solid #FF9FFC;
     outline-offset: 3px;
   }
 }

@@ -6,6 +6,7 @@ import { RotateCw, Sparkles, X } from "lucide-react";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
 import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
 import TechText from "@/components/ui/TechText";
+import JellyRadio from "@/components/ui/JellyRadio";
 
 export interface ClosetVariantSummary {
   id: string;
@@ -155,59 +156,63 @@ export function VybexCloset({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-          <div className="flex border border-border-light bg-white">
-            {(
-              [
-                ["all", "All"],
-                ["white", "WHITE"],
-                ["black", "BLACK"],
-              ] as const
-            ).map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => setColorFilter(val)}
-                className={`px-3 py-2 uppercase transition-colors ${
-                  colorFilter === val
-                    ? "bg-obsidian text-pearl font-bold"
-                    : "text-ash hover:text-obsidian"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-3 overflow-visible">
+          <JellyRadio
+            ariaLabel="Filter by colour"
+            size="sm"
+            chipColor="#1c1c1e"
+            activeColor="#f5f5f5"
+            textColor="#f5f5f5"
+            activeTextColor="#18181b"
+            gap={6}
+            radius={15}
+            swell={0.05}
+            barge={0}
+            shrink={0}
+            jelly={0}
+            bounce={0}
+            stagger={0}
+            stiffness={520}
+            value={colorFilter}
+            onChange={(val) => setColorFilter(val as "all" | "white" | "black")}
+            items={[
+              { value: "all", label: "All" },
+              { value: "white", label: "WHITE" },
+              { value: "black", label: "BLACK" },
+            ]}
+          />
 
-          <div className="flex border border-border-light bg-white">
-            {(
-              [
-                ["all", "All Fits"],
-                ["regular", "Regular"],
-                ["oversized", "Oversized"],
-              ] as const
-            ).map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => setFitFilter(val)}
-                className={`px-3 py-2 uppercase transition-colors ${
-                  fitFilter === val
-                    ? "bg-obsidian text-acid-lime font-bold"
-                    : "text-ash hover:text-obsidian"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <JellyRadio
+            ariaLabel="Filter by fit"
+            size="sm"
+            chipColor="#1c1c1e"
+            activeColor="#f5f5f5"
+            textColor="#f5f5f5"
+            activeTextColor="#18181b"
+            gap={6}
+            radius={15}
+            swell={0.05}
+            barge={0}
+            shrink={0}
+            jelly={0}
+            bounce={0}
+            stagger={0}
+            stiffness={520}
+            value={fitFilter}
+            onChange={(val) => setFitFilter(val as "all" | "regular" | "oversized")}
+            items={[
+              { value: "all", label: "All Fits" },
+              { value: "regular", label: "Regular" },
+              { value: "oversized", label: "Oversized" },
+            ]}
+          />
         </div>
       </div>
 
       {/* Blue-Green Blended Wardrobe Structure */}
       <div
-        className={`relative border-[10px] border-[#12343B] bg-[linear-gradient(180deg,#184A52_0%,#2E7278_16%,#7EAFA8_34%,#94C0B5_78%,#2A666E_100%)] shadow-[0_24px_50px_rgba(12,40,44,0.28),inset_0_32px_60px_rgba(8,32,36,0.42)] transition-all duration-300 ${
-          activeSlot ? "opacity-45 blur-[2px]" : "opacity-100"
+        className={`relative border-[10px] border-[#12343B] bg-[linear-gradient(180deg,#184A52_0%,#2E7278_16%,#7EAFA8_34%,#94C0B5_78%,#2A666E_100%)] shadow-[0_24px_50px_rgba(12,40,44,0.28),inset_0_32px_60px_rgba(8,32,36,0.42)] transition-opacity duration-150 ${
+          activeSlot ? "opacity-45" : "opacity-100"
         }`}
       >
         {/* Top Shelf & Soft Seafoam Sconce Light */}
@@ -236,10 +241,7 @@ export function VybexCloset({
               No garments match your filter.
             </div>
           ) : (
-            <div
-              key={colorFilter}
-              className="grid grid-cols-2 sm:grid-cols-4 items-start gap-x-2 gap-y-4 sm:gap-x-4 pt-0"
-            >
+            <div className="grid grid-cols-2 sm:grid-cols-4 items-start gap-x-2 gap-y-4 sm:gap-x-4 pt-0">
               {rackSlots.map((slot, idx) => {
                 const isDark = slot.colorCode === "black";
                 const isOversized = slot.fitCode === "oversized";
@@ -256,12 +258,12 @@ export function VybexCloset({
 
                 return (
                   <button
-                    key={`${colorFilter}-${slot.key}`}
+                    key={slot.key}
                     type="button"
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onClick={() => openGarmentPopup(slot)}
                     aria-label={`Inspect ${slot.product.name} in ${slot.colorName} ${slot.fitName}`}
-                    className="group relative w-full flex flex-col items-center focus:outline-none transition-transform duration-300 ease-out"
+                    className="group relative w-full flex flex-col items-center focus:outline-none transition-transform duration-150 ease-out"
                     style={{
                       zIndex: isHovered || isActive ? 30 : 10 + (idx % 2),
                       transform: isHovered
@@ -273,7 +275,7 @@ export function VybexCloset({
                   >
                     <svg
                       viewBox="0 0 180 280"
-                      className={`w-full max-w-44 sm:max-w-48 h-64 sm:h-72 transition-all duration-300 ${
+                      className={`w-full max-w-44 sm:max-w-48 h-64 sm:h-72 ${
                         isHovered
                           ? "drop-shadow-[0_24px_26px_rgba(18,10,4,0.42)]"
                           : "drop-shadow-[0_10px_14px_rgba(18,10,4,0.24)]"
@@ -337,7 +339,7 @@ export function VybexCloset({
       {/* Pop-Out 3D Product Modal */}
       {activeSlot && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/55 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/65"
           onClick={() => setActiveSlot(null)}
         >
           <div

@@ -40,11 +40,11 @@ export default async function HomePage() {
   const code = business?.currencyCode ?? "INR";
 
   return (
-    <div className="bg-white text-[#0F2F34]">
+    <div className="min-h-screen bg-[#D8DCE2] text-[#111827]">
       <WoodenWardrobeEntrance />
 
-      {/* 1. Blue-Green Blended Closet on Crisp White Background */}
-      <section className="pt-8 pb-14 bg-white border-b border-[#E3EEEC]">
+      {/* 1. Interactive Closet Section on clean light-grey dashboard background */}
+      <section className="pt-8 pb-14 bg-[#D8DCE2] border-b border-[#C4C9D2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <VybexCloset
             products={products}
@@ -54,13 +54,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. How to Use VYBEX — Stacked Vertical Shuffle Text Only (No Lines) */}
-      <section className="py-14 bg-white">
-        <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 text-center">
+      {/* 2. How to Use VYBEX — Stacked Vertical Shuffle Text Only (Left-Aligned) */}
+      <section className="py-14 bg-[#D8DCE2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 text-left">
           <div>
             <Shuffle
               text="How to use VYBEX"
               tag="h2"
+              textAlign="left"
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight"
               color="#12343B"
               accentColor="#2E7278"
@@ -74,10 +75,10 @@ export default async function HomePage() {
             />
           </div>
 
-          <div className="flex flex-col items-center gap-4">
+          <div className="flex flex-col items-start gap-4">
             {USAGE_STEPS.map((item) => (
               <div key={item.num} className="flex items-center gap-3">
-                <span className="font-mono text-xs font-bold text-[#2E7278]">
+                <span className="font-mono text-xs font-bold text-[#1F2937]">
                   {item.num}
                 </span>
                 <Shuffle
@@ -85,8 +86,8 @@ export default async function HomePage() {
                   tag="p"
                   textAlign="left"
                   className="font-display text-lg sm:text-xl font-medium leading-snug"
-                  color="#12343B"
-                  accentColor="#4F9A96"
+                  color="#111827"
+                  accentColor="#2E7278"
                   shuffleDirection="up"
                   duration={0.35}
                   stagger={0.02}

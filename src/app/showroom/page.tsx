@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ShowroomPage() {
   return (
-    <div className="bg-[#F1F8F7] text-[#0F2F34] min-h-screen">
+    <div className="bg-[#D8DCE2] text-[#111827] min-h-screen">
       <HomeHero3D />
       <ScrollReveal>
         <Showroom3DSection />

@@ -28,6 +28,15 @@ import { RealisticTeeStudio } from "@/components/garment/RealisticTeeStudio";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
 import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
 import { extractLayersFromConfig } from "@/lib/studio-layers";
+import {
+  getLikedPresets,
+  getSavedPresets,
+  removeLikedPreset,
+  removeSavedPreset,
+  subscribeClosetStore,
+  type LikedClosetPreset,
+  type SavedClosetPreset,
+} from "@/lib/closetStore";
 import type { TShirtCustomConfig } from "@/lib/types";
 
 interface SavedVersionRow {
@@ -69,16 +78,22 @@ type CategoryFilter = "ALL" | "RECENT" | "FAVORITES" | "DRAFT" | "COMPLETED";
 
 export function PersonalClosetWorkbench({
   modeTitle,
+  initialCategory = "ALL",
+  minimalHeader = false,
 }: {
-  modeTitle: "MY CLOSET" | "MY DESIGNS";
+  modeTitle: "MY CLOSET" | "MY DESIGNS" | "My Wardrobe";
+  initialCategory?: CategoryFilter;
+  minimalHeader?: boolean;
 }) {
   const { addToBag } = useCart();
   const { triggerPutInBag, isAnimating } = usePutInBag();
 
   const [items, setItems] = useState<SavedDesignItem[]>([]);
+  const [savedPresets, setSavedPresets] = useState<SavedClosetPreset[]>([]);
+  const [likedPresets, setLikedPresets] = useState<LikedClosetPreset[]>([]);
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState<CategoryFilter>("ALL");
+  const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   const [searchText, setSearchText] = useState("");
   const [sortBy, setSortBy] = useState<"recent" | "name">("recent");
   const [notice, setNotice] = useState<string | null>(null);
@@ -124,8 +139,21 @@ export function PersonalClosetWorkbench({
   }, [category, searchText, sortBy]);
 
   useEffect(() => {
+    setCategory(initialCategory);
+  }, [initialCategory]);
+
+  useEffect(() => {
     void loadCloset();
   }, [loadCloset]);
+
+  useEffect(() => {
+    const syncLocal = () => {
+      setSavedPresets(getSavedPresets());
+      setLikedPresets(getLikedPresets());
+    };
+    syncLocal();
+    return subscribeClosetStore(syncLocal);
+  }, []);
 
   function flashNotice(msg: string) {
     setNotice(msg);
@@ -385,21 +413,25 @@ export function PersonalClosetWorkbench({
   );
 
   return (
-    <div className="min-h-screen bg-[#F1F8F7] text-[#0F2F34]">
+    <div className="min-h-screen bg-[#D8DCE2] text-[#111827]">
       {/* Warm Wooden Wardrobe Header Shelf */}
       <div className="bg-gradient-to-r from-[#103036] via-[#1B4D4F] to-[#103036] text-[#E6F4F2] border-b border-[#2D6E70]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7FD1C2] mb-1">
-              <FolderHeart className="w-3.5 h-3.5" />
-              Personal Boutique Archive
-            </div>
+            {!minimalHeader && (
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7FD1C2] mb-1">
+                <FolderHeart className="w-3.5 h-3.5" />
+                Personal Boutique Archive
+              </div>
+            )}
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
               {modeTitle}
             </h1>
-            <p className="text-xs sm:text-sm text-[#E5D5BE] mt-1 max-w-xl">
-              Manage every customized garment, restore prior snapshots, compare builds in 360° 3D, or fold directly into your shopping bag.
-            </p>
+            {!minimalHeader && (
+              <p className="text-xs sm:text-sm text-[#E5D5BE] mt-1 max-w-xl">
+                Manage every customized garment, restore prior snapshots, compare builds in 360° 3D, or fold directly into your shopping bag.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -619,17 +651,175 @@ export function PersonalClosetWorkbench({
           </div>
         </div>
 
+        {/* Local Saved Preset Designs (from Preset Designs page) */}
+        {(() => {
+          const query = searchText.trim().toLowerCase();
+          const showLiked = category === "FAVORITES";
+          const visibleSavedPresets = showLiked
+            ? []
+            : savedPresets.filter(
+                (p) =>
+                  !query ||
+                  `${p.title} ${p.category}`.toLowerCase().includes(query)
+              );
+          const visibleLikedPresets = showLiked
+            ? likedPresets.filter(
+                (p) =>
+                  !query ||
+                  `${p.title} ${p.category}`.toLowerCase().includes(query)
+              )
+            : [];
+
+          if (visibleSavedPresets.length === 0 && visibleLikedPresets.length === 0) {
+            return null;
+          }
+
+          return (
+            <section className="space-y-3">
+              <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-[#245357] font-bold">
+                {showLiked ? "Hearted Presets" : "Saved Presets"}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {visibleSavedPresets.map((preset) => (
+                  <article
+                    key={preset.id}
+                    className="bg-white border border-[#B8D6D1] rounded-2xl overflow-hidden shadow-sm flex flex-col"
+                  >
+                    <div
+                      className={`relative h-52 border-b flex items-center justify-center p-4 ${
+                        preset.teeColor === "white"
+                          ? "bg-[#0F1E3D] border-[#1E3A6D]"
+                          : "bg-[#FBE9C7] border-[#E3CCA2]"
+                      }`}
+                    >
+                      <div className="relative w-36 h-40 flex items-center justify-center">
+                        <svg viewBox="0 0 220 240" className="w-full h-full drop-shadow-[0_10px_16px_rgba(0,0,0,0.25)]">
+                          <path
+                            d="M72 20 C84 35, 136 35, 148 20 L196 42 L212 96 L176 106 L168 82 L168 220 L52 220 L52 82 L44 106 L8 96 L24 42 Z"
+                            fill={preset.teeColor === "white" ? "#F4F4F0" : "#151519"}
+                            stroke={preset.teeColor === "white" ? "#CBD5E1" : "#34343f"}
+                            strokeWidth="2.5"
+                          />
+                        </svg>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={preset.thumbnail}
+                          alt={preset.title}
+                          className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[39%] h-[39%] object-contain pointer-events-none"
+                        />
+                      </div>
+                    </div>
+                    <div className="p-4 flex flex-col justify-between flex-1 gap-3">
+                      <div>
+                        <div className="font-mono text-[10px] uppercase text-[#2D6164]">
+                          {preset.category} · {preset.teeColor.toUpperCase()} · {preset.fit}
+                        </div>
+                        <h3 className="font-display font-bold text-lg text-[#0F2F34] mt-0.5">
+                          {preset.title}
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/customizer?color=${encodeURIComponent(preset.teeColor)}&fit=${encodeURIComponent(preset.fit)}&design=${encodeURIComponent(preset.slug)}`}
+                          className="flex-1 py-2 rounded-lg bg-[#0F2F34] text-[#F1F8F7] font-mono text-[11px] uppercase font-bold text-center hover:bg-[#1B4D4F]"
+                        >
+                          Open
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            removeSavedPreset(preset.presetId);
+                            flashNotice("Removed from My Wardrobe.");
+                          }}
+                          aria-label={`Remove ${preset.title}`}
+                          title="Remove"
+                          className="p-2 rounded-lg border border-[#B8D6D1] text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+
+                {visibleLikedPresets.map((preset) => (
+                  <article
+                    key={preset.presetId}
+                    className="bg-white border border-[#B8D6D1] rounded-2xl overflow-hidden shadow-sm flex flex-col"
+                  >
+                    <div
+                      className={`relative h-52 border-b flex items-center justify-center p-4 ${
+                        preset.teeColor === "white"
+                          ? "bg-[#0F1E3D] border-[#1E3A6D]"
+                          : "bg-[#FBE9C7] border-[#E3CCA2]"
+                      }`}
+                    >
+                      <div className="relative w-36 h-40 flex items-center justify-center">
+                        <svg viewBox="0 0 220 240" className="w-full h-full drop-shadow-[0_10px_16px_rgba(0,0,0,0.25)]">
+                          <path
+                            d="M72 20 C84 35, 136 35, 148 20 L196 42 L212 96 L176 106 L168 82 L168 220 L52 220 L52 82 L44 106 L8 96 L24 42 Z"
+                            fill={preset.teeColor === "white" ? "#F4F4F0" : "#151519"}
+                            stroke={preset.teeColor === "white" ? "#CBD5E1" : "#34343f"}
+                            strokeWidth="2.5"
+                          />
+                        </svg>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={preset.thumbnail}
+                          alt={preset.title}
+                          className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[39%] h-[39%] object-contain pointer-events-none"
+                        />
+                      </div>
+                    </div>
+                    <div className="p-4 flex flex-col justify-between flex-1 gap-3">
+                      <div>
+                        <div className="font-mono text-[10px] uppercase text-[#2D6164]">
+                          {preset.category} · {preset.teeColor.toUpperCase()} · {preset.fit}
+                        </div>
+                        <h3 className="font-display font-bold text-lg text-[#0F2F34] mt-0.5">
+                          {preset.title}
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/customizer?color=${encodeURIComponent(preset.teeColor)}&fit=${encodeURIComponent(preset.fit)}&design=${encodeURIComponent(preset.slug)}`}
+                          className="flex-1 py-2 rounded-lg bg-[#0F2F34] text-[#F1F8F7] font-mono text-[11px] uppercase font-bold text-center hover:bg-[#1B4D4F]"
+                        >
+                          Open
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            removeLikedPreset(preset.presetId);
+                            flashNotice("Removed from liked items.");
+                          }}
+                          aria-label={`Unlike ${preset.title}`}
+                          title="Remove heart"
+                          className="p-2 rounded-lg border border-[#B8D6D1] text-rose-600 hover:bg-rose-50"
+                        >
+                          <Heart className="w-4 h-4 fill-rose-500" />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
+
         {loading ? (
           <div className="py-20 text-center font-mono text-xs uppercase text-[#2D6164]">
             Loading your wardrobe shelf…
           </div>
-        ) : items.length === 0 ? (
+        ) : items.length === 0 &&
+          ((category === "FAVORITES" ? likedPresets.length : savedPresets.length) === 0) ? (
           <div className="bg-white border border-[#B8D6D1] rounded-3xl p-12 text-center space-y-4">
             <div className="font-display text-2xl font-bold text-[#0F2F34]">
-              Your Closet Shelf Is Ready
+              Your Wardrobe Is Ready
             </div>
             <p className="text-sm text-[#2D6164] max-w-md mx-auto">
-              Start crafting a custom BLACK or WHITE garment in the 3D Studio — every edit automatically saves right here.
+              Start crafting a custom BLACK or WHITE garment or save a preset design — every item appears right here.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
@@ -639,14 +829,14 @@ export function PersonalClosetWorkbench({
                 Create Custom T-Shirt
               </Link>
               <Link
-                href="/shop"
+                href="/preset-designs"
                 className="px-6 py-3 rounded-xl border border-[#0F2F34] text-[#0F2F34] font-mono text-xs uppercase tracking-wider"
               >
-                Browse Wardrobe
+                Browse Preset Designs
               </Link>
             </div>
           </div>
-        ) : (
+        ) : items.length === 0 ? null : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {items.map((item) => {
               const isDark = String(item.colorCode).toLowerCase().includes("b");

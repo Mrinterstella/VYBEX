@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SlidersHorizontal } from "lucide-react";
+import JellyRadio from "@/components/ui/JellyRadio";
 import {
   THICKNESS_STEPS,
   isSingleWeightFont,
@@ -44,14 +45,14 @@ export default function ThicknessControl({
   const updatePos = useCallback(() => {
     if (!triggerRef.current || typeof window === "undefined") return;
     const rect = triggerRef.current.getBoundingClientRect();
-    const popW = 248;
-    const popH = 126;
+    const popW = Math.min(340, window.innerWidth - 20);
+    const popH = 112;
     const pad = 10;
     let left = rect.right - popW;
     if (left < pad) left = Math.max(pad, Math.min(window.innerWidth - popW - pad, rect.left));
-    let top = rect.bottom + 8;
+    let top = rect.bottom + 10;
     if (top + popH > window.innerHeight - pad) {
-      top = Math.max(pad, rect.top - popH - 8);
+      top = Math.max(pad, rect.top - popH - 10);
     }
     setPos({ top, left });
   }, []);
@@ -86,18 +87,31 @@ export default function ThicknessControl({
     };
   }, [open, updatePos, onPreview]);
 
-  function applyStep(nextStep: number, commit: boolean) {
-    const clamped = Math.max(0, Math.min(4, Math.round(nextStep)));
-    if (!isStepAvailable(fontFamily, clamped)) return;
-    const nextResolved = resolveFontThickness(fontFamily, clamped);
-    loadGoogleFont(fontFamily, nextResolved.fontWeight);
-    if (commit) {
+  const radioItems = useMemo(
+    () =>
+      THICKNESS_STEPS.map((label, idx) => {
+        const available = isStepAvailable(fontFamily, idx);
+        return {
+          value: String(idx),
+          label,
+          disabled: !available,
+          title: available ? label : "Not available for this font",
+        };
+      }),
+    [fontFamily]
+  );
+
+  const handleSelect = useCallback(
+    (stepStr: string) => {
+      const clamped = Math.max(0, Math.min(4, Math.round(Number(stepStr))));
+      if (!isStepAvailable(fontFamily, clamped)) return;
+      const nextResolved = resolveFontThickness(fontFamily, clamped);
+      loadGoogleFont(fontFamily, nextResolved.fontWeight);
       onPreview?.(null);
       onChange(clamped);
-    } else {
-      onPreview?.(clamped);
-    }
-  }
+    },
+    [fontFamily, onChange, onPreview]
+  );
 
   return (
     <div className={`relative inline-flex shrink-0 ${className}`}>
@@ -119,13 +133,13 @@ export default function ThicknessControl({
             return next;
           });
         }}
-        className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-[#7FD1C2]/50 ${
+        className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC] ${
           open
-            ? "border-[#7FD1C2] bg-[#7FD1C2] text-[#0C0F14]"
-            : "border-white/15 bg-[#12161C] text-zinc-200 hover:border-white/35 hover:bg-[#1A2029]"
+            ? "border-[#f5f5f5] bg-[#f5f5f5] text-[#18181b]"
+            : "border-white/15 bg-[#1c1c1f] text-[#f5f5f5] hover:border-white/35 hover:bg-[#27272d]"
         }`}
       >
-        <SlidersHorizontal className="h-3.5 w-3.5" />
+        <SlidersHorizontal className="h-4 w-4" />
       </button>
 
       {hoverTip && !open && (
@@ -133,7 +147,7 @@ export default function ThicknessControl({
           role="tooltip"
           className="pointer-events-none absolute bottom-[calc(100%+6px)] right-0 z-50 whitespace-nowrap rounded-md border border-white/15 bg-[#0C0F14] px-2 py-1 font-mono text-[10px] text-zinc-100 shadow-lg"
         >
-          Thickness · {resolved.label}
+          Thickness
         </span>
       )}
 
@@ -147,72 +161,46 @@ export default function ThicknessControl({
                 position: "fixed",
                 top: `${pos.top}px`,
                 left: `${pos.left}px`,
-                width: "248px",
                 zIndex: 9999,
+                overflow: "visible",
               }}
-              className="rounded-xl border border-white/15 bg-[#101318]/98 p-3 text-[#F4F5F7] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+              className="max-w-[calc(100vw-20px)] rounded-2xl border border-white/15 bg-[#141419]/98 p-3 text-[#f5f5f5] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
             >
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex items-center justify-between gap-4 px-1">
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
                   Thickness
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#7FD1C2]">
+                <span className="font-mono text-[10px] font-bold text-[#FF9FFC]">
                   {resolved.label}
                 </span>
               </div>
 
-              <input
-                type="range"
-                min={singleWeight ? 2 : 0}
-                max={4}
-                step={1}
-                value={Math.max(singleWeight ? 2 : 0, currentStep)}
-                aria-label="Font thickness step"
-                onChange={(e) => applyStep(Number(e.target.value), false)}
-                onMouseUp={(e) => applyStep(Number((e.target as HTMLInputElement).value), true)}
-                onTouchEnd={(e) => applyStep(Number((e.target as HTMLInputElement).value), true)}
-                onKeyUp={(e) => {
-                  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
-                    applyStep(Number((e.target as HTMLInputElement).value), true);
-                  }
-                }}
-                className="w-full accent-[#7FD1C2] cursor-pointer"
-              />
-
-              <div className="mt-2 grid grid-cols-5 gap-1">
-                {THICKNESS_STEPS.map((label, idx) => {
-                  const available = isStepAvailable(fontFamily, idx);
-                  const active = resolved.step === idx;
-                  return (
-                    <button
-                      key={label}
-                      type="button"
-                      disabled={!available}
-                      title={available ? label : "Not available for this font"}
-                      aria-label={available ? label : `${label} (not available for this font)`}
-                      onMouseEnter={() => {
-                        if (available) applyStep(idx, false);
-                      }}
-                      onMouseLeave={() => onPreview?.(null)}
-                      onClick={() => applyStep(idx, true)}
-                      className={`no-pill rounded px-1 py-1 text-center font-mono text-[9px] transition-colors focus:outline-none focus:ring-1 focus:ring-[#7FD1C2] ${
-                        !available
-                          ? "cursor-not-allowed text-zinc-600 opacity-50"
-                          : active
-                            ? "bg-[#7FD1C2] font-bold text-[#0C0F14]"
-                            : "bg-white/5 text-zinc-300 hover:bg-white/15"
-                      }`}
-                      style={{ borderRadius: "6px" }}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
+              <div className="overflow-x-auto overflow-y-visible no-scrollbar">
+                <JellyRadio
+                  items={radioItems}
+                  value={String(resolved.step)}
+                  onChange={handleSelect}
+                  ariaLabel="Font thickness"
+                  size="sm"
+                  chipColor="#222229"
+                  activeColor="#f5f5f5"
+                  textColor="#f5f5f5"
+                  activeTextColor="#18181b"
+                  gap={6}
+                  radius={15}
+                  swell={0.18}
+                  barge={5}
+                  shrink={0.05}
+                  jelly={1}
+                  bounce={0.25}
+                  stagger={18}
+                  stiffness={580}
+                />
               </div>
 
               {singleWeight && (
-                <p className="mt-2 font-mono text-[9px] leading-snug text-zinc-400">
-                  Single-weight face: Thin &amp; Light unavailable. Bold &amp; Heavy apply subtle rounded weight.
+                <p className="mt-2 px-1 font-mono text-[9.5px] leading-snug text-zinc-400">
+                  Thin &amp; Light unavailable for this single-weight font.
                 </p>
               )}
             </div>,

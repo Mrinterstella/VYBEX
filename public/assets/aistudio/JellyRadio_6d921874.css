@@ -1,0 +1,94 @@
+/* JellyRadio
+   The chip transform (translateX + scale) is driven by motion values in JS.
+   Never set `transform` or `transition: all` on .jelly-radio__chip. */
+
+.jelly-radio {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--jr-gap, 8px);
+  width: max-content;
+  max-width: 100%;
+  /* padding is measured in JS so swollen chips never clip */
+  padding: var(--jr-pad-y, 4px) var(--jr-pad-x, 8px);
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.jelly-radio__chip {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: var(--jr-h, 36px);
+  margin: 0;
+  padding: 0 var(--jr-px, 15px);
+  border: 0;
+  border-radius: var(--jr-radius, 18px);
+  background: var(--jr-chip, #1c1c1e);
+  color: var(--jr-text, #f5f5f5);
+  font: inherit;
+  font-size: var(--jr-font, 13px);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: center;
+  will-change: transform;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.jelly-radio__chip[data-on='true'] {
+  background: var(--jr-active, #f5f5f5);
+  color: var(--jr-active-text, #18181b);
+}
+
+.jelly-radio__chip:focus-visible {
+  outline: 2px solid #ff9ffc;
+  outline-offset: 3px;
+}
+
+.jelly-radio__chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.jelly-radio__skin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jelly-radio__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.jelly-radio__icon svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.jelly-radio__label {
+  display: inline-block;
+}
+
+.jelly-radio[data-disabled] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jelly-radio__chip {
+    transition: none;
+  }
+}

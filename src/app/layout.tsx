@@ -6,6 +6,7 @@ import { PutInBagProvider } from "@/components/cart/PutInBagProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { BackgroundScanner } from "@/components/BackgroundScanner";
 import { getSiteUrl } from "@/lib/env";
 
 const inter = Inter({
@@ -59,15 +60,18 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-pearl text-obsidian">
+      <body className="min-h-screen flex flex-col bg-[#D8DCE2] text-[#111827]">
+        <BackgroundScanner />
         <CustomCursor />
-        <CartProvider>
-          <PutInBagProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </PutInBagProvider>
-        </CartProvider>
+        <div className="relative z-[1] min-h-screen flex flex-col">
+          <CartProvider>
+            <PutInBagProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </PutInBagProvider>
+          </CartProvider>
+        </div>
       </body>
     </html>
   );

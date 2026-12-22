@@ -77,7 +77,7 @@ export default function CartPage() {
               >
                 {/* Mini tee preview */}
                 <div
-                  className={`w-20 h-24 shrink-0 flex items-center justify-center border overflow-hidden ${isDark ? "bg-[#14161A] border-zinc-700" : "bg-off-white border-border-light"}`}
+                  className={`w-20 h-24 shrink-0 flex items-center justify-center border overflow-hidden ${isDark ? "bg-[#FBE9C7] border-[#E3CCA2]" : "bg-off-white border-border-light"}`}
                 >
                   {item.thumbnailDataUrl || item.frontPreviewDataUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element

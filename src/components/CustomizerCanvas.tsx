@@ -68,6 +68,8 @@ import {
 } from "@/components/three/Continuous3DStudioGarment";
 import { normalizeTeeColorCode } from "@/components/three/TShirtModel";
 import { STUDIO_DRAFT_KEY, type StudioReviewDraft } from "@/lib/studio-draft";
+import { fetchCatalogCached, getCachedCatalog } from "@/lib/catalogCache";
+import { buildPresetCatalog50 } from "@/lib/presetCatalog50";
 
 interface DesignAsset {
   id: string;
@@ -269,12 +271,21 @@ export default function CustomizerCanvas({
   const captureThumbRef = useRef<(() => string | null) | null>(null);
   const colorPopoverRef = useRef<HTMLDivElement>(null);
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [designs, setDesigns] = useState<DesignAsset[]>([]);
+  const initialCached = getCachedCatalog();
+  const initialProducts = (initialCached?.products as Product[] | undefined) ?? [];
+  const initialDesigns = (initialCached?.designs as DesignAsset[] | undefined) ?? [];
+  const initialProductMatch = initialProductSlug
+    ? initialProducts.find(
+        (p) => p.slug === initialProductSlug || p.id === initialProductSlug
+      )
+    : null;
+
+  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [designs, setDesigns] = useState<DesignAsset[]>(initialDesigns);
   const [business, setBusiness] = useState({
-    currencyCode: "INR",
-    currencySymbol: "₹",
-    dualSidePrintFeeMinor: 25000,
+    currencyCode: initialCached?.businessSetting?.currencyCode ?? "INR",
+    currencySymbol: initialCached?.businessSetting?.currencySymbol ?? "₹",
+    dualSidePrintFeeMinor: initialCached?.businessSetting?.dualSidePrintFeeMinor ?? 25000,
   });
   const [prodSettings, setProdSettings] = useState<
     DtfRollSettingsSnapshot & {
@@ -284,17 +295,25 @@ export default function CustomizerCanvas({
       backZoneHeightCm: number;
     }
   >({
-    ...DEFAULT_DTF_SETTINGS,
-    frontZoneWidthCm: 28,
-    frontZoneHeightCm: 36,
-    backZoneWidthCm: 30,
-    backZoneHeightCm: 40,
+    dtfRollWidthCm: initialCached?.productionSetting?.dtfRollWidthCm ?? DEFAULT_DTF_SETTINGS.dtfRollWidthCm,
+    rollSafeMarginCm: initialCached?.productionSetting?.rollSafeMarginCm ?? DEFAULT_DTF_SETTINGS.rollSafeMarginCm,
+    maxSinglePrintHeightCm: initialCached?.productionSetting?.maxSinglePrintHeightCm ?? DEFAULT_DTF_SETTINGS.maxSinglePrintHeightCm,
+    targetPrintDpi: initialCached?.productionSetting?.targetPrintDpi ?? DEFAULT_DTF_SETTINGS.targetPrintDpi,
+    minAcceptableDpi: initialCached?.productionSetting?.minAcceptableDpi ?? DEFAULT_DTF_SETTINGS.minAcceptableDpi,
+    recommendedDpi: initialCached?.productionSetting?.recommendedDpi ?? DEFAULT_DTF_SETTINGS.recommendedDpi,
+    mirrorOutputForFilm: initialCached?.productionSetting?.mirrorOutputForFilm ?? DEFAULT_DTF_SETTINGS.mirrorOutputForFilm,
+    frontZoneWidthCm: initialCached?.productionSetting?.frontZoneWidthCm ?? 28,
+    frontZoneHeightCm: initialCached?.productionSetting?.frontZoneHeightCm ?? 36,
+    backZoneWidthCm: initialCached?.productionSetting?.backZoneWidthCm ?? 30,
+    backZoneHeightCm: initialCached?.productionSetting?.backZoneHeightCm ?? 40,
   });
-  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogLoading, setCatalogLoading] = useState(!initialCached);
   const [catalogError, setCatalogError] = useState<string | null>(null);
 
   // Garment controls (STRICT: black | white only)
-  const [selectedProductId, setSelectedProductId] = useState("");
+  const [selectedProductId, setSelectedProductId] = useState(
+    (initialProductMatch ?? initialProducts[0])?.id ?? ""
+  );
   const [colorCode, setColorCode] = useState<"black" | "white">(
     initialColorCode === "white" ? "white" : "black"
   );
@@ -563,21 +582,25 @@ export default function CustomizerCanvas({
     };
   }, [colorPopoverOpen]);
 
-  // Load catalog & designs
+  // Sync ?color= when navigating from Preset Designs
+  useEffect(() => {
+    const colorParam = searchParams?.get("color");
+    if (colorParam === "white" || colorParam === "black") {
+      setColorCode(colorParam);
+    }
+  }, [searchParams]);
+
+  // Load catalog & designs via shared instant cache (fixes duplicate fetch on mount)
   useEffect(() => {
     let active = true;
     async function load() {
       try {
-        const res = await fetch("/api/catalog", { cache: "no-store" });
-        const json = await res.json();
+        const d = await fetchCatalogCached();
         if (!active) return;
-        if (!res.ok || !json.ok || !json.data) {
-          throw new Error(json.error || "Failed to load catalog.");
-        }
-        const d = json.data;
-        const loadedProducts: Product[] = d.products ?? [];
+        const loadedProducts: Product[] = (d.products as Product[] | undefined) ?? [];
+        const loadedDesigns: DesignAsset[] = (d.designs as DesignAsset[] | undefined) ?? [];
         setProducts(loadedProducts);
-        setDesigns(d.designs ?? []);
+        setDesigns(loadedDesigns);
         if (d.businessSetting) {
           setBusiness({
             currencyCode: d.businessSetting.currencyCode ?? "INR",
@@ -600,13 +623,13 @@ export default function CustomizerCanvas({
             backZoneHeightCm: d.productionSetting.backZoneHeightCm ?? 40,
           });
         }
-        if (loadedProducts.length > 0 && !selectedProductId) {
+        if (loadedProducts.length > 0) {
           const match = initialProductSlug
             ? loadedProducts.find(
                 (p) => p.slug === initialProductSlug || p.id === initialProductSlug
               )
             : null;
-          setSelectedProductId((match ?? loadedProducts[0]).id);
+          setSelectedProductId((prev) => prev || (match ?? loadedProducts[0]).id);
         }
         const designSlugParam = searchParams?.get("design");
         if (
@@ -616,16 +639,26 @@ export default function CustomizerCanvas({
           !searchParams?.get("editCartItemId") &&
           !searchParams?.get("resume")
         ) {
-          const loadedDesigns: DesignAsset[] = d.designs ?? [];
-          const matchedDesign = loadedDesigns.find(
-            (item) => item.slug === designSlugParam || item.id === designSlugParam
-          );
+          const catalog50 = buildPresetCatalog50(loadedDesigns);
+          const matchedDesign =
+            loadedDesigns.find(
+              (item) => item.slug === designSlugParam || item.id === designSlugParam
+            ) ??
+            catalog50.find(
+              (item) => item.slug === designSlugParam || item.id === designSlugParam
+            );
           if (matchedDesign) {
             designQueryAppliedRef.current = true;
             const w = Math.min(28, matchedDesign.defaultWidthCm || 18);
             const h = Math.min(36, matchedDesign.defaultHeightCm || 18);
             const id = uid("design");
             setDesignTitle(matchedDesign.title);
+            if ("teeColor" in matchedDesign && (matchedDesign.teeColor === "white" || matchedDesign.teeColor === "black")) {
+              const urlColor = searchParams?.get("color");
+              if (urlColor !== "white" && urlColor !== "black") {
+                setColorCode(matchedDesign.teeColor);
+              }
+            }
             setLayers((prev) =>
               prev.length > 0
                 ? prev
@@ -665,7 +698,7 @@ export default function CustomizerCanvas({
     return () => {
       active = false;
     };
-  }, [initialProductSlug, selectedProductId, searchParams]);
+  }, [initialProductSlug, searchParams]);
 
   const selectedProduct = useMemo(
     () => products.find((p) => p.id === selectedProductId) ?? products[0] ?? null,
@@ -1022,10 +1055,11 @@ export default function CustomizerCanvas({
   function applySnap(val: number, axis: "X" | "Y"): number {
     if (!snapCenter) return val;
     if (Math.abs(val - 0.5) <= 0.025) {
-      setAlignmentHint(`Snapped ${axis} Center (50%)`);
+      const msg = `Snapped ${axis} Center (50%)`;
+      setAlignmentHint((prev) => (prev === msg ? prev : msg));
       return 0.5;
     }
-    setAlignmentHint(null);
+    setAlignmentHint((prev) => (prev === null ? prev : null));
     return val;
   }
 
@@ -1396,7 +1430,7 @@ export default function CustomizerCanvas({
 
   if (catalogLoading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center bg-pearl font-mono text-xs uppercase text-steel">
+      <div className="min-h-[70vh] flex items-center justify-center bg-[#D8DCE2] font-mono text-xs uppercase text-[#1F2937]">
         Loading VYBEX 3D Design Studio…
       </div>
     );
@@ -1415,9 +1449,9 @@ export default function CustomizerCanvas({
   }
 
   return (
-    <div className="bg-[#FAF7F2] min-h-screen">
+    <div className="bg-[#D8DCE2] min-h-screen">
       {/* Studio Top Bar */}
-      <div className="border-b border-border-light bg-white">
+      <div className="border-b border-[#B8BFC9] bg-[#E5E7EB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>
@@ -1506,7 +1540,7 @@ export default function CustomizerCanvas({
         </div>
 
         {/* Contextual Toolbar row — swaps options below the fixed step buttons without moving them */}
-        <div className="border-t border-border-light bg-[#F8FAF9]">
+        <div className="border-t border-[#C4C9D2] bg-[#DDE1E7]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 min-h-[44px] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
             {editorStep === "studio" ? (
               <>
@@ -1603,13 +1637,21 @@ export default function CustomizerCanvas({
                 </span>
               </div>
 
-              <div ref={stageRef} className="border border-white/10 bg-[#14161A] text-pearl p-4 sm:p-6 shadow-pearl">
+              <div
+                ref={stageRef}
+                className={`border p-4 sm:p-6 shadow-pearl transition-colors duration-200 ${
+                  isDarkGarment
+                    ? "border-[#E3CCA2] bg-[#FBE9C7] text-[#1F1A14]"
+                    : "border-[#1E3A6D] bg-[#0F1E3D] text-[#F1F5F9]"
+                }`}
+              >
                 <div className="relative h-[420px] sm:h-[520px] w-full">
                   <Continuous3DStudioStage
                     isDark={isDarkGarment}
                     fitCode={fitCode}
                     visualMode="realistic"
                     targetAngle={targetAngle}
+                    allowOrbit={false}
                     zoomScale={1}
                     resetSignal={0}
                     layers={layers}
@@ -1864,6 +1906,30 @@ export default function CustomizerCanvas({
                 </div>
 
                 <div className="flex items-center gap-1.5">
+                  <div className="flex items-center border border-border-light bg-bone p-0.5 mr-1">
+                    {(["black", "white"] as const).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setColorCode(c)}
+                        title={c === "black" ? "Black tee (Cream stage)" : "White tee (Navy stage)"}
+                        className={`px-2 py-1 font-mono text-[10px] uppercase inline-flex items-center gap-1 transition-colors ${
+                          colorCode === c
+                            ? "bg-obsidian text-pearl font-bold"
+                            : "text-obsidian hover:bg-white/60"
+                        }`}
+                      >
+                        <span
+                          className={`w-2.5 h-2.5 rounded-full border ${
+                            c === "black"
+                              ? "bg-[#111827] border-neutral-500"
+                              : "bg-white border-neutral-400"
+                          }`}
+                        />
+                        {c === "black" ? "Blk" : "Wht"}
+                      </button>
+                    ))}
+                  </div>
                   <button
                     type="button"
                     onClick={handleUndo}
@@ -1919,13 +1985,17 @@ export default function CustomizerCanvas({
                     } catch { /* ignore */ }
                   }
                 }}
-                className={`border border-white/10 bg-[#242933] text-pearl p-4 sm:p-6 shadow-pearl ${
-                  canvasDropActive ? "ring-2 ring-[#7FD1C2]" : ""
+                className={`border p-4 sm:p-6 shadow-pearl transition-colors duration-200 ${
+                  isDarkGarment
+                    ? "border-[#E3CCA2] bg-[#FBE9C7] text-[#1F1A14]"
+                    : "border-[#1E3A6D] bg-[#0F1E3D] text-[#F1F5F9]"
+                } ${
+                  canvasDropActive ? "ring-2 ring-[#5227FF]" : ""
                 }`}
               >
                 <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider mb-2">
-                  <span className="text-zinc-400">
-                    DRAG TEE TO ROTATE · CLICK STICKER FOR CONTROLS · DOUBLE-CLICK TO RESET
+                  <span className={isDarkGarment ? "text-[#4B3F31]" : "text-[#CBD5E1]"}>
+                    USE FRONT / BACK BUTTONS · CLICK STICKER FOR CONTROLS
                   </span>
                   {selectedProduct && selectedVariant && (
                     <div
@@ -1954,7 +2024,7 @@ export default function CustomizerCanvas({
                           })
                         );
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/10 text-pearl border border-white/20 hover:border-[#7FD1C2] cursor-grab text-[10px]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#111827] text-white border border-[#111827] hover:bg-[#1F2937] cursor-grab text-[10px]"
                     >
                       <ShoppingBag className="w-3 h-3 text-[#7FD1C2]" /> Drag Tee to Bag
                     </div>
@@ -1967,6 +2037,7 @@ export default function CustomizerCanvas({
                     fitCode={fitCode}
                     visualMode={visualMode}
                     targetAngle={targetAngle}
+                    allowOrbit={false}
                     zoomScale={1}
                     resetSignal={0}
                     layers={displayLayers}

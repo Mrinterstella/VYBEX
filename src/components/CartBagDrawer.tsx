@@ -87,7 +87,7 @@ export function CartBagDrawer({
                       <div
                         className={`w-16 h-20 shrink-0 border flex items-center justify-center overflow-hidden ${
                           isDark
-                            ? "bg-[#242933] border-obsidian"
+                            ? "bg-[#FBE9C7] border-[#E3CCA2]"
                             : "bg-off-white border-border-light"
                         }`}
                       >

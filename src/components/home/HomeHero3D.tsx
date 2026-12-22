@@ -80,7 +80,11 @@ export function HomeHero3D() {
                 </span>
               </div>
 
-              <div className="h-[380px] sm:h-[460px] w-full">
+              <div
+                className={`h-[380px] sm:h-[460px] w-full rounded-xl transition-colors duration-200 ${
+                  isDark ? "bg-[#FBE9C7]" : ""
+                }`}
+              >
                 <RealisticTeeStudio
                   isDark={isDark}
                   fitCode={fitCode}
