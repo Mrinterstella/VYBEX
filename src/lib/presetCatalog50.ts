@@ -5,6 +5,7 @@ export interface PresetDesignRecord {
   category: string;
   description: string;
   filePath: string;
+  backFilePath?: string;
   defaultWidthCm: number;
   defaultHeightCm: number;
   tags: string;
@@ -91,6 +92,88 @@ function makeGraphicSvg(seed: GraphicSeed): string {
 
 function makeGraphicSvgDataUrl(seed: GraphicSeed): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(makeGraphicSvg(seed))}`;
+}
+
+function makeBackGraphicSvg(seed: GraphicSeed): string {
+  const fg = seed.teeColor === "black" ? "#F4F4F0" : "#14161A";
+  const muted = seed.teeColor === "black" ? "#A1A1AA" : "#52525B";
+  const ink = escapeXml(seed.accent);
+  const safe1 = escapeXml(seed.line1);
+  const safe2 = escapeXml(seed.line2);
+  const safeCat = escapeXml(seed.category);
+  const numMatch = seed.slug.match(/(\d+)$/);
+  const codeNum = numMatch ? numMatch[1].padStart(2, "0") : "01";
+  const l1Size = seed.line1.length > 7 ? 38 : 48;
+
+  let backFrame = "";
+  switch (seed.shape) {
+    case "crest":
+      backFrame = `<polygon points="160,26 286,78 266,306 160,364 54,306 34,78" stroke="${ink}" stroke-width="5" fill="none"/>
+                   <polygon points="160,46 266,90 248,294 160,342 72,294 54,90" stroke="${fg}" stroke-opacity="0.35" stroke-width="1.8" fill="none"/>`;
+      break;
+    case "circle":
+      backFrame = `<circle cx="160" cy="196" r="126" stroke="${ink}" stroke-width="5" fill="none"/>
+                   <circle cx="160" cy="196" r="108" stroke="${fg}" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 8" fill="none"/>`;
+      break;
+    case "diamond":
+      backFrame = `<polygon points="160,30 296,196 160,362 24,196" stroke="${ink}" stroke-width="5" fill="none"/>
+                   <polygon points="160,64 264,196 160,328 56,196" stroke="${fg}" stroke-opacity="0.35" stroke-width="1.5" fill="none"/>`;
+      break;
+    case "wave":
+      backFrame = `<rect x="34" y="42" width="252" height="308" stroke="${fg}" stroke-opacity="0.28" stroke-width="1.5" fill="none"/>
+                   <path d="M44 96 Q102 68 160 96 T276 96" stroke="${ink}" stroke-width="5" fill="none"/>
+                   <path d="M44 298 Q102 326 160 298 T276 298" stroke="${ink}" stroke-width="5" fill="none"/>`;
+      break;
+    case "cross":
+      backFrame = `<rect x="34" y="42" width="252" height="308" stroke="${ink}" stroke-width="4" fill="none"/>
+                   <line x1="160" y1="24" x2="160" y2="368" stroke="${fg}" stroke-opacity="0.18" stroke-width="1.5"/>
+                   <line x1="18" y1="196" x2="302" y2="196" stroke="${fg}" stroke-opacity="0.18" stroke-width="1.5"/>`;
+      break;
+    case "sun":
+      backFrame = `<rect x="34" y="42" width="252" height="308" stroke="${fg}" stroke-opacity="0.3" stroke-width="1.5" fill="none"/>
+                   <circle cx="160" cy="116" r="32" fill="${ink}" fill-opacity="0.9"/>
+                   <line x1="48" y1="160" x2="272" y2="160" stroke="${fg}" stroke-width="2"/>`;
+      break;
+    case "bars":
+      backFrame = `<rect x="36" y="48" width="248" height="12" fill="${ink}"/>
+                   <rect x="36" y="330" width="248" height="12" fill="${ink}"/>
+                   <line x1="36" y1="74" x2="284" y2="74" stroke="${fg}" stroke-opacity="0.35" stroke-width="1.5"/>
+                   <line x1="36" y1="316" x2="284" y2="316" stroke="${fg}" stroke-opacity="0.35" stroke-width="1.5"/>`;
+      break;
+    default:
+      backFrame = `<rect x="34" y="42" width="252" height="308" stroke="${ink}" stroke-width="4.5" fill="none"/>
+                   <rect x="48" y="56" width="224" height="280" stroke="${fg}" stroke-opacity="0.3" stroke-width="1.5" fill="none"/>`;
+      break;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 390" width="320" height="390" fill="none">
+    ${backFrame}
+    <text x="160" y="92" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="${ink}" letter-spacing="3.5">VYBEX ATELIER // ${codeNum}</text>
+    <text x="160" y="198" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="${l1Size}" font-weight="900" fill="${fg}" letter-spacing="3">${safe1}</text>
+    <text x="160" y="228" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="${ink}" letter-spacing="3">${safe2}</text>
+    <line x1="92" y1="248" x2="228" y2="248" stroke="${fg}" stroke-opacity="0.4" stroke-width="1.5"/>
+    <text x="160" y="272" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="600" fill="${muted}" letter-spacing="2.5">${safeCat} SERIES · DTF 300</text>
+    <g fill="${fg}" opacity="0.82">
+      <rect x="116" y="286" width="3" height="16"/>
+      <rect x="123" y="286" width="1.5" height="16"/>
+      <rect x="128" y="286" width="5" height="16"/>
+      <rect x="137" y="286" width="2" height="16"/>
+      <rect x="143" y="286" width="4" height="16"/>
+      <rect x="151" y="286" width="1.5" height="16"/>
+      <rect x="156" y="286" width="6" height="16"/>
+      <rect x="166" y="286" width="2" height="16"/>
+      <rect x="172" y="286" width="4" height="16"/>
+      <rect x="180" y="286" width="2" height="16"/>
+      <rect x="186" y="286" width="5" height="16"/>
+      <rect x="195" y="286" width="3" height="16"/>
+      <rect x="201" y="286" width="2" height="16"/>
+    </g>
+    <text x="160" y="316" text-anchor="middle" font-family="monospace" font-size="9.5" fill="${muted}" letter-spacing="2">VBX-BACK-${codeNum}</text>
+  </svg>`;
+}
+
+function makeBackGraphicSvgDataUrl(seed: GraphicSeed): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(makeBackGraphicSvg(seed))}`;
 }
 
 const STUDIO_SEEDS: GraphicSeed[] = [
@@ -181,6 +264,9 @@ export function buildPresetCatalog50(
       filePath: useApiUrls
         ? `/api/presets/${encodeURIComponent(seed.slug)}`
         : makeGraphicSvgDataUrl(seed),
+      backFilePath: useApiUrls
+        ? `/api/presets/${encodeURIComponent(seed.slug)}?side=back`
+        : makeBackGraphicSvgDataUrl(seed),
       defaultWidthCm: 20,
       defaultHeightCm: 20,
       tags: `${seed.category.toLowerCase()}, ${seed.teeColor}`,
@@ -197,4 +283,10 @@ export function renderPresetSvgBySlug(slug: string): string | null {
   const seed = STUDIO_SEED_BY_SLUG.get(slug);
   if (!seed) return null;
   return makeGraphicSvg(seed);
+}
+
+export function renderPresetBackSvgBySlug(slug: string): string | null {
+  const seed = STUDIO_SEED_BY_SLUG.get(slug);
+  if (!seed) return null;
+  return makeBackGraphicSvg(seed);
 }

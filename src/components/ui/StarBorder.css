@@ -1,7 +1,6 @@
 /* StarBorder
-   The JS draws the travelling light on a canvas that extends 48px past the
-   border box on every side (BLEED). The canvas is positioned so its origin
-   lands exactly on the outer corner of the border box. */
+   The canvas is strictly contained inside the button's own border box (inset: 0)
+   so the pink shining light never extends outside or shifts off-center. */
 
 .star-border {
   position: relative;
@@ -14,7 +13,7 @@
   min-height: 44px;
   padding: 0 20px;
   margin: 0;
-  border: var(--star-border-thickness, 1px) solid var(--star-border-track, rgba(255, 255, 255, 0.1));
+  border: var(--star-border-thickness, 1px) solid var(--star-border-track, rgba(255, 159, 252, 0.25));
   border-radius: var(--star-border-radius, 12px);
   background: var(--star-border-surface, #0c0c0f);
   color: var(--star-border-text, #fafafa);
@@ -25,11 +24,16 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  overflow: visible;
+  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: transform 120ms ease;
+}
+
+.star-border > :not(.star-border__light) {
+  position: relative;
+  z-index: 1;
 }
 
 .star-border:active {
@@ -38,7 +42,7 @@
 
 .star-border:focus-visible {
   outline: 2px solid #ff9ffc;
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .star-border:disabled,
@@ -47,14 +51,14 @@
   cursor: not-allowed;
 }
 
-/* the light sits behind the text but above the button background */
+/* Strictly match the button's exact box & rounded corners; sit behind text/icons */
 .star-border__light {
   position: absolute;
-  z-index: -1;
-  top: calc(-48px - var(--star-border-thickness, 1px));
-  left: calc(-48px - var(--star-border-thickness, 1px));
-  width: calc(100% + 96px + 2 * var(--star-border-thickness, 1px));
-  height: calc(100% + 96px + 2 * var(--star-border-thickness, 1px));
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   display: block;
   pointer-events: none;
 }

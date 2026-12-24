@@ -6,6 +6,7 @@ import { PutInBagProvider } from "@/components/cart/PutInBagProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { GlobalStarBorderEffect } from "@/components/ui/GlobalStarBorderEffect";
 import { BackgroundScanner } from "@/components/BackgroundScanner";
 import { getSiteUrl } from "@/lib/env";
 
@@ -70,12 +71,13 @@ export default function RootLayout({
         <div className="fixed inset-0 z-0 vx-grain" aria-hidden="true" />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-[#0a0a0f] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[#f5f5f5] focus:ring-2 focus:ring-[#FF9FFC]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-[#0a0a0f] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[#f5f5f5] focus:ring-2 focus:ring-[#C8FF00]"
         >
           Skip to main content
         </a>
         <BackgroundScanner />
         <CustomCursor />
+        <GlobalStarBorderEffect />
         <div className="relative z-[1] min-h-screen flex flex-col">
           <CartProvider>
             <PutInBagProvider>

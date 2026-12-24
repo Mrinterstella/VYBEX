@@ -623,10 +623,23 @@ export function Continuous3DStudioGarment({
   allowOrbitRef.current = allowOrbit;
   const resumeAutoRotateAtRef = useRef<number>(0);
 
+  const fitCodeRef = useRef(fitCode);
+  fitCodeRef.current = fitCode;
   const isDarkRef = useRef(isDark);
   isDarkRef.current = isDark;
   const layersRef = useRef(layers);
   layersRef.current = layers;
+  const visualModeRef = useRef(visualMode);
+  visualModeRef.current = visualMode;
+  const activeGuideRef = useRef(activeGuide);
+  activeGuideRef.current = activeGuide;
+  const isDraggingStickerStateRef = useRef(isDraggingSticker);
+  isDraggingStickerStateRef.current = isDraggingSticker;
+  const isOverTrashStateRef = useRef(isOverTrash);
+  isOverTrashStateRef.current = isOverTrash;
+  const deletingLayerIdRef = useRef(deletingLayerId);
+  deletingLayerIdRef.current = deletingLayerId;
+  const assetRevisionRef = useRef(0);
   const allowedSurfacesRef = useRef(allowedSurfaces);
   allowedSurfacesRef.current = allowedSurfaces;
   const isEditableRef = useRef(isEditable);
@@ -841,7 +854,7 @@ export function Continuous3DStudioGarment({
 
     addTeeStudioLights(scene);
 
-    const isOversized = fitCode === "oversized";
+    const isOversized = fitCodeRef.current === "oversized";
     const geos = buildExtrudedTeeGeometries();
 
     const baseColor = new THREE.Color(MATTE_BLACK_HEX);
@@ -1205,6 +1218,17 @@ export function Continuous3DStudioGarment({
       setSceneReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Smoothly update fit silhouette scale without tearing down the WebGL context
+  useEffect(() => {
+    const group = teeGroupRef.current;
+    if (!group) return;
+    if (fitCode === "oversized") {
+      group.scale.set(1.06, 1.02, 1.04);
+    } else {
+      group.scale.set(1, 1, 1);
+    }
   }, [fitCode]);
 
   // Apply strictly matte Black (#1a1a1c) or White (#f2f2ef) color whenever isDark changes
@@ -1222,24 +1246,31 @@ export function Continuous3DStudioGarment({
     }
   }, [isDark]);
 
-  // Synchronous rAF-coalesced repaint of front/back decal textures (zero blank frames during drag)
+  // Coalesced rAF repaint of front/back decal textures (reads latest refs so fast drags never starve/flicker)
   useEffect(() => {
+    assetRevisionRef.current = assetRevision;
     const tex = texRef.current;
     if (!tex) return;
-
-    const frontZ = getZoneSize("front");
-    const backZ = getZoneSize("back");
-
-    if (repaintRafRef.current !== null) {
-      cancelAnimationFrame(repaintRafRef.current);
-    }
+    if (repaintRafRef.current !== null) return;
 
     repaintRafRef.current = requestAnimationFrame(() => {
       repaintRafRef.current = null;
       const curTex = texRef.current;
       if (!curTex) return;
 
-      const draggingId = isDraggingSticker ? selectedLayerId : null;
+      const curLayers = layersRef.current;
+      const curVisualMode = visualModeRef.current;
+      const curIsDark = isDarkRef.current;
+      const curActiveGuide = activeGuideRef.current;
+      const curDragging = isDraggingStickerStateRef.current;
+      const curOverTrash = isOverTrashStateRef.current;
+      const curSelectedId = selectedLayerIdRef.current;
+      const curDeletingId = deletingLayerIdRef.current;
+      const curAssetRev = assetRevisionRef.current;
+      const frontZ = getZoneSizeRef.current("front");
+      const backZ = getZoneSizeRef.current("back");
+
+      const draggingId = curDragging ? curSelectedId : null;
       const missingAssetsSet = new Set<string>();
       const missingFontsMap = new Map<string, { family: string; weight: number; px: number; key: string }>();
 
@@ -1248,22 +1279,22 @@ export function Continuous3DStudioGarment({
         entry: { canvas: HTMLCanvasElement; buffer: HTMLCanvasElement; tex: THREE.CanvasTexture },
         z: { zw: number; zh: number }
       ) => {
-        const surfLayers = layers.filter((l) => l.surface === surface && l.visible);
+        const surfLayers = curLayers.filter((l) => l.surface === surface && l.visible);
         const guideSig =
-          activeGuide && activeGuide.surface === surface
-            ? `${activeGuide.xPercent},${activeGuide.yPercent},${activeGuide.widthCm},${activeGuide.heightCm},${activeGuide.valid}`
+          curActiveGuide && curActiveGuide.surface === surface
+            ? `${curActiveGuide.xPercent},${curActiveGuide.yPercent},${curActiveGuide.widthCm},${curActiveGuide.heightCm},${curActiveGuide.valid}`
             : "";
         const sig = JSON.stringify({
-          a: assetRevision,
-          m: visualMode,
-          d: isDark,
+          a: curAssetRev,
+          m: curVisualMode,
+          d: curIsDark,
           z,
           g: guideSig,
           drag:
-            draggingId && isOverTrash && surfLayers.some((l) => l.id === draggingId)
+            draggingId && curOverTrash && surfLayers.some((l) => l.id === draggingId)
               ? `${draggingId}:trash`
               : "",
-          del: deletingLayerId && surfLayers.some((l) => l.id === deletingLayerId) ? deletingLayerId : "",
+          del: curDeletingId && surfLayers.some((l) => l.id === curDeletingId) ? curDeletingId : "",
           l: surfLayers.map((l) => [
             l.id,
             l.xPercent,
@@ -1288,15 +1319,15 @@ export function Continuous3DStudioGarment({
         const missing = paintSurfaceBufferSync({
           buffer: entry.buffer,
           surface,
-          layers,
-          visualMode,
-          isDark,
+          layers: curLayers,
+          visualMode: curVisualMode,
+          isDark: curIsDark,
           zoneWidthCm: z.zw,
           zoneHeightCm: z.zh,
-          activeGuide,
+          activeGuide: curActiveGuide,
           draggingLayerId: draggingId,
-          overTrash: isOverTrash,
-          deletingLayerId,
+          overTrash: curOverTrash,
+          deletingLayerId: curDeletingId,
         });
         for (const u of missing.missingAssets) missingAssetsSet.add(u);
         for (const f of missing.missingFonts) missingFontsMap.set(f.key, f);
@@ -1336,13 +1367,6 @@ export function Continuous3DStudioGarment({
         });
       }
     });
-
-    return () => {
-      if (repaintRafRef.current !== null) {
-        cancelAnimationFrame(repaintRafRef.current);
-        repaintRafRef.current = null;
-      }
-    };
   }, [
     layers,
     visualMode,
@@ -1356,6 +1380,15 @@ export function Continuous3DStudioGarment({
     assetRevision,
     sceneReady,
   ]);
+
+  useEffect(() => {
+    return () => {
+      if (repaintRafRef.current !== null) {
+        cancelAnimationFrame(repaintRafRef.current);
+        repaintRafRef.current = null;
+      }
+    };
+  }, []);
 
   const stageBackdrop = isDark
     ? "radial-gradient(circle at 50% 42%, #FFFFF6 0%, #FFFFED 65%, #F4F4DC 100%)"

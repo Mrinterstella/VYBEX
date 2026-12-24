@@ -23,7 +23,7 @@ export const sideArtworkSchema = z.object({
   yPercent: z.number().min(0).max(1),
   widthCm: z.number().min(1).max(120),
   heightCm: z.number().min(1).max(150),
-  rotationDeg: z.number().min(-180).max(180),
+  rotationDeg: z.number().min(-180).max(360),
 });
 
 export const sideTextSchema = z.object({
@@ -37,7 +37,7 @@ export const sideTextSchema = z.object({
   letterSpacingEm: z.number().min(-0.1).max(0.5),
   xPercent: z.number().min(0).max(1),
   yPercent: z.number().min(0).max(1),
-  rotationDeg: z.number().min(-180).max(180),
+  rotationDeg: z.number().min(-180).max(360),
 });
 
 export const layerCropSchema = z.object({
@@ -58,7 +58,7 @@ export const studioLayerSchema = z.object({
   heightCm: z.number().min(1).max(150),
   defaultWidthCm: z.number().min(1).max(120).optional(),
   defaultHeightCm: z.number().min(1).max(150).optional(),
-  rotationDeg: z.number().min(-180).max(180),
+  rotationDeg: z.number().min(-180).max(360),
   visible: z.boolean(),
   locked: z.boolean(),
   flipX: z.boolean().optional(),

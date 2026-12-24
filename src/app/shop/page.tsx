@@ -27,7 +27,8 @@ export default async function ShopPage() {
   const code = business?.currencyCode ?? "INR";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div className="vx-bg-gallery min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
       <div className="mb-10 border-b border-border-light pb-8">
         <div className="font-mono text-xs uppercase tracking-[0.2em] text-ash mb-2">VYBEX Studio</div>
         <h1 className="font-display text-5xl font-bold text-obsidian">Shop All Tees</h1>
@@ -86,6 +87,7 @@ export default async function ShopPage() {
         <Link href="/bulk-orders" className="inline-flex items-center gap-2 border border-zinc-600 px-6 py-3 font-mono text-xs uppercase tracking-wider text-off-white hover:border-acid-lime hover:text-acid-lime transition-colors shrink-0">
           Bulk Orders <ArrowRight className="w-3.5 h-3.5" />
         </Link>
+      </div>
       </div>
     </div>
   );

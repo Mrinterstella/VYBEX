@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { renderPresetSvgBySlug } from "@/lib/presetCatalog50";
+import { renderPresetBackSvgBySlug, renderPresetSvgBySlug } from "@/lib/presetCatalog50";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
@@ -13,7 +13,9 @@ export async function GET(
     return NextResponse.json({ ok: false, error: "Invalid preset slug" }, { status: 404 });
   }
 
-  const svg = renderPresetSvgBySlug(slug);
+  const side = req.nextUrl.searchParams.get("side") === "back" ? "back" : "front";
+  const svg =
+    side === "back" ? renderPresetBackSvgBySlug(slug) : renderPresetSvgBySlug(slug);
   if (!svg) {
     return NextResponse.json({ ok: false, error: "Preset not found" }, { status: 404 });
   }

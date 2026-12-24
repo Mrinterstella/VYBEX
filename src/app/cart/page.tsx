@@ -13,7 +13,7 @@ export default function CartPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+      <div className="vx-bg-gallery min-h-[65vh] flex items-center justify-center px-4 py-20 text-center">
         <div className="font-mono text-sm text-ash animate-pulse">Loading cart…</div>
       </div>
     );
@@ -21,17 +21,19 @@ export default function CartPage() {
 
   if (cart.items.length === 0) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center space-y-6">
-        <ShoppingBag className="w-16 h-16 text-ash mx-auto" strokeWidth={1} />
-        <h1 className="font-display text-3xl font-bold text-obsidian">Your cart is empty</h1>
-        <p className="text-ash">Add a custom tee from the shop or open the customizer to design one.</p>
-        <div className="flex gap-4 justify-center">
-          <Link href="/shop" className="px-6 py-3 border border-obsidian font-mono text-xs uppercase tracking-wider hover:bg-obsidian hover:text-off-white">
-            Browse Shop
-          </Link>
-          <Link href="/customizer" className="inline-flex items-center gap-2 px-6 py-3 bg-obsidian text-acid-lime font-mono text-xs uppercase tracking-wider hover:bg-charcoal">
-            <Sparkles className="w-4 h-4" /> Open Customizer
-          </Link>
+      <div className="vx-bg-gallery min-h-[65vh] flex items-center justify-center px-4 py-20">
+        <div className="max-w-lg w-full bg-white border border-border-light rounded-2xl p-10 text-center space-y-6 shadow-editorial">
+          <ShoppingBag className="w-16 h-16 text-ash mx-auto" strokeWidth={1} />
+          <h1 className="font-display text-3xl font-bold text-obsidian">Your cart is empty</h1>
+          <p className="text-ash">Add a custom tee from the shop or open the customizer to design one.</p>
+          <div className="flex flex-wrap gap-4 justify-center">
+            <Link href="/shop" className="px-6 py-3 border border-obsidian font-mono text-xs uppercase tracking-wider hover:bg-obsidian hover:text-off-white">
+              Browse Shop
+            </Link>
+            <Link href="/customizer" className="inline-flex items-center gap-2 px-6 py-3 bg-obsidian text-acid-lime font-mono text-xs uppercase tracking-wider hover:bg-charcoal">
+              <Sparkles className="w-4 h-4" /> Open Customizer
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -50,7 +52,8 @@ export default function CartPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="vx-bg-gallery min-h-screen">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <h1 className="font-display text-4xl font-bold text-obsidian mb-8">Shopping Bag</h1>
 
       <Cart3DCarousel
@@ -118,6 +121,9 @@ export default function CartPage() {
                     )}
                     {item.customConfig.front.text.enabled && (
                       <span className="border border-obsidian text-obsidian text-[10px] font-mono px-1.5 py-0.5">FRONT TEXT</span>
+                    )}
+                    {item.customConfig.back.text.enabled && (
+                      <span className="border border-obsidian text-obsidian text-[10px] font-mono px-1.5 py-0.5">BACK TEXT</span>
                     )}
                     {item.customConfig.leftSleeve &&
                       (item.customConfig.leftSleeve.artwork.sourceType !== "none" ||
@@ -224,6 +230,7 @@ export default function CartPage() {
             ))}
           </div>
         </aside>
+      </div>
       </div>
     </div>
   );

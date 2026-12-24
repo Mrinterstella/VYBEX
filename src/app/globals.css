@@ -44,23 +44,17 @@
     color: #FFFFED;
   }
 
-  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border) {
-    border-radius: 9999px !important;
-    transition:
-      scale 140ms ease,
-      translate 140ms ease;
+  /* Unified StarBorder-aligned interaction feedback without forcing pill shapes or aggressive scaling */
+  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border) {
+    transition: transform 120ms ease;
   }
 
-  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border):hover:not(:disabled) {
-    scale: 1.05;
-  }
-
-  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border):active:not(:disabled) {
-    scale: 1.03;
+  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border):active:not(:disabled) {
+    transform: scale(0.985);
   }
 
   :where(button, [role="button"], a[class*="px-"][class*="py-"]):focus-visible {
-    outline: 2px solid #7FD1C2;
+    outline: 2px solid #C8FF00;
     outline-offset: 2px;
   }
 }

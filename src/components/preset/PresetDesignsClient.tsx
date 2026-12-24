@@ -33,6 +33,7 @@ export interface PresetDesignItem {
   category: string;
   description: string;
   filePath: string;
+  backFilePath?: string;
   defaultWidthCm: number;
   defaultHeightCm: number;
   tags: string;
@@ -138,9 +139,9 @@ function SharePopover({
       <button
         type="button"
         onClick={handleCopy}
-        className="no-pill w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC]"
+        className="no-pill w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
       >
-        <Copy className="w-3.5 h-3.5 text-[#FF9FFC]" />
+        <Copy className="w-3.5 h-3.5 text-[#C8FF00]" />
         <span>Copy link</span>
       </button>
 
@@ -211,6 +212,7 @@ export function PresetDesignsClient({
   const PAGE_SIZE = 12;
   const [selectedFit, setSelectedFit] = useState<"regular" | "oversized">("oversized");
   const [activeColorTab, setActiveColorTab] = useState<"all" | "black" | "white">("all");
+  const [flippedIds, setFlippedIds] = useState<Set<string>>(new Set());
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
@@ -316,7 +318,22 @@ export function PresetDesignsClient({
           rotationDeg: 0,
         },
       ],
-      back: [],
+      back: design.backFilePath
+        ? [
+            {
+              id: `preset_${design.id}_back`,
+              kind: "design",
+              surface: "back",
+              name: `${design.title} (Back)`,
+              src: design.backFilePath,
+              widthCm: Math.min(26, design.defaultWidthCm || 22),
+              heightCm: Math.min(34, Math.round((design.defaultWidthCm || 22) * 1.22 * 10) / 10),
+              xPercent: 0.5,
+              yPercent: 0.36,
+              rotationDeg: 0,
+            },
+          ]
+        : [],
     });
 
     if (res.saved) {
@@ -390,7 +407,7 @@ export function PresetDesignsClient({
     <ClickSpark
       ref={sparkRef}
       style={{ height: "auto", minHeight: "100%" }}
-      sparkColor={["#5227FF", "#FF9FFC", "#FFFFFF"]}
+      sparkColor={["#C8FF00", "#7FD1C2", "#FFFFFF"]}
       shape="star"
       sparkCount={10}
       sparkRadius={34}
@@ -443,7 +460,7 @@ export function PresetDesignsClient({
                   href={`/customizer?product=${encodeURIComponent(featuredProductSlug)}&fit=${selectedFit}`}
                   theme="dark"
                   color="#FF9FFC"
-                  trailColor="#5227FF"
+                  trailColor="#FF9FFC"
                   duration={4}
                   thickness={1.5}
                   radius={12}
@@ -554,7 +571,7 @@ export function PresetDesignsClient({
                         />
                       </button>
 
-                      {/* T-Shirt Silhouette with Graphic on Chest */}
+                      {/* T-Shirt Silhouette with Graphic on Chest / Back */}
                       <div className="relative w-[82%] max-w-[240px] aspect-[220/240] flex items-center justify-center">
                         <svg viewBox="0 0 220 240" className="w-full h-full drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)]">
                           <path
@@ -564,7 +581,11 @@ export function PresetDesignsClient({
                             strokeWidth="2.5"
                           />
                           <path
-                            d="M84 22 Q110 42 136 22"
+                            d={
+                              flippedIds.has(d.id)
+                                ? "M84 22 Q110 28 136 22"
+                                : "M84 22 Q110 42 136 22"
+                            }
                             fill="none"
                             stroke={isWhiteTee ? "#CBD5E1" : "#2d2d37"}
                             strokeWidth="3"
@@ -572,13 +593,54 @@ export function PresetDesignsClient({
                         </svg>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={d.filePath}
-                          alt={d.title}
+                          src={
+                            flippedIds.has(d.id) && d.backFilePath
+                              ? d.backFilePath
+                              : d.filePath
+                          }
+                          alt={
+                            flippedIds.has(d.id) && d.backFilePath
+                              ? `${d.title} back artwork`
+                              : d.title
+                          }
                           loading="lazy"
                           decoding="async"
-                          className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[39%] h-[39%] object-contain pointer-events-none"
+                          className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none ${
+                            flippedIds.has(d.id) && d.backFilePath
+                              ? "top-[46%] w-[44%] h-[48%]"
+                              : "top-[42%] w-[39%] h-[39%]"
+                          }`}
                         />
                       </div>
+
+                      {d.backFilePath && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFlippedIds((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(d.id)) next.delete(d.id);
+                              else next.add(d.id);
+                              return next;
+                            });
+                          }}
+                          aria-label={
+                            flippedIds.has(d.id)
+                              ? `Show front of ${d.title}`
+                              : `Show back of ${d.title}`
+                          }
+                          className={`no-pill absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full font-mono text-[9.5px] font-bold uppercase tracking-wider border transition-colors ${
+                            flippedIds.has(d.id)
+                              ? "bg-[#111318] text-[#C8FF00] border-[#111318]"
+                              : isWhiteTee
+                                ? "bg-[#1A315E] text-[#E2E8F0] border-[#314E87] hover:bg-[#111318]"
+                                : "bg-[#F2F2D8] text-[#1F1A14] border-[#D8D8B4] hover:bg-[#111318] hover:text-white"
+                          }`}
+                        >
+                          {flippedIds.has(d.id) ? "Back · Flip" : "Front · Flip"}
+                        </button>
+                      )}
                     </div>
 
                     <div className="font-mono text-[10px] uppercase tracking-wide text-[#4B5563]">
@@ -599,7 +661,7 @@ export function PresetDesignsClient({
                       href={buildCustomizeHref(d)}
                       theme="dark"
                       color="#FF9FFC"
-                      trailColor="#5227FF"
+                      trailColor="#FF9FFC"
                       duration={4}
                       thickness={1.5}
                       radius={12}
@@ -683,12 +745,12 @@ export function PresetDesignsClient({
             aria-live="polite"
             className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] flex items-center gap-3 rounded-full border border-white/20 bg-[#14141d]/98 px-4 py-2.5 text-xs font-mono text-[#f5f5f5] shadow-[0_18px_50px_-10px_rgba(0,0,0,0.85)]"
           >
-            <Check className="w-3.5 h-3.5 text-[#FF9FFC] shrink-0" />
+            <Check className="w-3.5 h-3.5 text-[#C8FF00] shrink-0" />
             <span>{toast.message}</span>
             {toast.showViewLink && (
               <Link
                 href="/my-closet?tab=saved"
-                className="font-bold text-[#FF9FFC] underline underline-offset-2 hover:text-white"
+                className="font-bold text-[#C8FF00] underline underline-offset-2 hover:text-white"
               >
                 View
               </Link>

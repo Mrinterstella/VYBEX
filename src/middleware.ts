@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_COOKIE_NAME, verifyAdminJwt } from "@/lib/jwt";
+import { ADMIN_COOKIE_NAME, verifyAdminJwtEdge } from "@/lib/jwt-edge";
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -20,7 +20,7 @@ export async function middleware(req: NextRequest) {
   }
 
   const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
-  const session = token ? await verifyAdminJwt(token) : null;
+  const session = token ? await verifyAdminJwtEdge(token) : null;
 
   if (!session) {
     if (isAdminApi) {

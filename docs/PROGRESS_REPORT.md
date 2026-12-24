@@ -34,11 +34,40 @@
 - [vitest.config.ts](file:///c:/Users/akhil/Downloads/Untitled%20Project/vybex/vitest.config.ts) & unit tests in `tests/unit/` (`pricing.test.ts`, `dtf.test.ts`, `auth.test.ts`, `validators.test.ts`, `storage.test.ts`).
 - [playwright.config.ts](file:///c:/Users/akhil/Downloads/Untitled%20Project/vybex/playwright.config.ts) & E2E tests in `tests/e2e/` (`storefront.spec.ts`, `admin.spec.ts`).
 
+## Autonomous Bug Fix & Improvement Pass
+
+### Fixed & Implemented
+- **Validation (`src/lib/validators.ts`):** Expanded `rotationDeg` bounds from `-180..180` to `-180..360` across `sideArtworkSchema`, `sideTextSchema`, and `studioLayerSchema` to match the 3D editor's `0..359` normalization.
+- **Cart Sync & In-Place Editing (`src/app/api/cart/route.ts`, `src/components/CartProvider.tsx`, `src/components/CustomizerCanvas.tsx`, `src/app/cart/page.tsx`):**
+  - Merged duplicate `(productId, variantId, customConfigJson)` items in `POST /api/cart` with stock checks so DB and client quantities stay synchronized.
+  - Added `updateItem` calling `PATCH /api/cart` in place instead of deleting before re-adding when editing a bag item.
+  - Removed silent `{ ok: true }` fallback on failed server cart mutations so errors surface honestly.
+  - Fixed `GET /api/cart` fallback shape parsing (`productName`, `colorCode`, `fitCode`, `sizeCode`) in `CustomizerCanvas.tsx`.
+  - Added the missing `BACK TEXT` badge on `src/app/cart/page.tsx`.
+- **3D Studio Stability & UX (`src/components/three/Continuous3DStudioGarment.tsx`, `src/components/CustomizerCanvas.tsx`):**
+  - Eliminated full WebGL scene teardown/recreation when switching `fitCode` (`regular` ↔ `oversized`); scale now updates live.
+  - Coalesced decal texture repaints via refs instead of canceling pending `requestAnimationFrame` callbacks during fast sticker drags.
+  - Stabilized `frontZoneSize`, `backZoneSize`, `handleSelectLayerStable`, and `handleDeleteLayerStable`.
+  - Fixed text colour popover height/overflow bounds so it never clips off-screen.
+  - Added a 4-step workflow bar (`1. Design` → `2. Customize` → `3. Fit & Size` → `4. Review`), **180° flip button**, and **fullscreen studio toggle** (`Escape` to exit), preserving `#FFFFED`/`#E4E4C7` (black tee stage) and `#0F1E3D`/`#1E3A6D` (white tee stage).
+  - Updated autosave dependencies to include `rightsDeclared` and persist `previewFrontUrl`/`previewBackUrl` thumbnails.
+- **Coordinated Preset Front & Back Artwork (`src/lib/presetCatalog50.ts`, `src/app/api/presets/[slug]/route.ts`, `src/components/CustomizerCanvas.tsx`):**
+  - Preserved all 50 existing front designs and added coordinated back SVG artwork (`?side=back`) matching each preset's motif, accent, color, and series code.
+  - Seeded coordinated back artwork onto the back surface automatically when loading a preset via `?design=`.
+- **Header & Design-System Polish (`src/components/Navbar.tsx`, `src/app/layout.tsx`, `src/components/preset/PresetDesignsClient.tsx`):**
+  - Replaced pink accents (`#FF9FFC`) with crisp Acid Lime (`#C8FF00`) and mint (`#7FD1C2`) across the header, skip-link focus ring, preset cards, sparkles, and toasts. No Sign Up button added.
+  - Added interactive `Front · Flip` / `Back · Flip` preview toggle on every preset card in `PresetDesignsClient.tsx`, and included coordinated back layers when saving presets to My Closet.
+- **Regression Tests (`tests/unit/validators.test.ts`):**
+  - Added tests for `rotationDeg` (`-180..360` accepted, `-181`/`361` rejected) and all 50 presets having front & coordinated back SVGs.
+- **Documentation (`docs/DATABASE.md`, `docs/PROGRESS_REPORT.md`):**
+  - Documented `Customer`, `SavedDesign`, and `SavedDesignVersion` models and latest studio changes.
+
 ## Terminal Execution Status (Blocked)
 
-- **Attempted check:** `node --version` via `run_command` failed with `Command failed to run: Access is denied..` (Antigravity `exebox` PTY launcher error).
+- **Attempted check:** `run_command` failed with `Command failed to run: Access is denied..` in both sandboxed and unsandboxed modes.
 - **Not Executed Yet (Requires Working Terminal):**
   - `npm install`
   - `npx prisma generate`, `npx prisma migrate dev --name init`, `npm run db:seed`
   - `npm run typecheck`, `npm run lint`, `npm run build`
   - `npm test` (Vitest) and `npm run test:e2e` (Playwright)
+  - `git commit` and `git push`

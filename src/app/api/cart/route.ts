@@ -156,22 +156,56 @@ export async function POST(req: NextRequest) {
 
     const hasFront = sideHasPrintContent(normalizedConfig.front);
     const hasBack = sideHasPrintContent(normalizedConfig.back);
+    const normalizedConfigJson = JSON.stringify(normalizedConfig);
 
-    const createdItem = await prisma.cartItem.create({
-      data: {
+    // Merge duplicate product + variant + identical customization instead of creating redundant rows
+    const existingItems = await prisma.cartItem.findMany({
+      where: {
         cartId: cart.id,
         productId: variant.productId,
         variantId: variant.id,
-        quantity: parsed.quantity,
-        customConfigJson: JSON.stringify(normalizedConfig),
-        frontPreviewDataUrl: hasFront ? (parsed.frontPreviewDataUrl ?? null) : null,
-        backPreviewDataUrl: hasBack ? (parsed.backPreviewDataUrl ?? null) : null,
-        rightsDeclared: normalizedConfig.rightsDeclared,
       },
     });
+    const duplicate = existingItems.find((row) => row.customConfigJson === normalizedConfigJson);
+
+    let savedItemId: string;
+    if (duplicate) {
+      const nextQty = Math.min(200, duplicate.quantity + parsed.quantity);
+      if (variant.stockQty < nextQty) {
+        return jsonError("Requested quantity exceeds available stock.", 400);
+      }
+      const updated = await prisma.cartItem.update({
+        where: { id: duplicate.id },
+        data: {
+          quantity: nextQty,
+          frontPreviewDataUrl: hasFront
+            ? (parsed.frontPreviewDataUrl ?? duplicate.frontPreviewDataUrl)
+            : null,
+          backPreviewDataUrl: hasBack
+            ? (parsed.backPreviewDataUrl ?? duplicate.backPreviewDataUrl)
+            : null,
+          rightsDeclared: normalizedConfig.rightsDeclared,
+        },
+      });
+      savedItemId = updated.id;
+    } else {
+      const createdItem = await prisma.cartItem.create({
+        data: {
+          cartId: cart.id,
+          productId: variant.productId,
+          variantId: variant.id,
+          quantity: parsed.quantity,
+          customConfigJson: normalizedConfigJson,
+          frontPreviewDataUrl: hasFront ? (parsed.frontPreviewDataUrl ?? null) : null,
+          backPreviewDataUrl: hasBack ? (parsed.backPreviewDataUrl ?? null) : null,
+          rightsDeclared: normalizedConfig.rightsDeclared,
+        },
+      });
+      savedItemId = createdItem.id;
+    }
 
     const payload = await buildCartResponse(token);
-    const res = jsonOk({ ...payload, createdItemId: createdItem.id }, 201);
+    const res = jsonOk({ ...payload, createdItemId: savedItemId }, 201);
     res.cookies.set(CART_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",

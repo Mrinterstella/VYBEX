@@ -84,12 +84,31 @@ export interface AddToBagResult {
   itemCount: number;
 }
 
+export interface UpdateBagItemInput {
+  itemId: string;
+  variantId?: string;
+  quantity: number;
+  customConfig?: TShirtCustomConfig;
+  frontPreviewDataUrl?: string | null;
+  backPreviewDataUrl?: string | null;
+  thumbnailDataUrl?: string | null;
+  colorCode?: string;
+  colorName?: string;
+  fitCode?: string;
+  fitName?: string;
+  sizeCode?: string;
+  sku?: string;
+  unitPriceMinor?: number;
+  rightsDeclared?: boolean;
+}
+
 interface CartContextValue {
   cart: CartState;
   loading: boolean;
   lastAddedAt: number;
   refreshCart: (forceServer?: boolean) => Promise<void>;
   addToBag: (input: AddToBagInput) => Promise<AddToBagResult>;
+  updateItem: (input: UpdateBagItemInput) => Promise<AddToBagResult>;
   updateQuantity: (itemId: string, quantity: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
   clearCart: () => Promise<void>;
@@ -314,6 +333,7 @@ const CartContext = createContext<CartContextValue>({
   lastAddedAt: 0,
   refreshCart: async () => {},
   addToBag: async () => ({ ok: false, error: "Bag not initialized.", itemCount: 0 }),
+  updateItem: async () => ({ ok: false, error: "Bag not initialized.", itemCount: 0 }),
   updateQuantity: async () => {},
   removeItem: async () => {},
   clearCart: async () => {},
@@ -480,39 +500,113 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         });
         const json = await res.json().catch(() => null);
 
-        if (res.status >= 400 && res.status < 500) {
+        if (!res.ok || !json?.ok || !json.data || !Array.isArray(json.data.items)) {
           return {
             ok: false,
-            error: json?.error || "Could not add this item to your bag.",
+            error: json?.error || "Could not add this item to your bag on the server.",
             itemCount: existingItems.reduce((s, i) => s + (Number(i.quantity) || 1), 0),
           };
         }
 
-        if (res.ok && json?.ok && json.data && Array.isArray(json.data.items)) {
-          const data = json.data as CartApiPayload;
-          const nextMeta = extractMeta(data, metaRef.current);
-          const createdItemId = data.createdItemId;
-          const candidateWithServerId: CartItemView = createdItemId
-            ? { ...candidate, id: createdItemId, serverItemId: createdItemId }
-            : candidate;
+        const data = json.data as CartApiPayload;
+        const nextMeta = extractMeta(data, metaRef.current);
+        const createdItemId = data.createdItemId;
+        const candidateWithServerId: CartItemView = createdItemId
+          ? { ...candidate, id: createdItemId, serverItemId: createdItemId }
+          : candidate;
 
-          const previewPool = upsertLocal(candidateWithServerId);
-          const merged =
-            data.items.length > 0
-              ? mergeServerItemsWithLocal(data.items, previewPool)
-              : previewPool;
+        const previewPool = upsertLocal(candidateWithServerId);
+        const merged = mergeServerItemsWithLocal(data.items, previewPool);
 
-          const nextState = commitLocal(merged, nextMeta);
-          setLastAddedAt(Date.now());
-          return { ok: true, itemCount: nextState.itemCount };
-        }
+        const nextState = commitLocal(merged, nextMeta);
+        setLastAddedAt(Date.now());
+        return { ok: true, itemCount: nextState.itemCount };
       } catch {
-        // Fall back to local bag on transient network failure
+        return {
+          ok: false,
+          error: "Network error while saving to your bag. Please try again.",
+          itemCount: existingItems.reduce((s, i) => s + (Number(i.quantity) || 1), 0),
+        };
       }
+    },
+    [commitLocal]
+  );
 
-      const nextState = commitLocal(upsertLocal(candidate));
-      setLastAddedAt(Date.now());
-      return { ok: true, itemCount: nextState.itemCount };
+  const updateItem = useCallback(
+    async (input: UpdateBagItemInput): Promise<AddToBagResult> => {
+      const currentItems = readStoredItems();
+      const target = currentItems.find(
+        (item) => item.id === input.itemId || item.serverItemId === input.itemId
+      );
+      const apiItemId = target?.serverItemId ?? target?.id ?? input.itemId;
+      const clampedQty = Math.max(1, Math.min(200, Math.round(Number(input.quantity) || 1)));
+
+      try {
+        const res = await fetch("/api/cart", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            itemId: apiItemId,
+            quantity: clampedQty,
+            ...(input.variantId ? { variantId: input.variantId } : {}),
+            ...(input.customConfig ? { customConfig: input.customConfig } : {}),
+            ...(input.frontPreviewDataUrl !== undefined
+              ? { frontPreviewDataUrl: input.frontPreviewDataUrl }
+              : {}),
+            ...(input.backPreviewDataUrl !== undefined
+              ? { backPreviewDataUrl: input.backPreviewDataUrl }
+              : {}),
+          }),
+        });
+        const json = await res.json().catch(() => null);
+
+        if (!res.ok || !json?.ok || !json.data || !Array.isArray(json.data.items)) {
+          return {
+            ok: false,
+            error: json?.error || "Could not update this item in your bag.",
+            itemCount: currentItems.reduce((s, i) => s + (Number(i.quantity) || 1), 0),
+          };
+        }
+
+        const data = json.data as CartApiPayload;
+        const nextMeta = extractMeta(data, metaRef.current);
+        const patchedLocal = currentItems.map((item) => {
+          if (item.id !== input.itemId && item.serverItemId !== input.itemId) return item;
+          return {
+            ...item,
+            quantity: clampedQty,
+            ...(input.variantId ? { variantId: input.variantId } : {}),
+            ...(input.sku ? { sku: input.sku } : {}),
+            ...(input.colorCode ? { colorCode: input.colorCode } : {}),
+            ...(input.colorName ? { colorName: input.colorName } : {}),
+            ...(input.fitCode ? { fitCode: input.fitCode } : {}),
+            ...(input.fitName ? { fitName: input.fitName } : {}),
+            ...(input.sizeCode ? { sizeCode: input.sizeCode } : {}),
+            ...(input.unitPriceMinor !== undefined ? { unitPriceMinor: input.unitPriceMinor } : {}),
+            ...(input.customConfig ? { customConfig: input.customConfig } : {}),
+            ...(input.rightsDeclared !== undefined ? { rightsDeclared: input.rightsDeclared } : {}),
+            ...(input.frontPreviewDataUrl !== undefined
+              ? { frontPreviewDataUrl: input.frontPreviewDataUrl }
+              : {}),
+            ...(input.backPreviewDataUrl !== undefined
+              ? { backPreviewDataUrl: input.backPreviewDataUrl }
+              : {}),
+            ...(input.thumbnailDataUrl !== undefined
+              ? { thumbnailDataUrl: input.thumbnailDataUrl }
+              : {}),
+          };
+        });
+        const merged = mergeServerItemsWithLocal(data.items, patchedLocal);
+        const nextState = commitLocal(merged, nextMeta);
+        setLastAddedAt(Date.now());
+        return { ok: true, itemCount: nextState.itemCount };
+      } catch {
+        return {
+          ok: false,
+          error: "Network error while updating your bag item. Please try again.",
+          itemCount: currentItems.reduce((s, i) => s + (Number(i.quantity) || 1), 0),
+        };
+      }
     },
     [commitLocal]
   );
@@ -601,6 +695,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         lastAddedAt,
         refreshCart,
         addToBag,
+        updateItem,
         updateQuantity,
         removeItem,
         clearCart,

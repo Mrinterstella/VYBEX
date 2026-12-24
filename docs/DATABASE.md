@@ -24,6 +24,10 @@ All relational models live in `prisma/schema.prisma`. String-based enum constant
 - **DTF Production & Quality Control**
   - `ProductionJob`: One per customized `OrderItem` (front and/or back). Stores QC status (`PENDING_REVIEW`, `APPROVED`, `NEEDS_REVISION`, `REJECTED`, `EXPORTED_FOR_PRINT`), computed `effectiveDpi`, `dpiStatus`, `transparencyWarning`, `contrastWarning`, `physicalWidthCm`, `physicalHeightCm`, `productionFilePath`, `rollBatchNote`, and reviewer notes.
   - `ProductionSetting`: Singleton row configuring `dtfRollWidthCm`, `rollMarginCm`, `maxSinglePrintHeightCm`, `targetPrintDpi`, `minAcceptableDpi`, `recommendedDpi`, `mirrorOutputForFilm`, `unitCostPerSqCmMinor`, `blankGarmentCostMinor`, `heatPressNotes`, `settingsArePlaceholder`.
+- **Customer Accounts, My Closet & Version History**
+  - `Customer`: Optional storefront customer accounts (`email`, `name`, `passwordHash`, `active`, `lastLoginAt`).
+  - `SavedDesign`: Persists customer or guest closet designs (`customerId`, `guestToken`, `shareToken`, `shareEnabled`, `name`, `category`: `DRAFT` | `COMPLETED`, `isFavorite`, `productId`, `productSlug`, `colorCode`, `fitCode`, `sizeCode`, `customConfigJson`, `previewFrontUrl`, `previewBackUrl`, `activeVersionNum`, `lastEditedAt`).
+  - `SavedDesignVersion`: Immutable named snapshots tied to `SavedDesign` (`versionNumber`, `label`, `colorCode`, `fitCode`, `sizeCode`, `customConfigJson`) enabling restore, rename, and delete.
 - **Enquiries, Settings, Auth & Audit**
   - `CustomerEnquiry`: Persistent contact & bulk order submissions (`type`: `CONTACT` | `BULK`, status tracking, admin notes).
   - `BusinessSetting`: Singleton row for brand name, legal business name, GST/tax ID placeholder, WhatsApp phone number, support email, address, currency (`INR` default / configurable), shipping flat fee & free-shipping threshold, and `paymentGatewayEnabled`.

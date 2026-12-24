@@ -100,27 +100,29 @@ export function CompareDesignsClient() {
 
   if (items.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <GitCompare className="w-10 h-10 mx-auto text-steel" />
-        <h1 className="font-display text-3xl font-bold text-obsidian">
-          No Saved Designs to Compare Yet
-        </h1>
-        <p className="text-sm text-ash">
-          Create or autosave two designs in the 3D Studio to compare versions, colourways, and artwork alignment side-by-side.
-        </p>
-        <div className="flex justify-center gap-3">
-          <Link
-            href="/customizer"
-            className="px-6 py-3 rounded-xl bg-obsidian text-pearl font-mono text-xs uppercase font-bold"
-          >
-            Open 3D Studio
-          </Link>
-          <Link
-            href="/my-closet"
-            className="px-6 py-3 rounded-xl border border-obsidian text-obsidian font-mono text-xs uppercase"
-          >
-            My Closet
-          </Link>
+      <div className="min-h-[65vh] vx-bg-gallery flex items-center justify-center px-4 py-16">
+        <div className="max-w-xl w-full bg-white border border-border-light rounded-2xl p-10 text-center space-y-4 shadow-editorial">
+          <GitCompare className="w-10 h-10 mx-auto text-steel" />
+          <h1 className="font-display text-3xl font-bold text-obsidian">
+            No Saved Designs to Compare Yet
+          </h1>
+          <p className="text-sm text-ash">
+            Create or autosave two designs in the 3D Studio to compare versions, colourways, and artwork alignment side-by-side.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              href="/customizer"
+              className="px-6 py-3 rounded-xl bg-obsidian text-pearl font-mono text-xs uppercase font-bold"
+            >
+              Open 3D Studio
+            </Link>
+            <Link
+              href="/my-closet"
+              className="px-6 py-3 rounded-xl border border-obsidian text-obsidian font-mono text-xs uppercase"
+            >
+              My Closet
+            </Link>
+          </div>
         </div>
       </div>
     );

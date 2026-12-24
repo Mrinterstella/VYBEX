@@ -125,7 +125,7 @@ export function Navbar() {
         {pendingHref && (
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF9FFC] via-white to-[#5227FF] animate-pulse"
+            className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#C8FF00] via-white to-[#7FD1C2] animate-pulse"
           />
         )}
         <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 min-h-16 flex items-center justify-between gap-3 py-1">
@@ -135,7 +135,7 @@ export function Navbar() {
             className="font-display text-2xl font-bold tracking-tighter text-[#f5f5f5] flex items-center gap-2 group shrink-0"
           >
             <span>VYBEX</span>
-            <span className="inline-block w-2 h-2 bg-[#FF9FFC] group-hover:bg-[#5227FF] transition-colors" />
+            <span className="inline-block w-2 h-2 bg-[#C8FF00] group-hover:bg-[#7FD1C2] transition-colors" />
           </Link>
 
           {/* Desktop & Tablet (>=700px): Dashboard · Custom · Preset Designs */}
@@ -177,7 +177,7 @@ export function Navbar() {
               href="/my-closet?tab=liked"
               aria-label={`Liked items (${likedCount})`}
               title="Liked items"
-              className={`no-pill relative inline-flex h-10 w-10 items-center justify-center rounded-full border transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC] ${
+              className={`no-pill relative inline-flex h-10 w-10 items-center justify-center rounded-full border transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00] ${
                 pathname === "/my-closet"
                   ? "border-white/25 bg-[#1c1c1e] text-[#f5f5f5]"
                   : "border-white/15 bg-[#1c1c1e] text-[#f5f5f5] hover:border-white/40"
@@ -269,7 +269,7 @@ export function Navbar() {
                   bagDragOver
                     ? "border-acid-lime ring-2 ring-acid-lime scale-105"
                     : bagJustBounced || badgeBump
-                      ? "animate-bag-bounce border-[#FF9FFC]"
+                      ? "animate-bag-bounce border-[#C8FF00]"
                       : "border-white/15"
                 }`}
               >

@@ -58,21 +58,30 @@ export default function CheckoutPage() {
   } | null>(null);
 
   if (loading) {
-    return <div className="max-w-2xl mx-auto px-4 py-20 text-center font-mono text-sm text-ash animate-pulse">Loading…</div>;
+    return (
+      <div className="vx-bg-gallery min-h-[65vh] flex items-center justify-center px-4 py-20 text-center font-mono text-sm text-ash animate-pulse">
+        Loading…
+      </div>
+    );
   }
 
   if (cart.items.length === 0 && !orderResult) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="font-display text-3xl font-bold">Cart is empty</h1>
-        <Link href="/shop" className="inline-block px-6 py-3 border border-obsidian font-mono text-xs uppercase">Back to Shop</Link>
+      <div className="vx-bg-gallery min-h-[65vh] flex items-center justify-center px-4 py-20">
+        <div className="max-w-md w-full bg-white border border-border-light rounded-2xl p-10 text-center space-y-4 shadow-editorial">
+          <h1 className="font-display text-3xl font-bold text-obsidian">Cart is empty</h1>
+          <Link href="/shop" className="inline-block px-6 py-3 border border-obsidian font-mono text-xs uppercase hover:bg-obsidian hover:text-pearl">
+            Back to Shop
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (orderResult) {
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
+      <div className="vx-bg-gallery min-h-screen py-14 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mx-auto space-y-8">
         <div className="bg-acid-lime p-8 space-y-4">
           <div className="flex items-center gap-3">
             <Check className="w-8 h-8 text-obsidian" />
@@ -117,6 +126,7 @@ export default function CheckoutPage() {
             Continue Shopping
           </Link>
         </div>
+        </div>
       </div>
     );
   }
@@ -146,7 +156,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="vx-bg-gallery min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto">
       <h1 className="font-display text-4xl font-bold text-obsidian mb-8">Checkout</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
@@ -215,6 +226,7 @@ export default function CheckoutPage() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

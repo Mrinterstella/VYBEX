@@ -21,8 +21,11 @@ import {
   Layers,
   Lock,
   Magnet,
+  Maximize2,
+  Minimize2,
   Plus,
   Redo2,
+  RotateCcw,
   Share2,
   ShoppingBag,
   Sparkles,
@@ -267,7 +270,7 @@ export default function CustomizerCanvas({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { cart, addToBag, removeItem } = useCart();
+  const { cart, addToBag, updateItem } = useCart();
   const { triggerPutInBag, isAnimating } = usePutInBag();
   const stageRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -345,6 +348,7 @@ export default function CustomizerCanvas({
   const activeSide: "front" | "back" = studioView;
   const [visualMode, setVisualMode] = useState<GarmentVisualMode>("realistic");
   const [showCompareModal, setShowCompareModal] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Multi-layer state + Undo/Redo stacks
   const [layers, setLayers] = useState<StudioLayerItem[]>([]);
@@ -519,12 +523,13 @@ export default function CustomizerCanvas({
           const target = items.find((it: { id: string }) => it.id === editCartParam);
           if (!target) return;
           setEditingCartItemId(target.id);
-          setDesignTitle(`${target.product?.name || "Bag Item"} (Edited)`);
+          setDesignTitle(`${target.productName || target.product?.name || "Bag Item"} (Edited)`);
           if (target.productId) setSelectedProductId(target.productId);
-          setColorCode(normalizeTeeColorCode(target.variant?.color?.code));
-          const fc = String(target.variant?.fit?.code || "").toLowerCase();
+          setColorCode(normalizeTeeColorCode(target.colorCode ?? target.variant?.color?.code));
+          const fc = String(target.fitCode ?? target.variant?.fit?.code ?? "").toLowerCase();
           setFitCode(fc.includes("over") ? "oversized" : "regular");
-          if (target.variant?.size?.code) setSizeCode(target.variant.size.code);
+          const sc = target.sizeCode ?? target.variant?.size?.code;
+          if (sc) setSizeCode(sc);
           if (target.quantity) setQuantity(target.quantity);
           if (target.customConfig) {
             setRightsDeclared(Boolean(target.customConfig.rightsDeclared));
@@ -583,7 +588,7 @@ export default function CustomizerCanvas({
     if (!colorTriggerRef.current || typeof window === "undefined") return;
     const rect = colorTriggerRef.current.getBoundingClientRect();
     const popW = Math.min(248, window.innerWidth - 20);
-    const popH = 192;
+    const popH = 236;
     const pad = 10;
     let left = rect.right - popW;
     if (left < pad) left = Math.max(pad, Math.min(window.innerWidth - popW - pad, rect.left));
@@ -594,6 +599,16 @@ export default function CustomizerCanvas({
     }
     setColorPopoverPos({ top, left });
   }, []);
+
+  // Exit fullscreen studio on Escape
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isFullscreen]);
 
   // Close text color popover on Escape, outside click, and reposition on resize/scroll
   useEffect(() => {
@@ -704,30 +719,52 @@ export default function CustomizerCanvas({
                 setColorCode(matchedDesign.teeColor);
               }
             }
-            setLayers((prev) =>
-              prev.length > 0
-                ? prev
-                : [
-                    {
-                      id,
-                      name: matchedDesign.title,
-                      kind: "design",
-                      surface: "front",
-                      xPercent: 0.5,
-                      yPercent: 0.44,
-                      widthCm: w,
-                      heightCm: h,
-                      defaultWidthCm: w,
-                      defaultHeightCm: h,
-                      rotationDeg: 0,
-                      visible: true,
-                      locked: false,
-                      src: matchedDesign.filePath,
-                      designSlug: matchedDesign.slug,
-                      hasAlpha: true,
-                    },
-                  ]
-            );
+            setLayers((prev) => {
+              if (prev.length > 0) return prev;
+              const seeded: StudioLayerItem[] = [
+                {
+                  id,
+                  name: matchedDesign.title,
+                  kind: "design",
+                  surface: "front",
+                  xPercent: 0.5,
+                  yPercent: 0.44,
+                  widthCm: w,
+                  heightCm: h,
+                  defaultWidthCm: w,
+                  defaultHeightCm: h,
+                  rotationDeg: 0,
+                  visible: true,
+                  locked: false,
+                  src: matchedDesign.filePath,
+                  designSlug: matchedDesign.slug,
+                  hasAlpha: true,
+                },
+              ];
+              if ("backFilePath" in matchedDesign && matchedDesign.backFilePath) {
+                const bw = Math.min(26, matchedDesign.defaultWidthCm || 22);
+                const bh = Math.min(34, Math.round(bw * 1.22 * 10) / 10);
+                seeded.push({
+                  id: uid("design-back"),
+                  name: `${matchedDesign.title} (Back)`,
+                  kind: "design",
+                  surface: "back",
+                  xPercent: 0.5,
+                  yPercent: 0.36,
+                  widthCm: bw,
+                  heightCm: bh,
+                  defaultWidthCm: bw,
+                  defaultHeightCm: bh,
+                  rotationDeg: 0,
+                  visible: true,
+                  locked: false,
+                  src: matchedDesign.backFilePath,
+                  designSlug: `${matchedDesign.slug}-back`,
+                  hasAlpha: true,
+                });
+              }
+              return seeded;
+            });
             setSelectedLayerId((prev) => prev || id);
           }
         }
@@ -1223,6 +1260,9 @@ export default function CustomizerCanvas({
       if (!selectedProduct) return null;
       setSaveStatus("saving");
       try {
+        const previewThumb = captureThumbRef.current?.() ?? null;
+        const previewFrontUrl = studioView === "front" ? previewThumb : undefined;
+        const previewBackUrl = studioView === "back" ? previewThumb : undefined;
         const res = await fetch("/api/designs/saved", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1237,6 +1277,8 @@ export default function CustomizerCanvas({
             fitCode,
             sizeCode,
             customConfig,
+            ...(previewFrontUrl !== undefined ? { previewFrontUrl } : {}),
+            ...(previewBackUrl !== undefined ? { previewBackUrl } : {}),
             createVersionLabel: opts?.createVersionLabel,
           }),
         });
@@ -1276,6 +1318,7 @@ export default function CustomizerCanvas({
       sizeCode,
       customConfig,
       customerSession,
+      studioView,
     ]
   );
 
@@ -1301,7 +1344,7 @@ export default function CustomizerCanvas({
     }, 1800);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layers, colorCode, fitCode, sizeCode, designTitle, designCategory, isFavorite]);
+  }, [layers, colorCode, fitCode, sizeCode, designTitle, designCategory, isFavorite, rightsDeclared]);
 
   async function handleSaveDesign() {
     const draft = buildDraft();
@@ -1377,11 +1420,8 @@ export default function CustomizerCanvas({
     setAddingToCart(true);
     try {
       const thumb = captureThumbRef.current?.() ?? null;
-      await removeItem(editingCartItemId);
-      const res = await addToBag({
-        productId: draft.productId,
-        productSlug: draft.productSlug,
-        productName: draft.productName,
+      const res = await updateItem({
+        itemId: editingCartItemId,
         variantId: draft.variantId,
         sku: draft.sku,
         colorCode: draft.colorCode,
@@ -1392,12 +1432,13 @@ export default function CustomizerCanvas({
         quantity,
         unitPriceMinor: draft.unitPriceMinor,
         customConfig,
-        thumbnailDataUrl: thumb,
+        frontPreviewDataUrl: studioView === "front" ? thumb : undefined,
+        backPreviewDataUrl: studioView === "back" ? thumb : undefined,
+        thumbnailDataUrl: thumb ?? undefined,
         rightsDeclared,
       });
       if (!res.ok) {
         setCartError(res.error || "Could not update bag item.");
-        setAddingToCart(false);
         return;
       }
       setSavedNotice("Bag item updated cleanly.");
@@ -1468,6 +1509,31 @@ export default function CustomizerCanvas({
   }
 
   const targetAngle: GarmentAnglePreset = studioView === "back" ? "back" : "front";
+
+  const frontZoneSize = useMemo(
+    () => ({ widthCm: prodSettings.frontZoneWidthCm, heightCm: prodSettings.frontZoneHeightCm }),
+    [prodSettings.frontZoneWidthCm, prodSettings.frontZoneHeightCm]
+  );
+  const backZoneSize = useMemo(
+    () => ({ widthCm: prodSettings.backZoneWidthCm, heightCm: prodSettings.backZoneHeightCm }),
+    [prodSettings.backZoneWidthCm, prodSettings.backZoneHeightCm]
+  );
+  const handleSelectLayerStable = useCallback((id: string | null) => {
+    setSelectedLayerId(id);
+  }, []);
+  const handleDeleteLayerStable = useCallback(
+    (id: string, meta?: { viaTrash?: boolean }) => {
+      removeLayer(id, Boolean(meta?.viaTrash));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedLayerId]
+  );
+  const currentStepNumber: 1 | 2 | 3 | 4 =
+    editorStep === "setup"
+      ? 3
+      : activeTab === "text" || activeTab === "layers"
+        ? 2
+        : 1;
 
   const filteredDesigns = useMemo(() => {
     const q = designFilter.trim().toLowerCase();
@@ -1568,31 +1634,56 @@ export default function CustomizerCanvas({
             </div>
           </div>
 
-          {/* Stationary 2-Screen Step Switcher — pinned in one fixed slot so buttons never jump */}
-          <div className="shrink-0 font-mono text-[11px]">
+          {/* 4-Step Studio Workflow Bar */}
+          <div className="shrink-0 font-mono text-[10px] sm:text-[11px] overflow-x-auto">
             <div className="inline-flex items-center border border-border-light bg-bone p-0.5">
-              <button
-                type="button"
-                onClick={() => setEditorStep("studio")}
-                className={`w-[148px] text-center px-3 py-1.5 uppercase transition-colors ${
-                  editorStep === "studio"
-                    ? "bg-obsidian text-pearl font-bold"
-                    : "text-ash hover:text-obsidian"
-                }`}
-              >
-                1. Edit Stickers
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditorStep("setup")}
-                className={`w-[152px] text-center px-3 py-1.5 uppercase transition-colors ${
-                  editorStep === "setup"
-                    ? "bg-obsidian text-pearl font-bold"
-                    : "text-ash hover:text-obsidian"
-                }`}
-              >
-                2. Colour &amp; Size
-              </button>
+              {(
+                [
+                  {
+                    step: 1,
+                    label: "1. Design",
+                    onClick: () => {
+                      setEditorStep("studio");
+                      if (activeTab !== "stickers" && activeTab !== "collection") {
+                        setActiveTab("stickers");
+                      }
+                    },
+                  },
+                  {
+                    step: 2,
+                    label: "2. Customize",
+                    onClick: () => {
+                      setEditorStep("studio");
+                      setActiveTab("text");
+                    },
+                  },
+                  {
+                    step: 3,
+                    label: "3. Fit & Size",
+                    onClick: () => setEditorStep("setup"),
+                  },
+                  {
+                    step: 4,
+                    label: "4. Review",
+                    onClick: () => handleReviewDesign(),
+                  },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={item.onClick}
+                  className={`px-2.5 sm:px-3 py-1.5 uppercase whitespace-nowrap transition-colors ${
+                    currentStepNumber === item.step
+                      ? "bg-obsidian text-pearl font-bold"
+                      : currentStepNumber > item.step
+                        ? "text-obsidian hover:bg-white/70"
+                        : "text-ash hover:text-obsidian"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -1937,7 +2028,13 @@ export default function CustomizerCanvas({
           /* SCREEN 2: DEDICATED FRONT & BACK STICKER EDITING WORKSPACE */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* LEFT: LARGE FULL-HEIGHT 3D GARMENT PREVIEW (7 cols) */}
-            <div className="lg:col-span-7 space-y-3 lg:sticky lg:top-20">
+            <div
+              className={
+                isFullscreen
+                  ? "fixed inset-0 z-50 bg-[#F4F5F2] p-4 sm:p-6 flex flex-col gap-3 overflow-auto"
+                  : "lg:col-span-7 space-y-3 lg:sticky lg:top-20"
+              }
+            >
               <div className="bg-white border border-border-light p-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
                   {(
@@ -1986,6 +2083,22 @@ export default function CustomizerCanvas({
                       </button>
                     ))}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setStudioView((v) => (v === "front" ? "back" : "front"))}
+                    title="Flip garment 180° between Front and Back"
+                    className="p-1.5 px-2 border border-border-light bg-bone hover:border-obsidian inline-flex items-center gap-1 font-mono text-[10px] uppercase"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> 180°
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsFullscreen((f) => !f)}
+                    title={isFullscreen ? "Exit fullscreen studio" : "Expand fullscreen studio"}
+                    className="p-1.5 border border-border-light bg-bone hover:border-obsidian"
+                  >
+                    {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                  </button>
                   <button
                     type="button"
                     onClick={handleUndo}
@@ -2087,7 +2200,13 @@ export default function CustomizerCanvas({
                   )}
                 </div>
 
-                <div className="relative h-[420px] sm:h-[500px] lg:h-[calc(100vh-250px)] min-h-[420px] w-full">
+                <div
+                  className={`relative w-full ${
+                    isFullscreen
+                      ? "h-[calc(100vh-140px)] min-h-[460px]"
+                      : "h-[420px] sm:h-[500px] lg:h-[calc(100vh-250px)] min-h-[420px]"
+                  }`}
+                >
                   <Continuous3DStudioStage
                     isDark={isDarkGarment}
                     fitCode={fitCode}
@@ -2101,15 +2220,9 @@ export default function CustomizerCanvas({
                     editable
                     interactivePlacement
                     allowedSurfaces={["front", "back"]}
-                    frontZoneSize={{
-                      widthCm: prodSettings.frontZoneWidthCm,
-                      heightCm: prodSettings.frontZoneHeightCm,
-                    }}
-                    backZoneSize={{
-                      widthCm: prodSettings.backZoneWidthCm,
-                      heightCm: prodSettings.backZoneHeightCm,
-                    }}
-                    onSelectLayer={(id) => setSelectedLayerId(id)}
+                    frontZoneSize={frontZoneSize}
+                    backZoneSize={backZoneSize}
+                    onSelectLayer={handleSelectLayerStable}
                     onMoveLayer={(layerId, surface, xPercent, yPercent) => {
                       const targetSurf: "front" | "back" = surface === "back" ? "back" : "front";
                       const sx = applySnap(xPercent, "X");
@@ -2131,7 +2244,7 @@ export default function CustomizerCanvas({
                     }}
                     onUpdateLayer={handleUpdateLayer}
                     onDuplicateLayer={duplicateLayer}
-                    onDeleteLayer={(id, meta) => removeLayer(id, Boolean(meta?.viaTrash))}
+                    onDeleteLayer={handleDeleteLayerStable}
                     onCaptureReady={handleCaptureReady}
                     onDropPayload={(surface, xPercent, yPercent, rawDesign, rawSticker) => {
                       const targetSurf: "front" | "back" = surface === "back" ? "back" : "front";
@@ -2554,6 +2667,8 @@ export default function CustomizerCanvas({
                                     left: `${colorPopoverPos.left}px`,
                                     zIndex: 9999,
                                     width: "248px",
+                                    maxHeight: "calc(100vh - 20px)",
+                                    overflowY: "auto",
                                   }}
                                   className="max-w-[calc(100vw-20px)] rounded-2xl border border-white/15 bg-[#12141A]/98 p-3 text-[#f5f5f5] shadow-[0_22px_50px_-12px_rgba(0,0,0,0.85)] space-y-2.5 backdrop-blur-xl"
                                 >

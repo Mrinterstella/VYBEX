@@ -20,7 +20,7 @@ const THEMES = {
 };
 
 const HOVERS = ['lap', 'brighten', 'reveal', 'none'];
-const BLEED = 48;
+const BLEED = 0;
 const LAP = 0.9;
 const TAU = Math.PI * 2;
 const WHITE = [255, 255, 255];
@@ -154,7 +154,7 @@ const StarBorder = ({
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
   const palette = THEMES[theme] ?? THEMES.dark;
-  const light = color ?? palette.light;
+  const light = color ?? '#ff9ffc';
   const settings = {
     light: theme === 'light',
     color: light,
@@ -209,11 +209,11 @@ const StarBorder = ({
 
     let resizePending = false;
     const applyMeasure = () => {
-      state.width = root.offsetWidth;
-      state.height = root.offsetHeight;
+      state.width = root.clientWidth;
+      state.height = root.clientHeight;
       state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round((state.width + BLEED * 2) * state.dpr));
-      canvas.height = Math.max(1, Math.round((state.height + BLEED * 2) * state.dpr));
+      canvas.width = Math.max(1, Math.round(state.width * state.dpr));
+      canvas.height = Math.max(1, Math.round(state.height * state.dpr));
     };
 
     const measure = () => {
@@ -324,6 +324,11 @@ const StarBorder = ({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (state.width < 2 || state.height < 2) return;
+      ctx.save();
+      ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      ctx.beginPath();
+      ctx.roundRect(0, 0, state.width, state.height, Math.max(0, Math.min(s.radius, state.width / 2, state.height / 2)));
+      ctx.clip();
       const offset = (BLEED + s.thickness / 2) * state.dpr;
       ctx.setTransform(state.dpr, 0, 0, state.dpr, offset, offset);
       ctx.globalCompositeOperation = s.light ? 'source-over' : 'lighter';
@@ -392,6 +397,7 @@ const StarBorder = ({
         ctx.arc(mote.x, mote.y, mote.size * (0.6 + 0.4 * left), 0, TAU);
         ctx.fill();
       });
+      ctx.restore();
     };
 
     const frame = now => {
