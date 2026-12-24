@@ -29,7 +29,7 @@ export default async function PresetDesignsPage({
     searchParams ?? Promise.resolve({} as { design?: string }),
   ]);
 
-  const designs = buildPresetCatalog50(dbDesigns);
+  const designs = buildPresetCatalog50(dbDesigns, { useApiUrls: true });
 
   return (
     <PresetDesignsClient

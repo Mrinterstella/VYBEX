@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 
 export function EnquiryForm({
@@ -12,6 +12,7 @@ export function EnquiryForm({
   heading: string;
   submitLabel: string;
 }) {
+  const idPrefix = useId();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -96,10 +97,11 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
+          <label htmlFor={`${idPrefix}-name`} className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
             Full Name *
           </label>
           <input
+            id={`${idPrefix}-name`}
             type="text"
             required
             value={name}
@@ -109,10 +111,11 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
+          <label htmlFor={`${idPrefix}-phone`} className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
             Phone / WhatsApp *
           </label>
           <input
+            id={`${idPrefix}-phone`}
             type="tel"
             required
             value={phone}
@@ -125,10 +128,11 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
+          <label htmlFor={`${idPrefix}-email`} className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
             Email *
           </label>
           <input
+            id={`${idPrefix}-email`}
             type="email"
             required
             value={email}
@@ -138,10 +142,11 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
+          <label htmlFor={`${idPrefix}-company`} className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
             Brand / Organization {type === "BULK" ? "(Optional)" : "(Optional)"}
           </label>
           <input
+            id={`${idPrefix}-company`}
             type="text"
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
@@ -153,10 +158,11 @@ export function EnquiryForm({
 
       {type === "BULK" && (
         <div>
-          <label className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
+          <label htmlFor={`${idPrefix}-qty`} className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
             Estimated Quantity (Pieces)
           </label>
           <input
+            id={`${idPrefix}-qty`}
             type="number"
             min={1}
             max={100000}
@@ -168,10 +174,11 @@ export function EnquiryForm({
       )}
 
       <div>
-        <label className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
+        <label htmlFor={`${idPrefix}-message`} className="block text-xs font-mono uppercase tracking-wider text-ash mb-1.5">
           Project Details & Print Requirements *
         </label>
         <textarea
+          id={`${idPrefix}-message`}
           required
           rows={4}
           value={message}

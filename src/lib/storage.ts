@@ -74,13 +74,113 @@ export function detectImageFormatFromMagicBytes(
   return null;
 }
 
+const DANGEROUS_SVG_TAGS = [
+  "script",
+  "foreignObject",
+  "iframe",
+  "frame",
+  "frameset",
+  "object",
+  "embed",
+  "audio",
+  "video",
+  "canvas",
+  "link",
+  "meta",
+  "base",
+  "animate",
+  "animateTransform",
+  "animateMotion",
+  "animateColor",
+  "set",
+  "mpath",
+  "feImage",
+  "handler",
+  "listener",
+];
+
+function isSafeSvgHref(rawValue: string): boolean {
+  const val = rawValue.trim().toLowerCase();
+  if (!val) return false;
+  if (val.startsWith("#")) return /^#[a-z0-9_.:-]+$/i.test(val);
+  if (/^data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=\s]+$/i.test(val)) return true;
+  return false;
+}
+
+function sanitizeSvgCssUrls(css: string): string {
+  return css
+    .replace(/@import\b[^;]*;?/gi, "")
+    .replace(/expression\s*\([^)]*\)/gi, "")
+    .replace(/behavior\s*:[^;"]*;?/gi, "")
+    .replace(/(?:javascript|vbscript)\s*:/gi, "blocked:")
+    .replace(/url\s*\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, _q: string, target: string) => {
+      return /^#[a-z0-9_.:-]+$/i.test(target.trim()) ? full : "none";
+    });
+}
+
 export function sanitizeSvgBuffer(buffer: Buffer): Buffer {
-  let svg = buffer.toString("utf8");
-  // Strip script elements, foreignObject, and inline event handlers
-  svg = svg.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-  svg = svg.replace(/<foreignObject[\s\S]*?>[\s\S]*?<\/foreignObject>/gi, "");
-  svg = svg.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-  svg = svg.replace(/javascript\s*:/gi, "blocked:");
+  let svg = buffer.toString("utf8").replace(/\u0000/g, "");
+
+  // Strip XML comments, DOCTYPE/ENTITY declarations (prevents XXE / entity expansion), and unsafe PIs
+  svg = svg.replace(/<!--[\s\S]*?-->/g, "");
+  svg = svg.replace(/<!DOCTYPE[\s\S]*?(?:\[[\s\S]*?\])?\s*>/gi, "");
+  svg = svg.replace(/<!ENTITY[\s\S]*?>/gi, "");
+  svg = svg.replace(/<\?(?!xml\s)[\s\S]*?\?>/gi, "");
+
+  // Iteratively strip dangerous tags (including namespace prefixes like svg:script) until stable
+  const tagAlt = DANGEROUS_SVG_TAGS.join("|");
+  const pairedRe = new RegExp(
+    `<(?:[a-z0-9_-]+:)?(?:${tagAlt})\\b[^>]*>[\\s\\S]*?<\\/(?:[a-z0-9_-]+:)?(?:${tagAlt})\\s*>`,
+    "gi"
+  );
+  const selfClosingOrOpenRe = new RegExp(
+    `<(?:[a-z0-9_-]+:)?(?:${tagAlt})\\b[^>]*\\/?>`,
+    "gi"
+  );
+
+  for (let pass = 0; pass < 5; pass++) {
+    const prev = svg;
+    svg = svg.replace(pairedRe, "");
+    svg = svg.replace(selfClosingOrOpenRe, "");
+    if (svg === prev) break;
+  }
+
+  // Sanitize inline <style> blocks
+  svg = svg.replace(
+    /(<(?:[a-z0-9_-]+:)?style\b[^>]*>)([\s\S]*?)(<\/(?:[a-z0-9_-]+:)?style\s*>)/gi,
+    (_m, open: string, css: string, close: string) =>
+      `${open}${sanitizeSvgCssUrls(css)}${close}`
+  );
+
+  // Strip event handler attributes (on*), formaction, and dangerous URI/CSS attribute values
+  svg = svg.replace(
+    /\s+(?:on[a-z0-9_-]+|formaction)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,
+    ""
+  );
+  svg = svg.replace(
+    /\s+(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+    (_m, d1?: string, d2?: string, d3?: string) => {
+      const value = d1 ?? d2 ?? d3 ?? "";
+      return isSafeSvgHref(value) ? ` href="${value.replace(/"/g, "&quot;")}"` : "";
+    }
+  );
+  svg = svg.replace(
+    /\s+style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+    (_m, d1?: string, d2?: string) => {
+      const value = d1 ?? d2 ?? "";
+      return ` style="${sanitizeSvgCssUrls(value).replace(/"/g, "&quot;")}"`;
+    }
+  );
+  // Neutralize external url(...) inside presentation attributes (fill, stroke, filter, clip-path, mask)
+  svg = svg.replace(/url\s*\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, _q: string, target: string) => {
+    return /^#[a-z0-9_.:-]+$/i.test(target.trim()) ? full : "none";
+  });
+  svg = svg.replace(/(?:javascript|vbscript)\s*:/gi, "blocked:");
+
+  if (!/<(?:[a-z0-9_-]+:)?svg\b/i.test(svg)) {
+    return Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>', "utf8");
+  }
+
   return Buffer.from(svg, "utf8");
 }
 

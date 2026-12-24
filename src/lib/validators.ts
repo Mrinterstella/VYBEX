@@ -31,6 +31,7 @@ export const sideTextSchema = z.object({
   text: z.string().max(120),
   fontFamily: z.string().min(1).max(80),
   fontWeight: z.number().int().min(300).max(900),
+  thickness: z.number().int().min(0).max(4).optional(),
   colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   fontSizeCm: z.number().min(1).max(20),
   letterSpacingEm: z.number().min(-0.1).max(0.5),

@@ -62,13 +62,13 @@ export default function CartPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Items */}
-        <div className="lg:col-span-2 space-y-4">
+        <section aria-label="Cart items" className="lg:col-span-2 space-y-4">
           {cart.items.map((item, idx) => {
             const isUpdating = updatingId === item.id;
             const isDark = item.colorCode === "black";
             const isSelected = activePreviewId ? activePreviewId === item.id : idx === 0;
             return (
-              <div
+              <article
                 key={item.id}
                 onClick={() => setActivePreviewId(item.id)}
                 className={`border bg-white p-5 flex gap-5 cursor-pointer transition-colors ${
@@ -77,7 +77,7 @@ export default function CartPage() {
               >
                 {/* Mini tee preview */}
                 <div
-                  className={`w-20 h-24 shrink-0 flex items-center justify-center border overflow-hidden ${isDark ? "bg-[#FBE9C7] border-[#E3CCA2]" : "bg-off-white border-border-light"}`}
+                  className={`w-20 h-24 shrink-0 flex items-center justify-center border overflow-hidden ${isDark ? "bg-[#FFFFED] border-[#E4E4C7]" : "bg-[#0F1E3D] border-[#1E3A6D]"}`}
                 >
                   {item.thumbnailDataUrl || item.frontPreviewDataUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -172,7 +172,7 @@ export default function CartPage() {
                     </button>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
 
@@ -182,10 +182,10 @@ export default function CartPage() {
           >
             <Sparkles className="w-3.5 h-3.5" /> Add Another Custom Tee
           </Link>
-        </div>
+        </section>
 
         {/* Summary */}
-        <div className="space-y-4">
+        <aside aria-label="Order summary" className="space-y-4">
           <div className="border border-border-light bg-white p-6 space-y-4">
             <h2 className="font-display text-xl font-bold text-obsidian">Order Summary</h2>
             <div className="space-y-2 text-sm">
@@ -223,7 +223,7 @@ export default function CartPage() {
               </div>
             ))}
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

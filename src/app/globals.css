@@ -2,18 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --vx-canvas-top: #F7F7F5;
+  --vx-canvas-bottom: #EFEFEF;
+  --vx-alabaster: #F4F5F2;
+  --vx-surface: #FFFFFF;
+  --vx-stone: #E5E7EB;
+  --vx-obsidian: #111318;
+  --vx-graphite: #1B1F27;
+  --vx-hairline: rgba(17, 19, 24, 0.08);
+  --vx-stage-black: #FFFFED;
+  --vx-stage-black-border: #E4E4C7;
+  --vx-stage-white: #0F1E3D;
+  --vx-stage-white-border: #1E3A6D;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #D8DCE2;
-    color: #111827;
+    background-color: #F4F5F2;
+    color: #111318;
     color-scheme: light;
   }
 
   body {
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-    background-color: #D8DCE2;
-    color: #111827;
+    background: linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-alabaster) 55%, var(--vx-canvas-bottom) 100%);
+    color: #111318;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -25,8 +40,8 @@
   }
 
   ::selection {
-    background-color: #FF9FFC;
-    color: #0a0a0f;
+    background-color: #111318;
+    color: #FFFFED;
   }
 
   :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.no-pill):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border) {
@@ -45,44 +60,122 @@
   }
 
   :where(button, [role="button"], a[class*="px-"][class*="py-"]):focus-visible {
-    outline: 2px solid #FF9FFC;
-    outline-offset: 3px;
+    outline: 2px solid #7FD1C2;
+    outline-offset: 2px;
   }
 }
 
 @layer utilities {
+  /* Architectural Gallery & Print Atelier background system */
+  .vx-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    background-size: 120px 120px;
+    opacity: 0.028;
+    pointer-events: none;
+  }
+
+  .vx-bg-gallery {
+    background:
+      radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 255, 255, 0.92) 0%, transparent 70%),
+      linear-gradient(180deg, #F7F7F5 0%, #F2F3F0 52%, #EAECEF 100%);
+  }
+
+  .vx-bg-home-top {
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 10%, rgba(255, 255, 255, 0.95) 0%, transparent 72%),
+      radial-gradient(circle at 12% 35%, rgba(226, 232, 240, 0.42) 0%, transparent 45%),
+      linear-gradient(180deg, #F8F8F6 0%, #F1F2EF 100%);
+  }
+
+  .vx-bg-home-steps {
+    background:
+      radial-gradient(circle at 85% 20%, rgba(229, 231, 235, 0.45) 0%, transparent 50%),
+      linear-gradient(180deg, #FFFFFF 0%, #F4F5F3 100%);
+  }
+
+  .vx-bg-lookbook {
+    background:
+      radial-gradient(ellipse 65% 40% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 70%),
+      linear-gradient(180deg, #F6F6F4 0%, #ECEDEA 100%);
+  }
+
+  .vx-bg-workbench {
+    background-color: #F4F5F7;
+    background-image:
+      radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, transparent 70%),
+      linear-gradient(to right, rgba(17, 19, 24, 0.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17, 19, 24, 0.032) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
+  }
+
+  .vx-bg-archive {
+    background:
+      radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.95) 0%, transparent 55%),
+      linear-gradient(180deg, #F3F4F2 0%, #E8EAEE 100%);
+  }
+
+  .vx-bg-showroom-hero {
+    background:
+      radial-gradient(ellipse 70% 55% at 68% 42%, rgba(255, 255, 255, 0.98) 0%, transparent 68%),
+      radial-gradient(circle at 15% 18%, rgba(226, 232, 240, 0.45) 0%, transparent 45%),
+      linear-gradient(180deg, #FAFAFA 0%, #F0F1EE 100%);
+  }
+
+  .vx-bg-showroom-dark {
+    background:
+      radial-gradient(ellipse 65% 55% at 28% 45%, rgba(45, 55, 72, 0.42) 0%, transparent 68%),
+      linear-gradient(160deg, #12151C 0%, #0D0F14 55%, #090A0E 100%);
+  }
+
+  .vx-bg-admin {
+    background:
+      linear-gradient(180deg, #0D0F13 0%, #11141A 100%);
+  }
+
+  /* Pure Black T-shirt studio stage: warm ivory #FFFFED */
+  .vx-stage-black {
+    background: radial-gradient(circle at 50% 42%, #FFFFF6 0%, #FFFFED 65%, #F4F4DC 100%);
+    border-color: var(--vx-stage-black-border);
+  }
+
+  /* Pure White T-shirt studio stage: preserved navy #0F1E3D */
+  .vx-stage-white {
+    background: #0F1E3D;
+    border-color: var(--vx-stage-white-border);
+  }
+
   .bg-pearl-studio {
-    background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F4F8F7 60%, #EAF3F2 100%);
+    background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F7F8F6 58%, #ECEEF1 100%);
   }
 
   .bg-chrome-surface {
-    background: linear-gradient(135deg, #FFFFFF 0%, #F2F7F6 50%, #E7F0EE 100%);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5F6F7 50%, #ECEEF1 100%);
   }
 
   .bg-chrome-dark {
-    background: linear-gradient(145deg, #17181E 0%, #0D0D10 55%, #070709 100%);
+    background: linear-gradient(145deg, #181B22 0%, #101218 55%, #090A0E 100%);
   }
 
   .chrome-hairline {
-    border-color: rgba(18, 52, 59, 0.16);
+    border-color: rgba(17, 19, 24, 0.12);
   }
 
   .metallic-text {
-    background: linear-gradient(135deg, #0F2F34 0%, #2E7278 52%, #12343B 100%);
+    background: linear-gradient(135deg, #111318 0%, #374151 52%, #111318 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .bg-grid-pattern {
-    background-image: linear-gradient(to right, rgba(18, 52, 59, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(18, 52, 59, 0.05) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(17, 19, 24, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17, 19, 24, 0.04) 1px, transparent 1px);
     background-size: 36px 36px;
   }
 
   .bg-grid-pattern-dark {
-    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
     background-size: 36px 36px;
   }
 

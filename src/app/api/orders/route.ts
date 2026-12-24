@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
-import { getOrCreateCartSessionToken } from "@/lib/auth";
+import { AuthError, getOrCreateCartSessionToken } from "@/lib/auth";
 import { createOrderSchema } from "@/lib/validators";
 import {
   buildWhatsAppEnquiryPayload,
@@ -9,6 +9,12 @@ import {
   calculateUnitPriceMinor,
   sideHasPrintContent,
 } from "@/lib/pricing";
+import {
+  PRINT_SIDE_JOB_LABEL,
+  collectUploadedArtworkIds,
+  getAllConfiguredSides,
+  hasAnyUploadedArtwork,
+} from "@/lib/studio-layers";
 import { evaluateSideQuality } from "@/lib/dtf";
 import { savePreviewDataUrl } from "@/lib/storage";
 import { checkRateLimit, getClientIp, handleApiError, jsonError, jsonOk } from "@/lib/http";
@@ -24,7 +30,23 @@ function generateOrderReference(): string {
   return `VYBEX-${ymd}-${suffix}`;
 }
 
-function summarizeSide(side: TShirtCustomConfig["front"]): string {
+function summarizeSide(side?: TShirtCustomConfig["front"] | null): string {
+  if (!side) return "Blank";
+  const visibleLayers = (side.layers ?? []).filter((l) => l.visible !== false);
+  if (visibleLayers.length > 0) {
+    return visibleLayers
+      .map((l) => {
+        if (l.kind === "text") {
+          return `Text: "${(l.text ?? "").trim()}"`;
+        }
+        if (l.uploadId) {
+          return `Upload: ${l.uploadFilename || l.name} (${l.widthCm.toFixed(1)}x${l.heightCm.toFixed(1)}cm)`;
+        }
+        return `${l.name} (${l.widthCm.toFixed(1)}x${l.heightCm.toFixed(1)}cm)`;
+      })
+      .join(" + ");
+  }
+
   const parts: string[] = [];
   if (side.artwork.sourceType === "library" && side.artwork.designTitle) {
     parts.push(`Library: ${side.artwork.designTitle} (${side.artwork.widthCm.toFixed(1)}x${side.artwork.heightCm.toFixed(1)}cm)`);
@@ -82,6 +104,7 @@ export async function POST(req: NextRequest) {
     const preparedItems: Array<{
       cartItemId: string;
       productId: string;
+      variantId: string;
       productName: string;
       sku: string;
       colorCode: string;
@@ -102,7 +125,7 @@ export async function POST(req: NextRequest) {
       frontSummary: string;
       backSummary: string;
       jobs: Array<{
-        side: "FRONT" | "BACK";
+        side: "FRONT" | "BACK" | "LEFT_SLEEVE" | "RIGHT_SLEEVE";
         sourceType: string;
         artworkUploadId: string | null;
         designAssetSlug: string | null;
@@ -119,9 +142,7 @@ export async function POST(req: NextRequest) {
 
     for (const item of cart.items) {
       const cfg = JSON.parse(item.customConfigJson) as TShirtCustomConfig;
-      const hasUpload =
-        cfg.front.artwork.sourceType === "upload" ||
-        cfg.back.artwork.sourceType === "upload";
+      const hasUpload = hasAnyUploadedArtwork(cfg);
       if (hasUpload && !cfg.rightsDeclared) {
         return jsonError(
           `Commercial rights declaration is missing for ${item.product.name}.`,
@@ -146,8 +167,7 @@ export async function POST(req: NextRequest) {
         : null;
 
       const jobs: (typeof preparedItems)[number]["jobs"] = [];
-      for (const sideName of ["front", "back"] as const) {
-        const sideCfg = cfg[sideName];
+      for (const { side: sideName, config: sideCfg } of getAllConfiguredSides(cfg)) {
         if (!sideHasPrintContent(sideCfg)) continue;
         const qc = evaluateSideQuality({
           side: sideName,
@@ -156,36 +176,69 @@ export async function POST(req: NextRequest) {
           settings: prodSettings,
         });
 
-        const hasArt = sideCfg.artwork.sourceType !== "none";
-        const hasTxt = sideCfg.text.enabled && sideCfg.text.text.trim().length > 0;
+        const visibleLayers = (sideCfg.layers ?? []).filter((l) => l.visible !== false);
+        const sideUploadIds = collectUploadedArtworkIds(cfg, sideName);
+        const hasLayerArt = visibleLayers.some((l) => l.kind !== "text");
+        const hasLayerTxt = visibleLayers.some(
+          (l) => l.kind === "text" && Boolean(l.text?.trim())
+        );
+        const hasArt =
+          visibleLayers.length > 0 ? hasLayerArt : sideCfg.artwork.sourceType !== "none";
+        const hasTxt =
+          visibleLayers.length > 0
+            ? hasLayerTxt
+            : sideCfg.text.enabled && sideCfg.text.text.trim().length > 0;
+        const hasSideUpload =
+          sideUploadIds.length > 0 || sideCfg.artwork.sourceType === "upload";
+
         const sourceType =
           hasArt && hasTxt
             ? "MIXED"
-            : sideCfg.artwork.sourceType === "upload"
+            : hasSideUpload
               ? "CUSTOMER_UPLOAD"
-              : sideCfg.artwork.sourceType === "library"
+              : hasArt
                 ? "DESIGN_LIBRARY"
                 : "CUSTOM_TEXT";
 
+        const primaryUploadId = sideUploadIds[0] ?? sideCfg.artwork.uploadId ?? null;
+        const primaryDesignSlug =
+          visibleLayers.find((l) => l.kind !== "text" && l.designSlug)?.designSlug ??
+          sideCfg.artwork.designSlug ??
+          null;
+        const hasAlpha =
+          visibleLayers.length > 0
+            ? visibleLayers
+                .filter((l) => l.kind !== "text")
+                .every((l) => l.hasAlpha !== false)
+            : sideCfg.artwork.hasAlpha;
+
         jobs.push({
-          side: sideName === "front" ? "FRONT" : "BACK",
+          side: PRINT_SIDE_JOB_LABEL[sideName],
           sourceType,
-          artworkUploadId: sideCfg.artwork.uploadId,
-          designAssetSlug: sideCfg.artwork.designSlug,
+          artworkUploadId: primaryUploadId,
+          designAssetSlug: primaryDesignSlug,
           physicalWidthCm: qc.physicalWidthCm,
           physicalHeightCm: qc.physicalHeightCm,
           effectiveDpi: qc.dpi.effectiveDpi,
           dpiStatus: qc.dpi.status,
-          hasAlpha: sideCfg.artwork.hasAlpha,
+          hasAlpha,
           transparencyWarning: qc.transparencyWarning,
           contrastWarning: qc.contrastWarning,
           rightsVerified: cfg.rightsDeclared,
         });
       }
 
+      const leftSummary = summarizeSide(cfg.leftSleeve);
+      const rightSummary = summarizeSide(cfg.rightSleeve);
+      const sleeveExtras = [
+        leftSummary !== "Blank" ? `L-Sleeve: ${leftSummary}` : "",
+        rightSummary !== "Blank" ? `R-Sleeve: ${rightSummary}` : "",
+      ].filter(Boolean);
+
       preparedItems.push({
         cartItemId: item.id,
         productId: item.productId,
+        variantId: item.variantId,
         productName: item.product.name,
         sku: item.variant.sku,
         colorCode: item.variant.color.code,
@@ -204,7 +257,10 @@ export async function POST(req: NextRequest) {
         rightsDeclared: item.rightsDeclared,
         rightsDeclaredAt: cfg.rightsDeclaredAt ? new Date(cfg.rightsDeclaredAt) : null,
         frontSummary: summarizeSide(cfg.front),
-        backSummary: summarizeSide(cfg.back),
+        backSummary:
+          sleeveExtras.length > 0
+            ? `${summarizeSide(cfg.back)} | ${sleeveExtras.join(" | ")}`
+            : summarizeSide(cfg.back),
         jobs,
       });
     }
@@ -238,6 +294,36 @@ export async function POST(req: NextRequest) {
     });
 
     const createdOrder = await prisma.$transaction(async (tx) => {
+      // Verify and decrement stock per variant inside the transaction
+      const qtyByVariant = new Map<string, { qty: number; label: string }>();
+      for (const item of preparedItems) {
+        const prev = qtyByVariant.get(item.variantId);
+        qtyByVariant.set(item.variantId, {
+          qty: (prev?.qty ?? 0) + item.quantity,
+          label: `${item.productName} (${item.colorName}, ${item.fitName}, ${item.sizeCode})`,
+        });
+      }
+
+      for (const [variantId, info] of qtyByVariant) {
+        const variant = await tx.productVariant.findUnique({
+          where: { id: variantId },
+        });
+        if (!variant || !variant.inStock || variant.stockQty < info.qty) {
+          throw new AuthError(
+            `Insufficient stock for ${info.label}. Please reduce quantity and try again.`,
+            409
+          );
+        }
+        const remaining = variant.stockQty - info.qty;
+        await tx.productVariant.update({
+          where: { id: variantId },
+          data: {
+            stockQty: { decrement: info.qty },
+            ...(remaining <= 0 ? { inStock: false } : {}),
+          },
+        });
+      }
+
       const order = await tx.order.create({
         data: {
           reference,

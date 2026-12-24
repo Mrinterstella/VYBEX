@@ -159,14 +159,14 @@ export function VybexDesignGallery({
   return (
     <section
       aria-label="VYBEX Design Gallery"
-      className="py-16 bg-[#F7F1E8] border-y border-[#DECBB3]"
+      className="py-16 vx-bg-lookbook border-y border-border-light"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#7D5B3E] mb-1.5">
-              02 // Curated Twin Colourways &amp; Ready-Made Graphics
+            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-steel mb-1.5">
+              02. Curated Twin Colourways &amp; Ready-Made Graphics
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-obsidian">
               VYBEX DESIGN GALLERY
@@ -186,7 +186,7 @@ export function VybexDesignGallery({
                 className={`px-3 py-1.5 border uppercase ${
                   sideView === s
                     ? "border-obsidian bg-obsidian text-pearl font-bold"
-                    : "border-[#CBB69C] bg-white text-obsidian"
+                    : "border-border-light bg-white text-obsidian"
                 }`}
               >
                 {s} View
@@ -196,10 +196,10 @@ export function VybexDesignGallery({
         </div>
 
         {/* CENTRAL FEATURED DISPLAY: IDENTICAL MATCHING PAIR (BLACK + White Text | WHITE + Black Text) */}
-        <div className="bg-white border border-[#D4C3AE] shadow-pearl p-6 sm:p-10 space-y-6">
+        <div className="bg-white border border-border-light shadow-pearl p-6 sm:p-10 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-light pb-4">
             <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-steel">
                 Featured Matching Pair
               </span>
               <h3 className="font-display text-2xl font-bold text-obsidian">
@@ -231,10 +231,14 @@ export function VybexDesignGallery({
               <div
                 key={edition.code}
                 onClick={() => setPairColorSelected(edition.code)}
-                className={`p-5 bg-[#FAF6F0] border transition-all cursor-pointer flex flex-col items-center ${
+                className={`p-5 border transition-all cursor-pointer flex flex-col items-center ${
+                  edition.code === "black" ? "vx-stage-black" : "bg-[#F4F5F7]"
+                } ${
                   pairColorSelected === edition.code
                     ? "border-obsidian shadow-editorial"
-                    : "border-border-light hover:border-[#8D6F52]"
+                    : edition.code === "black"
+                      ? "border-[#E4E4C7] hover:border-obsidian/60"
+                      : "border-border-light hover:border-obsidian/60"
                 }`}
               >
                 <div className="w-64 h-72 relative flex items-center justify-center">
@@ -369,7 +373,7 @@ export function VybexDesignGallery({
                 <button
                   type="button"
                   onClick={() => setAutoPlay((a) => !a)}
-                  className="px-3 py-1.5 border border-[#CBB69C] bg-white font-mono text-[10px] uppercase inline-flex items-center gap-1"
+                  className="px-3 py-1.5 border border-border-light bg-white font-mono text-[10px] uppercase inline-flex items-center gap-1"
                 >
                   {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                   {autoPlay ? "Pause" : "Auto"}
@@ -381,7 +385,7 @@ export function VybexDesignGallery({
                     setActiveIndex((i) => (i - 1 + designs.length) % designs.length);
                   }}
                   aria-label="Previous design"
-                  className="p-2 border border-[#CBB69C] bg-white hover:border-obsidian"
+                  className="p-2 border border-border-light bg-white hover:border-obsidian"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -392,7 +396,7 @@ export function VybexDesignGallery({
                     setActiveIndex((i) => (i + 1) % designs.length);
                   }}
                   aria-label="Next design"
-                  className="p-2 border border-[#CBB69C] bg-white hover:border-obsidian"
+                  className="p-2 border border-border-light bg-white hover:border-obsidian"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -401,7 +405,7 @@ export function VybexDesignGallery({
 
             <div
               ref={carouselRef}
-              className="relative h-80 flex items-center justify-center overflow-hidden bg-white border border-[#D4C3AE]"
+              className="relative h-80 flex items-center justify-center overflow-hidden bg-white border border-border-light"
               style={{ perspective: "1200px" }}
             >
               {designs.map((d, idx) => {
@@ -427,7 +431,7 @@ export function VybexDesignGallery({
                         setActiveIndex(idx);
                       }
                     }}
-                    className={`absolute w-60 bg-[#FAF6F0] border p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`absolute w-60 bg-[#F4F5F7] border p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isCenter ? "border-obsidian shadow-pearl" : "border-border-light cursor-pointer"
                     }`}
                     style={{
@@ -440,7 +444,7 @@ export function VybexDesignGallery({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={d.filePath} alt={d.title} className="max-w-full max-h-full object-contain" />
                     </div>
-                    <div className="font-mono text-[10px] uppercase text-[#7D5B3E]">{d.category}</div>
+                    <div className="font-mono text-[10px] uppercase text-steel">{d.category}</div>
                     <div className="font-display font-bold text-sm text-obsidian truncate mb-3">
                       {d.title}
                     </div>

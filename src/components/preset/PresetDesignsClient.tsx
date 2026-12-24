@@ -208,8 +208,10 @@ export function PresetDesignsClient({
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const PAGE_SIZE = 12;
   const [selectedFit, setSelectedFit] = useState<"regular" | "oversized">("oversized");
   const [activeColorTab, setActiveColorTab] = useState<"all" | "black" | "white">("all");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
@@ -238,16 +240,18 @@ export function PresetDesignsClient({
   // Scroll & glow when arriving from a shared link (?design=<id>)
   useEffect(() => {
     if (!initialDesignParam) return;
-    const matched = designs.find(
+    const matchedIndex = designs.findIndex(
       (d) => d.id === initialDesignParam || d.slug === initialDesignParam
     );
-    if (!matched) return;
+    if (matchedIndex === -1) return;
+    const matched = designs[matchedIndex];
     setActiveColorTab("all");
+    setVisibleCount((prev) => Math.max(prev, Math.ceil((matchedIndex + 1) / PAGE_SIZE) * PAGE_SIZE));
     setHighlightedId(matched.id);
     const tScroll = setTimeout(() => {
       const el = cardRefs.current.get(matched.id);
       el?.scrollIntoView({ behavior: "auto", block: "center" });
-    }, 40);
+    }, 60);
     const tClear = setTimeout(() => setHighlightedId(null), 3200);
     return () => {
       clearTimeout(tScroll);
@@ -275,6 +279,9 @@ export function PresetDesignsClient({
       : activeColorTab === "white"
         ? whiteDesigns
         : designs;
+
+  const paginatedDesigns = visibleDesigns.slice(0, visibleCount);
+  const remainingCount = Math.max(0, visibleDesigns.length - paginatedDesigns.length);
 
   const buildCustomizeHref = (design: PresetDesignItem) => {
     const color = design.teeColor === "white" ? "white" : "black";
@@ -397,20 +404,20 @@ export function PresetDesignsClient({
     >
       <div
         data-click-spark-root="true"
-        className="min-h-screen bg-[#D8DCE2] text-[#111827] py-10 px-4 sm:px-6 lg:px-8"
+        className="min-h-screen vx-bg-lookbook text-[#111318] py-10 px-4 sm:px-6 lg:px-8"
       >
         <div className="max-w-7xl mx-auto space-y-8">
           {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B8BFC9] pb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-black/10 pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#5B21B6] mb-2">
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#374151] mb-2">
                 <Layers className="w-3.5 h-3.5" />
                 VYBEX Studio Collections · {designs.length} Ready-Made Tees
               </div>
-              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#111827]">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#111318]">
                 Preset Designs
               </h1>
-              <p className="text-sm text-[#374151] max-w-2xl mt-2">
+              <p className="text-sm text-[#4B5563] max-w-2xl mt-2">
                 Browse 50 streetwear T-shirts across BLACK and WHITE editions. Heart your favourites, save to your wardrobe, share, or open straight in Custom.
               </p>
             </div>
@@ -421,10 +428,10 @@ export function PresetDesignsClient({
                   key={fit}
                   type="button"
                   onClick={() => setSelectedFit(fit)}
-                  className={`no-pill px-4 py-2 rounded-lg border uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] ${
+                  className={`no-pill px-4 py-2 rounded-lg border uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] ${
                     selectedFit === fit
-                      ? "bg-[#111827] text-white border-[#111827] font-bold"
-                      : "bg-[#E8EBEF] text-[#1F2937] border-[#B4BCC7] hover:border-[#111827]"
+                      ? "bg-[#111318] text-white border-[#111318] font-bold"
+                      : "bg-white text-[#1F2937] border-black/10 hover:border-[#111318]"
                   }`}
                 >
                   {fit} Fit
@@ -468,11 +475,14 @@ export function PresetDesignsClient({
                 <button
                   key={tab}
                   type="button"
-                  onClick={() => setActiveColorTab(tab)}
-                  className={`no-pill px-4 py-2 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] ${
+                  onClick={() => {
+                    setActiveColorTab(tab);
+                    setVisibleCount(PAGE_SIZE);
+                  }}
+                  className={`no-pill px-4 py-2 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] ${
                     activeColorTab === tab
-                      ? "bg-[#111827] text-white border-[#111827] font-bold"
-                      : "bg-[#E8EBEF] text-[#1F2937] border-[#B4BCC7] hover:border-[#111827]"
+                      ? "bg-[#111318] text-white border-[#111318] font-bold"
+                      : "bg-white text-[#1F2937] border-black/10 hover:border-[#111318]"
                   }`}
                 >
                   {label}
@@ -482,15 +492,15 @@ export function PresetDesignsClient({
 
             <Link
               href="/admin/designs"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#374151] hover:text-[#5B21B6] underline"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#4B5563] hover:text-[#111318] underline"
             >
               <Upload className="w-3.5 h-3.5" /> Manage Artwork in Admin
             </Link>
           </div>
 
-          {/* Full-Width 3-Per-Row Grid of 50 T-Shirts */}
+          {/* Full-Width 3-Per-Row Paginated Grid of 50 T-Shirts */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {visibleDesigns.map((d, idx) => {
+            {paginatedDesigns.map((d, idx) => {
               const isWhiteTee = d.teeColor === "white";
               const isSaved = savedIds.has(d.id);
               const isLiked = likedIds.has(d.id);
@@ -503,26 +513,26 @@ export function PresetDesignsClient({
                     if (node) cardRefs.current.set(d.id, node);
                     else cardRefs.current.delete(d.id);
                   }}
-                  className={`rounded-2xl border p-4 bg-[#E8EBEF] transition-all duration-150 flex flex-col justify-between gap-3 ${
+                  className={`rounded-2xl border p-4 bg-white transition-all duration-150 flex flex-col justify-between gap-3 shadow-editorial ${
                     isHighlighted
-                      ? "border-[#5227FF] ring-2 ring-[#5227FF]/60 shadow-[0_0_28px_rgba(82,39,255,0.3)]"
-                      : "border-[#B8BFC9] hover:border-[#111827]/60 hover:shadow-[0_14px_34px_-18px_rgba(17,24,39,0.28)]"
+                      ? "border-[#5227FF] ring-2 ring-[#5227FF]/60 shadow-[0_0_28px_rgba(82,39,255,0.28)]"
+                      : "border-black/10 hover:border-[#111318]/40 hover:shadow-[0_14px_34px_-18px_rgba(17,19,24,0.2)]"
                   }`}
                 >
                   <div>
-                    {/* Contrasting tee stage: cream for black tee, navy blue for white tee */}
+                    {/* Contrasting tee stage: soft ivory #FFFFED for black tee, preserved navy #0F1E3D for white tee */}
                     <div
                       className={`relative aspect-[4/4.2] rounded-xl border p-5 flex items-center justify-center mb-3 overflow-hidden ${
                         isWhiteTee
-                          ? "bg-[#0F1E3D] border-[#1E3A6D]"
-                          : "bg-[#FBE9C7] border-[#E3CCA2]"
+                          ? "vx-stage-white border-[#1E3A6D]"
+                          : "vx-stage-black border-[#E4E4C7]"
                       }`}
                     >
                       <span
                         className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase tracking-wider border ${
                           isWhiteTee
                             ? "bg-[#1A315E] text-[#E2E8F0] border-[#314E87]"
-                            : "bg-[#E6D5B6] text-[#2C241B] border-[#C9B38D]"
+                            : "bg-[#F2F2D8] text-[#1F1A14] border-[#D8D8B4]"
                         }`}
                       >
                         #{String(idx + 1).padStart(2, "0")} · {isWhiteTee ? "WHITE" : "BLACK"}
@@ -537,7 +547,7 @@ export function PresetDesignsClient({
                         aria-label={isLiked ? `Remove heart from ${d.title}` : `Heart ${d.title}`}
                         aria-pressed={isLiked}
                         title={isLiked ? "Remove heart" : "Heart"}
-                        className="no-pill absolute top-2.5 right-2.5 w-9 h-9 rounded-full border border-[#6B7280]/40 bg-[#E8EBEF]/95 flex items-center justify-center text-[#1F2937] hover:border-rose-500 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] transition-transform duration-150"
+                        className="no-pill absolute top-2.5 right-2.5 w-9 h-9 rounded-full border border-black/15 bg-white/95 flex items-center justify-center text-[#111318] hover:border-rose-500 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] transition-transform duration-150"
                       >
                         <Heart
                           className={`w-4 h-4 ${isLiked ? "fill-rose-500 text-rose-500" : ""}`}
@@ -565,22 +575,23 @@ export function PresetDesignsClient({
                           src={d.filePath}
                           alt={d.title}
                           loading="lazy"
+                          decoding="async"
                           className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[39%] h-[39%] object-contain pointer-events-none"
                         />
                       </div>
                     </div>
 
-                    <div className="font-mono text-[10px] uppercase text-[#5B21B6]">
+                    <div className="font-mono text-[10px] uppercase tracking-wide text-[#4B5563]">
                       {d.category} · {d.defaultWidthCm}×{d.defaultHeightCm} cm
                     </div>
-                    <h3 className="font-display font-bold text-lg text-[#111827] mt-0.5 truncate">
+                    <h3 className="font-display font-bold text-lg text-[#111318] mt-0.5 truncate">
                       {d.title}
                     </h3>
                   </div>
 
                   {/* Single non-wrapping row: [Main StarBorder] [Save] [Share] */}
                   <div
-                    className="flex items-center gap-2 flex-nowrap pt-2 border-t border-[#C4C9D2]"
+                    className="flex items-center gap-2 flex-nowrap pt-2 border-t border-black/10"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <StarBorder
@@ -611,10 +622,10 @@ export function PresetDesignsClient({
                       aria-label={isSaved ? "Saved. Click to remove" : "Save to My Closet"}
                       aria-pressed={isSaved}
                       title={isSaved ? "Saved. Click to remove" : "Save to My Closet"}
-                      className={`no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border flex items-center justify-center transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] ${
+                      className={`no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border flex items-center justify-center transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] ${
                         isSaved
-                          ? "border-[#5227FF] bg-[#5227FF] text-white"
-                          : "border-[#9CA3AF] bg-[#D8DCE2] text-[#111827] hover:border-[#111827] hover:bg-[#CFD4DC]"
+                          ? "border-[#111318] bg-[#111318] text-white"
+                          : "border-black/15 bg-[#F4F5F2] text-[#111318] hover:border-[#111318] hover:bg-[#ECEEE9]"
                       }`}
                     >
                       <Bookmark className={`w-4 h-4 ${isSaved ? "fill-white" : ""}`} />
@@ -626,7 +637,7 @@ export function PresetDesignsClient({
                       onClick={(e) => void handleShareClick(d, e.currentTarget)}
                       aria-label={`Share ${d.title}`}
                       title="Share"
-                      className="no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border border-[#9CA3AF] bg-[#D8DCE2] text-[#111827] flex items-center justify-center hover:border-[#111827] hover:bg-[#CFD4DC] hover:scale-110 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
+                      className="no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border border-black/15 bg-[#F4F5F2] text-[#111318] flex items-center justify-center hover:border-[#111318] hover:bg-[#ECEEE9] hover:scale-110 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318]"
                     >
                       <Share2 className="w-4 h-4" />
                     </button>
@@ -635,6 +646,21 @@ export function PresetDesignsClient({
               );
             })}
           </div>
+
+          {remainingCount > 0 && (
+            <div className="flex flex-col items-center gap-2 pt-2">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#4B5563]">
+                Showing {paginatedDesigns.length} of {visibleDesigns.length} designs
+              </p>
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                className="px-6 py-3 border border-[#111318] bg-white text-[#111318] font-mono text-xs uppercase tracking-wider font-bold hover:bg-[#111318] hover:text-white transition-colors"
+              >
+                Load More Designs ({remainingCount} remaining)
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Share fallback popover */}

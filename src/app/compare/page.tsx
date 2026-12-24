@@ -12,7 +12,7 @@ export default function ComparePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[60vh] bg-[#FAF6F0] flex items-center justify-center font-mono text-xs uppercase text-[#6B4A33]">
+        <div className="min-h-[60vh] vx-bg-gallery flex items-center justify-center font-mono text-xs uppercase text-steel">
           Loading 3D Comparison Workspace…
         </div>
       }

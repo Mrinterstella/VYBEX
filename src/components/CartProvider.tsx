@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { TShirtCustomConfig } from "@/lib/types";
 import { sideHasPrintContent } from "@/lib/pricing";
 
@@ -8,6 +8,7 @@ const STORAGE_KEY = "vybex_bag_v1";
 
 export interface CartItemView {
   id: string;
+  serverItemId?: string;
   productId: string;
   productSlug: string;
   productName: string;
@@ -36,6 +37,25 @@ export interface CartState {
   totalMinor: number;
   currencyCode: string;
   currencySymbol: string;
+}
+
+interface CartServerMeta {
+  shippingMinor?: number;
+  totalMinor?: number;
+  subtotalMinor?: number;
+  currencyCode: string;
+  currencySymbol: string;
+}
+
+interface CartApiPayload {
+  items: CartItemView[];
+  itemCount?: number;
+  subtotalMinor?: number;
+  shippingMinor?: number;
+  totalMinor?: number;
+  currencyCode?: string;
+  currencySymbol?: string;
+  createdItemId?: string;
 }
 
 export interface AddToBagInput {
@@ -68,12 +88,17 @@ interface CartContextValue {
   cart: CartState;
   loading: boolean;
   lastAddedAt: number;
-  refreshCart: () => Promise<void>;
+  refreshCart: (forceServer?: boolean) => Promise<void>;
   addToBag: (input: AddToBagInput) => Promise<AddToBagResult>;
   updateQuantity: (itemId: string, quantity: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
   clearCart: () => Promise<void>;
 }
+
+const DEFAULT_META: CartServerMeta = {
+  currencyCode: "INR",
+  currencySymbol: "₹",
+};
 
 const emptyCart: CartState = {
   items: [],
@@ -85,7 +110,7 @@ const emptyCart: CartState = {
   currencySymbol: "₹",
 };
 
-function computeCartState(items: CartItemView[]): CartState {
+function computeCartState(items: CartItemView[], meta: CartServerMeta = DEFAULT_META): CartState {
   let itemCount = 0;
   let subtotalMinor = 0;
   const normalized = items.map((item) => {
@@ -101,14 +126,31 @@ function computeCartState(items: CartItemView[]): CartState {
       lineTotalMinor,
     };
   });
+
+  const shippingMinor =
+    normalized.length === 0
+      ? 0
+      : typeof meta.shippingMinor === "number" && Number.isFinite(meta.shippingMinor)
+        ? Math.max(0, meta.shippingMinor)
+        : 0;
+
   return {
     items: normalized,
     itemCount,
     subtotalMinor,
-    shippingMinor: 0,
-    totalMinor: subtotalMinor,
-    currencyCode: "INR",
-    currencySymbol: "₹",
+    shippingMinor,
+    totalMinor: subtotalMinor + shippingMinor,
+    currencyCode: meta.currencyCode || "INR",
+    currencySymbol: meta.currencySymbol || "₹",
+  };
+}
+
+function extractMeta(data: CartApiPayload, fallback: CartServerMeta): CartServerMeta {
+  return {
+    shippingMinor:
+      typeof data.shippingMinor === "number" ? data.shippingMinor : fallback.shippingMinor,
+    currencyCode: data.currencyCode || fallback.currencyCode || "INR",
+    currencySymbol: data.currencySymbol || fallback.currencySymbol || "₹",
   };
 }
 
@@ -175,6 +217,50 @@ function makeItemKey(item: Pick<CartItemView, "productId" | "colorCode" | "fitCo
   ].join("::");
 }
 
+function mergeServerItemsWithLocal(
+  serverItems: CartItemView[],
+  localItems: CartItemView[]
+): CartItemView[] {
+  const usedLocalIds = new Set<string>();
+
+  return serverItems.map((serverItem) => {
+    const serverKey = makeItemKey(serverItem);
+    const localMatch =
+      localItems.find(
+        (local) =>
+          !usedLocalIds.has(local.id) &&
+          (local.serverItemId === serverItem.id || local.id === serverItem.id)
+      ) ??
+      localItems.find(
+        (local) => !usedLocalIds.has(local.id) && makeItemKey(local) === serverKey
+      );
+
+    if (localMatch) {
+      usedLocalIds.add(localMatch.id);
+    }
+
+    const frontPreview =
+      serverItem.frontPreviewDataUrl ?? localMatch?.frontPreviewDataUrl ?? null;
+    const backPreview =
+      serverItem.backPreviewDataUrl ?? localMatch?.backPreviewDataUrl ?? null;
+    const thumbnail =
+      localMatch?.thumbnailDataUrl ??
+      serverItem.thumbnailDataUrl ??
+      frontPreview ??
+      backPreview ??
+      null;
+
+    return {
+      ...serverItem,
+      id: serverItem.id,
+      serverItemId: serverItem.id,
+      frontPreviewDataUrl: frontPreview,
+      backPreviewDataUrl: backPreview,
+      thumbnailDataUrl: thumbnail,
+    };
+  });
+}
+
 function readStoredItems(): CartItemView[] {
   if (typeof window === "undefined") return [];
   try {
@@ -201,8 +287,14 @@ function writeStoredItems(items: CartItemView[]): boolean {
     try {
       const compact = items.map((item) => ({
         ...item,
-        frontPreviewDataUrl: null,
-        backPreviewDataUrl: null,
+        frontPreviewDataUrl:
+          item.frontPreviewDataUrl && item.frontPreviewDataUrl.length < 40_000
+            ? item.frontPreviewDataUrl
+            : null,
+        backPreviewDataUrl:
+          item.backPreviewDataUrl && item.backPreviewDataUrl.length < 40_000
+            ? item.backPreviewDataUrl
+            : null,
         thumbnailDataUrl:
           item.thumbnailDataUrl && item.thumbnailDataUrl.length < 40_000
             ? item.thumbnailDataUrl
@@ -231,50 +323,63 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartState>(emptyCart);
   const [loading, setLoading] = useState(true);
   const [lastAddedAt, setLastAddedAt] = useState(0);
+  const metaRef = useRef<CartServerMeta>(DEFAULT_META);
 
-  const commitLocal = useCallback((items: CartItemView[]): CartState => {
-    const nextState = computeCartState(items);
-    setCart(nextState);
-    writeStoredItems(nextState.items);
-    return nextState;
-  }, []);
-
-  const refreshCart = useCallback(async () => {
-    const localItems = readStoredItems();
-    if (localItems.length > 0) {
-      setCart(computeCartState(localItems));
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const res = await fetch("/api/cart", { cache: "no-store" });
-      const json = await res.json();
-      if (json.ok && json.data && Array.isArray(json.data.items) && json.data.items.length > 0) {
-        const merged = json.data.items as CartItemView[];
-        commitLocal(merged);
-      } else {
-        setCart(computeCartState(localItems));
+  const commitLocal = useCallback(
+    (items: CartItemView[], nextMeta?: CartServerMeta): CartState => {
+      if (nextMeta) {
+        metaRef.current = nextMeta;
       }
-    } catch {
-      setCart(computeCartState(localItems));
-    } finally {
-      setLoading(false);
-    }
-  }, [commitLocal]);
+      const nextState = computeCartState(items, metaRef.current);
+      setCart(nextState);
+      writeStoredItems(nextState.items);
+      return nextState;
+    },
+    []
+  );
+
+  const refreshCart = useCallback(
+    async (forceServer = false) => {
+      const localItems = readStoredItems();
+      if (localItems.length > 0 && !forceServer) {
+        setCart(computeCartState(localItems, metaRef.current));
+        setLoading(false);
+      }
+
+      try {
+        const res = await fetch("/api/cart", { cache: "no-store" });
+        const json = await res.json();
+        if (res.ok && json.ok && json.data && Array.isArray(json.data.items)) {
+          const data = json.data as CartApiPayload;
+          const nextMeta = extractMeta(data, metaRef.current);
+          const serverItems = data.items;
+
+          if (serverItems.length > 0) {
+            const merged = mergeServerItemsWithLocal(serverItems, localItems);
+            commitLocal(merged, nextMeta);
+          } else {
+            // Preserve local items if the server returned empty (e.g., dropped session cookie in iframe)
+            metaRef.current = nextMeta;
+            setCart(computeCartState(localItems, nextMeta));
+          }
+        } else {
+          setCart(computeCartState(localItems, metaRef.current));
+        }
+      } catch {
+        setCart(computeCartState(localItems, metaRef.current));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [commitLocal]
+  );
 
   useEffect(() => {
-    const initial = readStoredItems();
-    if (initial.length > 0) {
-      setCart(computeCartState(initial));
-      setLoading(false);
-    } else {
-      void refreshCart();
-    }
+    void refreshCart(false);
 
     const onStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY) {
-        setCart(computeCartState(readStoredItems()));
+        setCart(computeCartState(readStoredItems(), metaRef.current));
       }
     };
     window.addEventListener("storage", onStorage);
@@ -303,16 +408,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         Boolean(input.customConfig.rightSleeve && sideHasPrintContent(input.customConfig.rightSleeve));
 
       const isDark = colorCode.includes("black") || colorCode === "dark";
-      const normalizedColorName =
-        input.colorName || (isDark ? "BLACK" : "WHITE");
+      const normalizedColorName = input.colorName || (isDark ? "BLACK" : "WHITE");
       const normalizedFitName =
         input.fitName || (fitCode.includes("over") ? "Oversized" : "Regular");
 
+      const localId =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `bag_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
       const candidate: CartItemView = {
-        id:
-          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-            ? crypto.randomUUID()
-            : `bag_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        id: localId,
         productId: input.productId,
         productSlug: input.productSlug || "",
         productName: input.productName || "VYBEX Custom Tee",
@@ -337,42 +443,75 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const targetKey = makeItemKey(candidate);
       const matchIdx = existingItems.findIndex((item) => makeItemKey(item) === targetKey);
 
-      let nextItems: CartItemView[];
-      if (matchIdx >= 0) {
-        nextItems = existingItems.map((item, idx) =>
-          idx === matchIdx
-            ? {
-                ...item,
-                quantity: Math.min(200, item.quantity + qty),
-                thumbnailDataUrl: candidate.thumbnailDataUrl ?? item.thumbnailDataUrl ?? null,
-                frontPreviewDataUrl:
-                  candidate.frontPreviewDataUrl ?? item.frontPreviewDataUrl ?? null,
-                backPreviewDataUrl:
-                  candidate.backPreviewDataUrl ?? item.backPreviewDataUrl ?? null,
-              }
-            : item
-        );
-      } else {
-        nextItems = [...existingItems, candidate];
+      const upsertLocal = (itemToSave: CartItemView): CartItemView[] => {
+        if (matchIdx >= 0) {
+          return existingItems.map((item, idx) =>
+            idx === matchIdx
+              ? {
+                  ...item,
+                  id: itemToSave.id,
+                  serverItemId: itemToSave.serverItemId ?? item.serverItemId,
+                  quantity: Math.min(200, item.quantity + qty),
+                  thumbnailDataUrl:
+                    itemToSave.thumbnailDataUrl ?? item.thumbnailDataUrl ?? null,
+                  frontPreviewDataUrl:
+                    itemToSave.frontPreviewDataUrl ?? item.frontPreviewDataUrl ?? null,
+                  backPreviewDataUrl:
+                    itemToSave.backPreviewDataUrl ?? item.backPreviewDataUrl ?? null,
+                }
+              : item
+          );
+        }
+        return [...existingItems, itemToSave];
+      };
+
+      try {
+        const res = await fetch("/api/cart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId: candidate.productId,
+            variantId: candidate.variantId,
+            quantity: candidate.quantity,
+            customConfig: candidate.customConfig,
+            frontPreviewDataUrl: candidate.frontPreviewDataUrl,
+            backPreviewDataUrl: candidate.backPreviewDataUrl,
+          }),
+        });
+        const json = await res.json().catch(() => null);
+
+        if (res.status >= 400 && res.status < 500) {
+          return {
+            ok: false,
+            error: json?.error || "Could not add this item to your bag.",
+            itemCount: existingItems.reduce((s, i) => s + (Number(i.quantity) || 1), 0),
+          };
+        }
+
+        if (res.ok && json?.ok && json.data && Array.isArray(json.data.items)) {
+          const data = json.data as CartApiPayload;
+          const nextMeta = extractMeta(data, metaRef.current);
+          const createdItemId = data.createdItemId;
+          const candidateWithServerId: CartItemView = createdItemId
+            ? { ...candidate, id: createdItemId, serverItemId: createdItemId }
+            : candidate;
+
+          const previewPool = upsertLocal(candidateWithServerId);
+          const merged =
+            data.items.length > 0
+              ? mergeServerItemsWithLocal(data.items, previewPool)
+              : previewPool;
+
+          const nextState = commitLocal(merged, nextMeta);
+          setLastAddedAt(Date.now());
+          return { ok: true, itemCount: nextState.itemCount };
+        }
+      } catch {
+        // Fall back to local bag on transient network failure
       }
 
-      const nextState = commitLocal(nextItems);
+      const nextState = commitLocal(upsertLocal(candidate));
       setLastAddedAt(Date.now());
-
-      // Best-effort background sync to server API (does not block or clobber local bag if iframe drops cookies)
-      void fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productId: candidate.productId,
-          variantId: candidate.variantId,
-          quantity: candidate.quantity,
-          customConfig: candidate.customConfig,
-          frontPreviewDataUrl: null,
-          backPreviewDataUrl: null,
-        }),
-      }).catch(() => {});
-
       return { ok: true, itemCount: nextState.itemCount };
     },
     [commitLocal]
@@ -381,34 +520,76 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const updateQuantity = useCallback(
     async (itemId: string, quantity: number) => {
       const clamped = Math.max(1, Math.min(200, Math.round(Number(quantity) || 1)));
-      const nextItems = readStoredItems().map((item) =>
-        item.id === itemId ? { ...item, quantity: clamped } : item
+      const currentItems = readStoredItems();
+      const target = currentItems.find(
+        (item) => item.id === itemId || item.serverItemId === itemId
+      );
+      const apiItemId = target?.serverItemId ?? target?.id ?? itemId;
+
+      const nextItems = currentItems.map((item) =>
+        item.id === itemId || item.serverItemId === itemId
+          ? { ...item, quantity: clamped }
+          : item
       );
       commitLocal(nextItems);
 
-      void fetch("/api/cart", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId, quantity: clamped }),
-      }).catch(() => {});
+      try {
+        const res = await fetch("/api/cart", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ itemId: apiItemId, quantity: clamped }),
+        });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.ok && json.data && Array.isArray(json.data.items)) {
+          const data = json.data as CartApiPayload;
+          const nextMeta = extractMeta(data, metaRef.current);
+          if (data.items.length > 0) {
+            commitLocal(mergeServerItemsWithLocal(data.items, nextItems), nextMeta);
+          } else {
+            metaRef.current = nextMeta;
+            setCart(computeCartState(nextItems, nextMeta));
+          }
+        }
+      } catch {
+        // Keep optimistic local update
+      }
     },
     [commitLocal]
   );
 
   const removeItem = useCallback(
     async (itemId: string) => {
-      const nextItems = readStoredItems().filter((item) => item.id !== itemId);
+      const currentItems = readStoredItems();
+      const target = currentItems.find(
+        (item) => item.id === itemId || item.serverItemId === itemId
+      );
+      const apiItemId = target?.serverItemId ?? target?.id ?? itemId;
+
+      const nextItems = currentItems.filter(
+        (item) => item.id !== itemId && item.serverItemId !== itemId
+      );
       commitLocal(nextItems);
 
-      void fetch(`/api/cart?itemId=${encodeURIComponent(itemId)}`, {
-        method: "DELETE",
-      }).catch(() => {});
+      try {
+        const res = await fetch(`/api/cart?itemId=${encodeURIComponent(apiItemId)}`, {
+          method: "DELETE",
+        });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.ok && json.data && Array.isArray(json.data.items)) {
+          const data = json.data as CartApiPayload;
+          const nextMeta = extractMeta(data, metaRef.current);
+          metaRef.current = nextMeta;
+          setCart(computeCartState(nextItems, nextMeta));
+        }
+      } catch {
+        // Keep optimistic local update
+      }
     },
     [commitLocal]
   );
 
   const clearCart = useCallback(async () => {
-    commitLocal([]);
+    commitLocal([], { ...metaRef.current, shippingMinor: 0 });
     void fetch("/api/cart", { method: "DELETE" }).catch(() => {});
   }, [commitLocal]);
 

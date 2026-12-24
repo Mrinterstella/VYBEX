@@ -43,6 +43,8 @@ export function Navbar() {
     router.prefetch("/preset-designs");
     router.prefetch("/my-closet");
     router.prefetch("/my-closet?tab=liked");
+    router.prefetch("/shop");
+    router.prefetch("/cart");
     warmCatalogCache();
   }, [router]);
 
@@ -120,6 +122,12 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0a0f]/95">
+        {pendingHref && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF9FFC] via-white to-[#5227FF] animate-pulse"
+          />
+        )}
         <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 min-h-16 flex items-center justify-between gap-3 py-1">
           {/* Logo */}
           <Link
@@ -314,8 +322,8 @@ export function Navbar() {
                                 <div
                                   className={`w-10 h-12 shrink-0 border flex items-center justify-center overflow-hidden rounded-md ${
                                     isDark
-                                      ? "bg-[#FBE9C7] border-[#E3CCA2]"
-                                      : "bg-off-white border-white/20"
+                                      ? "bg-[#FFFFED] border-[#E4E4C7]"
+                                      : "bg-[#0F1E3D] border-[#1E3A6D]"
                                   }`}
                                 >
                                   {thumb ? (
@@ -353,6 +361,7 @@ export function Navbar() {
                         <div className="grid grid-cols-2 gap-2">
                           <Link
                             href="/cart"
+                            prefetch
                             onClick={() => setBagHover(false)}
                             className="text-center py-2 border border-white/25 font-mono text-[11px] uppercase tracking-wider text-[#f5f5f5] hover:bg-white/10"
                           >

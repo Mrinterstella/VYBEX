@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -220,17 +221,19 @@ const STUDIO_STICKERS: Array<{ id: string; title: string; svg: string }> = [
   },
 ];
 
-const QUICK_TEXT_COLORS = [
-  "#C8FF00",
-  "#FFFFFF",
-  "#0A0A0C",
-  "#7FD1C2",
-  "#F43F5E",
-  "#F97316",
-  "#FACC15",
-  "#38BDF8",
-  "#A855F7",
-  "#10B981",
+const TEXT_COLOR_SWATCHES: Array<{ hex: string; label: string; dark?: boolean }> = [
+  { hex: "#C8FF00", label: "Neon Lime" },
+  { hex: "#14532D", label: "Dark Green", dark: true },
+  { hex: "#10B981", label: "Emerald" },
+  { hex: "#7FD1C2", label: "Mint" },
+  { hex: "#FFFFFF", label: "White" },
+  { hex: "#0A0A0C", label: "Black", dark: true },
+  { hex: "#1E293B", label: "Slate", dark: true },
+  { hex: "#F43F5E", label: "Crimson" },
+  { hex: "#F97316", label: "Orange" },
+  { hex: "#FACC15", label: "Yellow" },
+  { hex: "#38BDF8", label: "Sky" },
+  { hex: "#A855F7", label: "Violet" },
 ];
 
 type StudioView = "front" | "back";
@@ -269,7 +272,20 @@ export default function CustomizerCanvas({
   const stageRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const captureThumbRef = useRef<(() => string | null) | null>(null);
+  const handleCaptureReady = useCallback((fn: (() => string | null) | null) => {
+    captureThumbRef.current = fn;
+  }, []);
+  const colorTriggerRef = useRef<HTMLButtonElement>(null);
   const colorPopoverRef = useRef<HTMLDivElement>(null);
+  const [portalMounted, setPortalMounted] = useState(false);
+  const [colorPopoverPos, setColorPopoverPos] = useState<{ top: number; left: number }>({
+    top: 0,
+    left: 0,
+  });
+
+  useEffect(() => {
+    setPortalMounted(true);
+  }, []);
 
   const initialCached = getCachedCatalog();
   const initialProducts = (initialCached?.products as Product[] | undefined) ?? [];
@@ -563,24 +579,53 @@ export default function CustomizerCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  // Close text color popover on Escape or outside pointerdown
+  const updateColorPopoverPos = useCallback(() => {
+    if (!colorTriggerRef.current || typeof window === "undefined") return;
+    const rect = colorTriggerRef.current.getBoundingClientRect();
+    const popW = Math.min(248, window.innerWidth - 20);
+    const popH = 192;
+    const pad = 10;
+    let left = rect.right - popW;
+    if (left < pad) left = Math.max(pad, Math.min(window.innerWidth - popW - pad, rect.left));
+    if (left + popW > window.innerWidth - pad) left = window.innerWidth - popW - pad;
+    let top = rect.bottom + 8;
+    if (top + popH > window.innerHeight - pad && rect.top > popH + 16) {
+      top = Math.max(pad, rect.top - popH - 8);
+    }
+    setColorPopoverPos({ top, left });
+  }, []);
+
+  // Close text color popover on Escape, outside click, and reposition on resize/scroll
   useEffect(() => {
     if (!colorPopoverOpen) return;
+    updateColorPopoverPos();
     const onPointerDown = (e: PointerEvent) => {
-      if (colorPopoverRef.current && !colorPopoverRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        !colorTriggerRef.current?.contains(target) &&
+        !colorPopoverRef.current?.contains(target)
+      ) {
         setColorPopoverOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setColorPopoverOpen(false);
+      if (e.key === "Escape") {
+        setColorPopoverOpen(false);
+        colorTriggerRef.current?.focus();
+      }
     };
+    const onReposition = () => updateColorPopoverPos();
     document.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onReposition);
+    window.addEventListener("scroll", onReposition, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onReposition);
+      window.removeEventListener("scroll", onReposition, true);
     };
-  }, [colorPopoverOpen]);
+  }, [colorPopoverOpen, updateColorPopoverPos]);
 
   // Sync ?color= when navigating from Preset Designs
   useEffect(() => {
@@ -780,6 +825,18 @@ export default function CustomizerCanvas({
   const selectedLayer = useMemo(
     () => (selectedLayerId ? layers.find((l) => l.id === selectedLayerId) ?? null : null),
     [layers, selectedLayerId]
+  );
+
+  const activeTextColor =
+    selectedLayer?.kind === "text" && selectedLayer.colorHex
+      ? selectedLayer.colorHex
+      : newTextColor;
+  const activeTextSwatch = useMemo(
+    () =>
+      TEXT_COLOR_SWATCHES.find(
+        (sw) => sw.hex.toLowerCase() === activeTextColor.toLowerCase()
+      ) ?? null,
+    [activeTextColor]
   );
 
   // Derived layers for 3D preview only — hovering a font/thickness NEVER mutates saved layers
@@ -1430,7 +1487,7 @@ export default function CustomizerCanvas({
 
   if (catalogLoading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center bg-[#D8DCE2] font-mono text-xs uppercase text-[#1F2937]">
+      <div className="min-h-[70vh] flex items-center justify-center vx-bg-workbench font-mono text-xs uppercase text-steel">
         Loading VYBEX 3D Design Studio…
       </div>
     );
@@ -1449,13 +1506,14 @@ export default function CustomizerCanvas({
   }
 
   return (
-    <div className="bg-[#D8DCE2] min-h-screen">
+    <div className="vx-bg-workbench min-h-screen">
+      <h1 className="sr-only">VYBEX 3D T-Shirt Customizer Studio</h1>
       {/* Studio Top Bar */}
-      <div className="border-b border-[#B8BFC9] bg-[#E5E7EB]">
+      <div className="border-b border-border-light bg-white/90 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-steel">
                 VYBEX 3D Design Studio
               </div>
               <div className="flex items-center gap-2 mt-0.5">
@@ -1641,8 +1699,8 @@ export default function CustomizerCanvas({
                 ref={stageRef}
                 className={`border p-4 sm:p-6 shadow-pearl transition-colors duration-200 ${
                   isDarkGarment
-                    ? "border-[#E3CCA2] bg-[#FBE9C7] text-[#1F1A14]"
-                    : "border-[#1E3A6D] bg-[#0F1E3D] text-[#F1F5F9]"
+                    ? "border-[#E4E4C7] vx-stage-black text-[#1F1A14]"
+                    : "border-[#1E3A6D] vx-stage-white text-[#F1F5F9]"
                 }`}
               >
                 <div className="relative h-[420px] sm:h-[520px] w-full">
@@ -1657,9 +1715,7 @@ export default function CustomizerCanvas({
                     layers={layers}
                     selectedLayerId={null}
                     allowedSurfaces={["front", "back"]}
-                    onCaptureReady={(fn) => {
-                      captureThumbRef.current = fn;
-                    }}
+                    onCaptureReady={handleCaptureReady}
                   />
                 </div>
               </div>
@@ -1689,7 +1745,7 @@ export default function CustomizerCanvas({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="font-mono text-[11px] uppercase text-steel">Colour</div>
+                  <div className="font-mono text-[11px] uppercase text-steel">Shirt colour</div>
                   <div className="grid grid-cols-2 gap-2.5">
                     {(["black", "white"] as const).map((c) => (
                       <button
@@ -1912,7 +1968,7 @@ export default function CustomizerCanvas({
                         key={c}
                         type="button"
                         onClick={() => setColorCode(c)}
-                        title={c === "black" ? "Black tee (Cream stage)" : "White tee (Navy stage)"}
+                        title={c === "black" ? "Black tee (Ivory stage)" : "White tee (Navy stage)"}
                         className={`px-2 py-1 font-mono text-[10px] uppercase inline-flex items-center gap-1 transition-colors ${
                           colorCode === c
                             ? "bg-obsidian text-pearl font-bold"
@@ -1987,8 +2043,8 @@ export default function CustomizerCanvas({
                 }}
                 className={`border p-4 sm:p-6 shadow-pearl transition-colors duration-200 ${
                   isDarkGarment
-                    ? "border-[#E3CCA2] bg-[#FBE9C7] text-[#1F1A14]"
-                    : "border-[#1E3A6D] bg-[#0F1E3D] text-[#F1F5F9]"
+                    ? "border-[#E4E4C7] vx-stage-black text-[#1F1A14]"
+                    : "border-[#1E3A6D] vx-stage-white text-[#F1F5F9]"
                 } ${
                   canvasDropActive ? "ring-2 ring-[#5227FF]" : ""
                 }`}
@@ -2076,9 +2132,7 @@ export default function CustomizerCanvas({
                     onUpdateLayer={handleUpdateLayer}
                     onDuplicateLayer={duplicateLayer}
                     onDeleteLayer={(id, meta) => removeLayer(id, Boolean(meta?.viaTrash))}
-                    onCaptureReady={(fn) => {
-                      captureThumbRef.current = fn;
-                    }}
+                    onCaptureReady={handleCaptureReady}
                     onDropPayload={(surface, xPercent, yPercent, rawDesign, rawSticker) => {
                       const targetSurf: "front" | "back" = surface === "back" ? "back" : "front";
                       setStudioView(targetSurf);
@@ -2185,28 +2239,39 @@ export default function CustomizerCanvas({
             <div className="lg:col-span-5 space-y-4 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
 
               {/* Editor Tabs (Collection | Stickers | Text | Layers) */}
-              <div className="bg-white border border-border-light overflow-hidden">
-                <div className="grid grid-cols-4 border-b border-border-light">
+              <div className="bg-white border border-border-light rounded-xl shadow-pearl overflow-visible">
+                <div
+                  role="tablist"
+                  aria-label="Design editing tools"
+                  className="grid grid-cols-4 border-b border-border-light bg-[#F4F5F2] rounded-t-xl"
+                >
                   {[
                     { id: "collection", label: "Collection", icon: Sparkles },
                     { id: "stickers", label: "Stickers", icon: Layers },
                     { id: "text", label: "Text", icon: Type },
                     { id: "layers", label: `Layers (${layers.length})`, icon: Layers },
-                  ].map((t) => {
+                  ].map((t, idx) => {
                     const Icon = t.icon;
+                    const active = activeTab === t.id;
                     return (
                       <button
                         key={t.id}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => setActiveTab(t.id as typeof activeTab)}
-                        className={`py-2.5 font-mono text-[10px] uppercase flex flex-col items-center justify-center gap-0.5 border-b-2 ${
-                          activeTab === t.id
-                            ? "border-obsidian bg-obsidian text-pearl font-bold"
-                            : "border-transparent text-ash hover:text-obsidian"
+                        className={`no-pill h-[56px] px-1.5 font-mono text-[10px] uppercase tracking-wider flex flex-col items-center justify-center gap-1 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7FD1C2] ${
+                          idx === 0 ? "rounded-tl-[11px]" : ""
+                        } ${idx === 3 ? "rounded-tr-[11px]" : ""} ${
+                          idx > 0 ? "border-l border-border-light" : ""
+                        } ${
+                          active
+                            ? "border-b-obsidian bg-obsidian text-pearl font-bold"
+                            : "border-b-transparent bg-transparent text-[#4B5563] hover:bg-white hover:text-obsidian"
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5" />
-                        <span>{t.label}</span>
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-[#7FD1C2]" : ""}`} />
+                        <span className="truncate max-w-full leading-none">{t.label}</span>
                       </button>
                     );
                   })}
@@ -2295,8 +2360,16 @@ export default function CustomizerCanvas({
 
                   {activeTab === "stickers" && (
                     <div className="space-y-3">
-                      <p className="text-xs text-ash">
-                        Scroll to browse stickers. Click or drag onto the {activeSide} of the shirt, then click the placed sticker to rotate, resize, or remove it.
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] uppercase tracking-wider font-bold text-obsidian">
+                          Add sticker ({activeSide})
+                        </span>
+                        <span className="font-mono text-[10px] text-steel">
+                          {STUDIO_STICKERS.length} stickers
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#4B5563]">
+                        Click or drag any sticker onto the {activeSide} of the shirt. Select a placed sticker to resize, rotate, or delete it.
                       </p>
                       <div className="max-h-[360px] overflow-y-auto overflow-x-hidden pr-1 overscroll-contain">
                         <div
@@ -2356,10 +2429,25 @@ export default function CustomizerCanvas({
                   )}
 
                   {activeTab === "text" && (
-                    <div className="space-y-2.5">
-                      {/* Row 1: Text input + color dot popover + circular add button */}
-                      <div className="flex items-center gap-2">
+                    <div className="space-y-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="vybex-text-layer-input"
+                          className="font-mono text-[10px] uppercase tracking-wider font-bold text-obsidian"
+                        >
+                          Add text ({activeSide})
+                        </label>
+                        {selectedLayer?.kind === "text" && (
+                          <span className="font-mono text-[9.5px] uppercase tracking-wider text-emerald-700 font-semibold">
+                            Editing selected text
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Row 1: Text input + clearly labeled Add text CTA */}
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                         <input
+                          id="vybex-text-layer-input"
                           type="text"
                           value={newTextCopy}
                           onChange={(e) => {
@@ -2382,89 +2470,156 @@ export default function CustomizerCanvas({
                               handleAddTextLayer();
                             }
                           }}
-                          placeholder="Enter text…"
+                          placeholder="Enter text for your shirt…"
                           aria-label="Text layer copy"
-                          className="no-pill flex-1 min-w-[120px] rounded-lg border border-border-light bg-bone px-3 py-2 text-sm text-obsidian focus:border-obsidian outline-none"
-                          style={{ borderRadius: "8px" }}
+                          className="no-pill flex-1 min-w-0 h-[40px] rounded-[10px] border border-black/15 bg-bone px-3 text-sm text-obsidian placeholder:text-steel focus:border-obsidian focus:bg-white outline-none transition-colors"
                         />
-
-                        <div ref={colorPopoverRef} className="relative shrink-0">
-                          <button
-                            type="button"
-                            aria-label="Text colour"
-                            aria-expanded={colorPopoverOpen}
-                            title={`Text colour (${newTextColor})`}
-                            onClick={() => setColorPopoverOpen((o) => !o)}
-                            className="w-[30px] h-[30px] rounded-full border-2 border-obsidian/20 shrink-0 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#7FD1C2]"
-                            style={{ backgroundColor: selectedLayer?.kind === "text" ? selectedLayer.colorHex || newTextColor : newTextColor }}
-                          />
-                          {colorPopoverOpen && (
-                            <div
-                              role="dialog"
-                              aria-label="Pick text colour"
-                              className="absolute right-0 top-[calc(100%+8px)] z-40 w-[200px] rounded-xl border border-white/15 bg-[#101318] p-2.5 shadow-xl space-y-2"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-[9px] uppercase text-zinc-400">Colour</span>
-                                <input
-                                  type="color"
-                                  value={selectedLayer?.kind === "text" ? selectedLayer.colorHex || newTextColor : newTextColor}
-                                  onChange={(e) => {
-                                    const hex = e.target.value;
-                                    setNewTextColor(hex);
-                                    if (selectedLayer?.kind === "text" && !selectedLayer.locked) {
-                                      handleUpdateLayer(selectedLayer.id, { colorHex: hex }, true);
-                                    }
-                                  }}
-                                  className="w-7 h-6 rounded border border-white/20 bg-transparent cursor-pointer"
-                                />
-                              </div>
-                              <div className="grid grid-cols-5 gap-1.5">
-                                {QUICK_TEXT_COLORS.map((hex) => (
-                                  <button
-                                    key={hex}
-                                    type="button"
-                                    aria-label={`Set colour ${hex}`}
-                                    onClick={() => {
-                                      setNewTextColor(hex);
-                                      if (selectedLayer?.kind === "text" && !selectedLayer.locked) {
-                                        handleUpdateLayer(selectedLayer.id, { colorHex: hex }, true);
-                                      }
-                                    }}
-                                    className={`w-6 h-6 rounded-full border transition-transform hover:scale-110 ${
-                                      (selectedLayer?.kind === "text" ? selectedLayer.colorHex || newTextColor : newTextColor).toLowerCase() === hex.toLowerCase()
-                                        ? "border-[#7FD1C2] ring-1 ring-[#7FD1C2]"
-                                        : "border-white/25"
-                                    }`}
-                                    style={{ backgroundColor: hex }}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
 
                         <button
                           type="button"
                           disabled={!newTextCopy.trim()}
                           onClick={handleAddTextLayer}
-                          title={`Add text layer (${activeSide === "front" ? "Front" : "Back"})`}
+                          title={
+                            newTextCopy.trim()
+                              ? `Add text to ${activeSide}`
+                              : "Type text first to enable Add text"
+                          }
                           aria-label={`Add text layer (${activeSide === "front" ? "Front" : "Back"})`}
-                          className="h-10 w-10 rounded-full shrink-0 bg-obsidian text-pearl flex items-center justify-center hover:bg-charcoal disabled:opacity-35 transition-colors"
+                          className="no-pill h-[40px] px-4 rounded-[10px] shrink-0 bg-obsidian text-pearl font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 hover:bg-charcoal disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
-                          <Plus className="w-4 h-4" />
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add text</span>
                         </button>
                       </div>
 
-                      {/* Row 2: Font dropdown + Thickness control */}
-                      <div className="flex items-center gap-2">
-                        <FontMenu
-                          className="flex-1 min-w-0"
-                          selectedFont={selectedLayer?.kind === "text" ? selectedLayer.fontFamily ?? selectedFont : selectedFont}
-                          previewText={newTextCopy || (selectedLayer?.kind === "text" ? selectedLayer.text || "" : "")}
-                          onSelectFont={handleSelectFont}
-                          onPreviewFont={setPreviewFont}
-                        />
+                      {!newTextCopy.trim() && (
+                        <p className="text-[11px] text-steel leading-snug -mt-1">
+                          Type a phrase above, pick a text colour and font, then click Add text.
+                        </p>
+                      )}
+
+                      {/* Row 2: Font Style & Family (equal-height responsive grid) */}
+                      <FontMenu
+                        className="w-full"
+                        selectedFont={selectedLayer?.kind === "text" ? selectedLayer.fontFamily ?? selectedFont : selectedFont}
+                        previewText={newTextCopy || (selectedLayer?.kind === "text" ? selectedLayer.text || "" : "")}
+                        onSelectFont={handleSelectFont}
+                        onPreviewFont={setPreviewFont}
+                      />
+
+                      {/* Row 3: Text colour (portaled flip-up popover) + Thickness control */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-light">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-steel shrink-0">
+                            Text colour
+                          </span>
+                          <button
+                            ref={colorTriggerRef}
+                            type="button"
+                            aria-label={`Text colour: ${activeTextSwatch?.label ?? activeTextColor}`}
+                            aria-haspopup="dialog"
+                            aria-expanded={colorPopoverOpen}
+                            title={`Text colour (${activeTextSwatch ? `${activeTextSwatch.label} · ` : ""}${activeTextColor})`}
+                            onClick={() => {
+                              setColorPopoverOpen((prev) => {
+                                const next = !prev;
+                                if (next) updateColorPopoverPos();
+                                return next;
+                              });
+                            }}
+                            className="no-pill h-[38px] px-2.5 rounded-[10px] border border-black/15 bg-bone hover:border-obsidian inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1C2]"
+                          >
+                            <span
+                              className={`w-5 h-5 rounded-full shrink-0 border ${
+                                activeTextColor.toLowerCase() === "#ffffff"
+                                  ? "border-black/30"
+                                  : "border-black/25"
+                              }`}
+                              style={{ backgroundColor: activeTextColor }}
+                            />
+                            <span className="font-mono text-[10.5px] font-semibold text-obsidian whitespace-nowrap">
+                              {activeTextSwatch?.label ?? activeTextColor.toUpperCase()}
+                            </span>
+                          </button>
+
+                          {portalMounted && colorPopoverOpen
+                            ? createPortal(
+                                <div
+                                  ref={colorPopoverRef}
+                                  role="dialog"
+                                  aria-label="Pick text colour"
+                                  style={{
+                                    position: "fixed",
+                                    top: `${colorPopoverPos.top}px`,
+                                    left: `${colorPopoverPos.left}px`,
+                                    zIndex: 9999,
+                                    width: "248px",
+                                  }}
+                                  className="max-w-[calc(100vw-20px)] rounded-2xl border border-white/15 bg-[#12141A]/98 p-3 text-[#f5f5f5] shadow-[0_22px_50px_-12px_rgba(0,0,0,0.85)] space-y-2.5 backdrop-blur-xl"
+                                >
+                                  <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+                                    <div className="min-w-0">
+                                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400">
+                                        Text colour
+                                      </span>
+                                      <span className="block font-mono text-[11px] font-bold text-[#7FD1C2] truncate">
+                                        {activeTextSwatch?.label ?? "Custom"} · {activeTextColor.toUpperCase()}
+                                      </span>
+                                    </div>
+                                    <input
+                                      type="color"
+                                      aria-label="Custom text colour hex picker"
+                                      value={activeTextColor}
+                                      onChange={(e) => {
+                                        const hex = e.target.value;
+                                        setNewTextColor(hex);
+                                        if (selectedLayer?.kind === "text" && !selectedLayer.locked) {
+                                          handleUpdateLayer(selectedLayer.id, { colorHex: hex }, true);
+                                        }
+                                      }}
+                                      className="w-8 h-7 rounded-md border border-white/25 bg-transparent cursor-pointer shrink-0"
+                                    />
+                                  </div>
+
+                                  <div className="grid grid-cols-6 gap-2">
+                                    {TEXT_COLOR_SWATCHES.map((sw) => {
+                                      const selected =
+                                        activeTextColor.toLowerCase() === sw.hex.toLowerCase();
+                                      return (
+                                        <button
+                                          key={sw.hex}
+                                          type="button"
+                                          title={`${sw.label} (${sw.hex})`}
+                                          aria-label={`${sw.label} (${sw.hex})`}
+                                          aria-pressed={selected}
+                                          onClick={() => {
+                                            setNewTextColor(sw.hex);
+                                            if (selectedLayer?.kind === "text" && !selectedLayer.locked) {
+                                              handleUpdateLayer(selectedLayer.id, { colorHex: sw.hex }, true);
+                                            }
+                                          }}
+                                          className={`no-pill w-7 h-7 rounded-full border transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1C2] ${
+                                            selected
+                                              ? "border-[#7FD1C2] ring-2 ring-[#7FD1C2] ring-offset-2 ring-offset-[#12141A]"
+                                              : sw.dark
+                                                ? "border-white/55 ring-1 ring-inset ring-white/25"
+                                                : "border-black/20"
+                                          }`}
+                                          style={{ backgroundColor: sw.hex }}
+                                        />
+                                      );
+                                    })}
+                                  </div>
+
+                                  <p className="font-mono text-[9.5px] text-zinc-400 leading-snug">
+                                    Distinct swatches: Neon Lime (#C8FF00) vs Dark Green (#14532D).
+                                  </p>
+                                </div>,
+                                document.body
+                              )
+                            : null}
+                        </div>
+
                         <ThicknessControl
                           fontFamily={selectedLayer?.kind === "text" ? selectedLayer.fontFamily ?? selectedFont : selectedFont}
                           value={selectedLayer?.kind === "text" ? selectedLayer.thickness ?? newTextThickness : newTextThickness}
@@ -2476,7 +2631,16 @@ export default function CustomizerCanvas({
                   )}
 
                   {activeTab === "layers" && (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] uppercase tracking-wider font-bold text-obsidian">
+                          Layers ({layers.length})
+                        </span>
+                        <span className="font-mono text-[10px] text-steel">
+                          Front: {layers.filter((l) => l.surface === "front").length} · Back:{" "}
+                          {layers.filter((l) => l.surface === "back").length}
+                        </span>
+                      </div>
                       {layers.length >= 2 && (
                         <div className="flex items-center justify-between gap-2 pb-2 border-b border-border-light font-mono text-[10px]">
                           <span className="text-ash">
@@ -2486,7 +2650,7 @@ export default function CustomizerCanvas({
                             type="button"
                             disabled={checkedLayerIds.length < 2}
                             onClick={groupCheckedLayers}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 border border-obsidian bg-obsidian text-pearl disabled:opacity-35 uppercase"
+                            className="no-pill inline-flex items-center gap-1 px-2.5 py-1 rounded border border-obsidian bg-obsidian text-pearl disabled:opacity-35 uppercase"
                           >
                             <Group className="w-3 h-3" /> Group Selected
                           </button>
@@ -2494,9 +2658,14 @@ export default function CustomizerCanvas({
                       )}
                       <div className="space-y-2 max-h-72 overflow-y-auto">
                         {layers.length === 0 ? (
-                          <p className="text-xs text-ash">
-                            No stickers placed yet. Drag a design or sticker onto the shirt, then hover over it to move, resize, rotate, or edit.
-                          </p>
+                          <div className="rounded-lg border border-dashed border-border-light bg-bone/70 p-4 text-center space-y-1">
+                            <p className="font-mono text-[11px] font-bold uppercase text-obsidian">
+                              No layers on this shirt yet
+                            </p>
+                            <p className="text-xs text-[#4B5563]">
+                              Use Collection, Stickers, or Text to place artwork on the front or back.
+                            </p>
+                          </div>
                         ) : (
                           layers.map((l, idx) => (
                             <div
@@ -2659,13 +2828,13 @@ export default function CustomizerCanvas({
                 <button
                   type="button"
                   onClick={() => setEditorStep("setup")}
-                  className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal"
+                  className="no-pill w-full py-3.5 rounded-xl bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 hover:bg-charcoal transition-colors"
                 >
-                  <ShoppingBag className="w-4 h-4 text-acid-lime" />
-                  Next: Choose Colour &amp; Size <ArrowRight className="w-4 h-4 text-acid-lime" />
+                  <ShoppingBag className="w-4 h-4 text-[#7FD1C2]" />
+                  Next: shirt colour &amp; size <ArrowRight className="w-4 h-4 text-[#7FD1C2]" />
                 </button>
                 <p className="text-[11px] font-mono text-steel text-center">
-                  Pick colour, fit &amp; size in the next step before adding to cart.
+                  Pick shirt colour, fit &amp; size in the next step before adding to cart.
                 </p>
               </div>
             </div>
@@ -2676,31 +2845,37 @@ export default function CustomizerCanvas({
       {/* Before / After Comparison Modal */}
       {showCompareModal && (
         <div
-          className="fixed inset-0 z-50 bg-obsidian/55 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-obsidian/60 backdrop-blur-[2px] flex items-center justify-center p-4"
           onClick={() => setShowCompareModal(false)}
         >
           <div
-            className="bg-pearl border border-obsidian max-w-4xl w-full p-6 space-y-5"
+            className="bg-[#F7F7F5] border border-black/15 shadow-elevated rounded-2xl max-w-4xl w-full p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-border-light pb-3">
+            <div className="flex items-center justify-between border-b border-black/10 pb-3">
               <h2 className="font-display text-2xl font-bold text-obsidian">
                 Before &amp; After Studio Comparison
               </h2>
               <button
                 type="button"
                 onClick={() => setShowCompareModal(false)}
-                className="px-3 py-1 border border-obsidian font-mono text-xs uppercase"
+                className="px-3.5 py-1.5 border border-black/15 bg-white hover:border-obsidian font-mono text-xs uppercase text-obsidian transition-colors"
               >
                 Close
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="border border-border-light bg-white p-4">
+              <div className="border border-black/10 rounded-xl bg-white p-4 shadow-editorial">
                 <div className="font-mono text-xs uppercase text-steel mb-2">
                   Before — Original {colorCode === "black" ? "BLACK" : "WHITE"} Tee
                 </div>
-                <div className="h-72 bg-pearl-studio">
+                <div
+                  className={`h-72 rounded-lg border overflow-hidden ${
+                    isDarkGarment
+                      ? "vx-stage-black border-[#E4E4C7]"
+                      : "vx-stage-white border-[#1E3A6D]"
+                  }`}
+                >
                   <RealisticTeeStudio
                     isDark={isDarkGarment}
                     fitCode={fitCode}
@@ -2709,11 +2884,17 @@ export default function CustomizerCanvas({
                   />
                 </div>
               </div>
-              <div className="border border-obsidian bg-white p-4">
+              <div className="border border-obsidian/80 rounded-xl bg-white p-4 shadow-editorial">
                 <div className="font-mono text-xs uppercase text-obsidian font-bold mb-2">
                   After — Your Customized VYBEX Design ({activeSide})
                 </div>
-                <div className="h-72 bg-pearl-studio">
+                <div
+                  className={`h-72 rounded-lg border overflow-hidden ${
+                    isDarkGarment
+                      ? "vx-stage-black border-[#E4E4C7]"
+                      : "vx-stage-white border-[#1E3A6D]"
+                  }`}
+                >
                   <RealisticTeeStudio
                     isDark={isDarkGarment}
                     fitCode={fitCode}

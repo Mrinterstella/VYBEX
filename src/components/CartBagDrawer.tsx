@@ -31,6 +31,8 @@ export function CartBagDrawer({
       />
 
       <aside
+        role="dialog"
+        aria-modal="true"
         aria-label="VYBEX Shopping Bag"
         className="relative z-10 w-full max-w-md bg-pearl h-full flex flex-col border-l border-border-light shadow-elevated"
       >
@@ -87,8 +89,8 @@ export function CartBagDrawer({
                       <div
                         className={`w-16 h-20 shrink-0 border flex items-center justify-center overflow-hidden ${
                           isDark
-                            ? "bg-[#FBE9C7] border-[#E3CCA2]"
-                            : "bg-off-white border-border-light"
+                            ? "bg-[#FFFFED] border-[#E4E4C7]"
+                            : "bg-[#0F1E3D] border-[#1E3A6D]"
                         }`}
                       >
                         {item.thumbnailDataUrl || item.frontPreviewDataUrl ? (

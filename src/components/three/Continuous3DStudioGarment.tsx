@@ -646,6 +646,8 @@ export function Continuous3DStudioGarment({
   onDeleteLayerRef.current = onDeleteLayer;
   const onDuplicateLayerRef = useRef(onDuplicateLayer);
   onDuplicateLayerRef.current = onDuplicateLayer;
+  const onCaptureReadyRef = useRef(onCaptureReady);
+  onCaptureReadyRef.current = onCaptureReady;
 
   const activeGizmoLayer =
     isEditable && selectedLayerId
@@ -971,7 +973,7 @@ export function Continuous3DStudioGarment({
       ],
     };
 
-    onCaptureReady?.(() => {
+    onCaptureReadyRef.current?.(() => {
       try {
         renderer.render(scene, camera);
         const src = renderer.domElement;
@@ -980,7 +982,7 @@ export function Continuous3DStudioGarment({
         thumb.height = 192;
         const tctx = thumb.getContext("2d");
         if (!tctx) return null;
-        tctx.fillStyle = isDarkRef.current ? "#FBE9C7" : "#0F1E3D";
+        tctx.fillStyle = isDarkRef.current ? "#FFFFED" : "#0F1E3D";
         tctx.fillRect(0, 0, 160, 192);
         const scale = Math.min(160 / src.width, 192 / src.height);
         const dw = src.width * scale;
@@ -1175,7 +1177,7 @@ export function Continuous3DStudioGarment({
       controls.removeEventListener("end", onControlEnd);
       controls.removeEventListener("change", onControlChange);
       controls.dispose();
-      onCaptureReady?.(null);
+      onCaptureReadyRef.current?.(null);
       geos.bodyGeo.dispose();
       geos.collarFrontGeo.dispose();
       geos.collarBackGeo.dispose();
@@ -1203,7 +1205,7 @@ export function Continuous3DStudioGarment({
       setSceneReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitCode, onCaptureReady]);
+  }, [fitCode]);
 
   // Apply strictly matte Black (#1a1a1c) or White (#f2f2ef) color whenever isDark changes
   useEffect(() => {
@@ -1257,7 +1259,10 @@ export function Continuous3DStudioGarment({
           d: isDark,
           z,
           g: guideSig,
-          drag: draggingId && surfLayers.some((l) => l.id === draggingId) ? `${draggingId}:${isOverTrash}` : "",
+          drag:
+            draggingId && isOverTrash && surfLayers.some((l) => l.id === draggingId)
+              ? `${draggingId}:trash`
+              : "",
           del: deletingLayerId && surfLayers.some((l) => l.id === deletingLayerId) ? deletingLayerId : "",
           l: surfLayers.map((l) => [
             l.id,
@@ -1298,8 +1303,10 @@ export function Continuous3DStudioGarment({
 
         const ctx = entry.canvas.getContext("2d");
         if (ctx) {
-          ctx.clearRect(0, 0, entry.canvas.width, entry.canvas.height);
+          ctx.save();
+          ctx.globalCompositeOperation = "copy";
           ctx.drawImage(entry.buffer, 0, 0);
+          ctx.restore();
           entry.tex.needsUpdate = true;
         }
       };
@@ -1351,7 +1358,7 @@ export function Continuous3DStudioGarment({
   ]);
 
   const stageBackdrop = isDark
-    ? "#FBE9C7"
+    ? "radial-gradient(circle at 50% 42%, #FFFFF6 0%, #FFFFED 65%, #F4F4DC 100%)"
     : "radial-gradient(circle at 50% 45%, #172B54 0%, #0F1E3D 65%, #0A152C 100%)";
 
   if (webglError) {
@@ -1373,7 +1380,7 @@ export function Continuous3DStudioGarment({
     return (
       <div
         className={`flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl border border-red-500/30 p-6 text-center ${
-          isDark ? "bg-[#FBE9C7] text-[#1F1A14]" : "bg-[#0F1E3D] text-[#F1F5F9]"
+          isDark ? "bg-[#FFFFED] text-[#1F1A14]" : "bg-[#0F1E3D] text-[#F1F5F9]"
         }`}
       >
         <p className="font-mono text-xs uppercase tracking-wider text-red-400">
@@ -1745,7 +1752,7 @@ export function Continuous3DStudioGarment({
       {!sceneReady && (
         <div
           className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 ${
-            isDark ? "bg-[#FBE9C7]/90 text-[#1F1A14]" : "bg-[#0F1E3D]/90 text-[#F1F5F9]"
+            isDark ? "bg-[#FFFFED]/90 text-[#1F1A14]" : "bg-[#0F1E3D]/90 text-[#F1F5F9]"
           }`}
         >
           <div

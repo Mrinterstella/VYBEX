@@ -5,6 +5,7 @@ import { generateDtfProductionPng } from "@/lib/dtf";
 import { readPrivateBuffer } from "@/lib/storage";
 import { handleApiError, jsonError, jsonOk } from "@/lib/http";
 import { recordAuditLog } from "@/lib/logger";
+import { collectUploadedArtworkIds, getSideConfigByName } from "@/lib/studio-layers";
 import type { TShirtCustomConfig } from "@/lib/types";
 
 export async function POST(
@@ -42,19 +43,55 @@ export async function POST(
     }
 
     const customCfg = JSON.parse(job.orderItem.customConfigJson) as TShirtCustomConfig;
-    const sideCfg = job.side === "FRONT" ? customCfg.front : customCfg.back;
+    const sideKeyMap = {
+      FRONT: "front",
+      BACK: "back",
+      LEFT_SLEEVE: "leftSleeve",
+      RIGHT_SLEEVE: "rightSleeve",
+    } as const;
+    const sideKey = sideKeyMap[job.side as keyof typeof sideKeyMap];
+    const sideCfg = sideKey ? getSideConfigByName(customCfg, sideKey) : undefined;
+    if (!sideKey || !sideCfg) {
+      return jsonError(`Print side configuration missing for job side "${job.side}".`, 400);
+    }
 
-    const uploadBuffer = job.artworkUpload
-      ? await readPrivateBuffer("uploads", job.artworkUpload.storagePath)
-      : null;
+    const uploadBuffersById = new Map<string, Buffer>();
+    if (job.artworkUpload) {
+      uploadBuffersById.set(
+        job.artworkUpload.id,
+        await readPrivateBuffer("uploads", job.artworkUpload.storagePath)
+      );
+    }
 
+    const referencedIds = collectUploadedArtworkIds(customCfg, sideKey).filter(
+      (id) => !uploadBuffersById.has(id)
+    );
+    if (referencedIds.length > 0) {
+      const uploads = await prisma.artworkUpload.findMany({
+        where: { id: { in: referencedIds } },
+      });
+      for (const upload of uploads) {
+        uploadBuffersById.set(
+          upload.id,
+          await readPrivateBuffer("uploads", upload.storagePath)
+        );
+      }
+    }
+
+    const isSleeve = sideKey === "leftSleeve" || sideKey === "rightSleeve";
     const generated = await generateDtfProductionPng({
+      side: sideKey,
       sideConfig: sideCfg,
       physicalWidthCm: job.physicalWidthCm,
       physicalHeightCm: job.physicalHeightCm,
+      zoneWidthCm: isSleeve ? 12 : 28,
+      zoneHeightCm: isSleeve ? 12 : 36,
       targetDpi: settings?.targetPrintDpi ?? 300,
       mirrorOutputForFilm: settings?.mirrorOutputForFilm ?? true,
-      uploadBuffer,
+      uploadBuffer: job.artworkUpload
+        ? uploadBuffersById.get(job.artworkUpload.id) ?? null
+        : null,
+      uploadBuffersById,
     });
 
     const updated = await prisma.productionJob.update({

@@ -157,3 +157,83 @@ export function buildConfigFromLayers(
   out.customerPrintNotes = base.customerPrintNotes;
   return out;
 }
+
+export const PRINT_SIDE_ORDER: PrintSide[] = [
+  "front",
+  "back",
+  "leftSleeve",
+  "rightSleeve",
+];
+
+export const PRINT_SIDE_JOB_LABEL: Record<
+  PrintSide,
+  "FRONT" | "BACK" | "LEFT_SLEEVE" | "RIGHT_SLEEVE"
+> = {
+  front: "FRONT",
+  back: "BACK",
+  leftSleeve: "LEFT_SLEEVE",
+  rightSleeve: "RIGHT_SLEEVE",
+};
+
+export function getSideConfigByName(
+  cfg: TShirtCustomConfig,
+  side: PrintSide
+): PrintSideConfig | undefined {
+  if (side === "front") return cfg.front;
+  if (side === "back") return cfg.back;
+  if (side === "leftSleeve") return cfg.leftSleeve;
+  return cfg.rightSleeve;
+}
+
+export function getAllConfiguredSides(
+  cfg: TShirtCustomConfig
+): Array<{ side: PrintSide; config: PrintSideConfig }> {
+  const entries: Array<{ side: PrintSide; config: PrintSideConfig }> = [];
+  for (const side of PRINT_SIDE_ORDER) {
+    const config = getSideConfigByName(cfg, side);
+    if (config) entries.push({ side, config });
+  }
+  return entries;
+}
+
+export function sideHasUploadedArtwork(side?: PrintSideConfig | null): boolean {
+  if (!side) return false;
+  if (side.layers && side.layers.length > 0) {
+    return side.layers.some(
+      (layer) =>
+        layer.visible !== false &&
+        layer.kind !== "text" &&
+        (Boolean(layer.uploadId) || layer.kind === "artwork")
+    );
+  }
+  return side.artwork.sourceType === "upload" || Boolean(side.artwork.uploadId);
+}
+
+export function hasAnyUploadedArtwork(cfg: TShirtCustomConfig): boolean {
+  return getAllConfiguredSides(cfg).some(({ config }) =>
+    sideHasUploadedArtwork(config)
+  );
+}
+
+export function collectUploadedArtworkIds(
+  cfg: TShirtCustomConfig,
+  onlySide?: PrintSide
+): string[] {
+  const ids = new Set<string>();
+  const targets = onlySide
+    ? (() => {
+        const c = getSideConfigByName(cfg, onlySide);
+        return c ? [{ side: onlySide, config: c }] : [];
+      })()
+    : getAllConfiguredSides(cfg);
+
+  for (const { config } of targets) {
+    if (config.artwork.uploadId) ids.add(config.artwork.uploadId);
+    for (const layer of config.layers ?? []) {
+      if (layer.visible !== false && layer.uploadId) {
+        ids.add(layer.uploadId);
+      }
+    }
+  }
+  return Array.from(ids);
+}

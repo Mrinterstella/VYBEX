@@ -133,13 +133,19 @@ export default function ThicknessControl({
             return next;
           });
         }}
-        className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC] ${
+        className={`no-pill flex h-[38px] items-center justify-between gap-2 rounded-[10px] border px-3 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1C2] ${
           open
-            ? "border-[#f5f5f5] bg-[#f5f5f5] text-[#18181b]"
-            : "border-white/15 bg-[#1c1c1f] text-[#f5f5f5] hover:border-white/35 hover:bg-[#27272d]"
+            ? "border-[#111318] bg-[#111318] text-white"
+            : "border-white/15 bg-[#16161b] text-[#f5f5f5] hover:border-white/35 hover:bg-[#222229]"
         }`}
       >
-        <SlidersHorizontal className="h-4 w-4" />
+        <span className="inline-flex items-center gap-1.5">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-[#7FD1C2]" />
+          <span className="uppercase tracking-wider">Thickness</span>
+        </span>
+        <span className={open ? "text-[#7FD1C2] font-bold" : "text-zinc-300 font-semibold"}>
+          {resolved.label}
+        </span>
       </button>
 
       {hoverTip && !open && (
@@ -147,7 +153,7 @@ export default function ThicknessControl({
           role="tooltip"
           className="pointer-events-none absolute bottom-[calc(100%+6px)] right-0 z-50 whitespace-nowrap rounded-md border border-white/15 bg-[#0C0F14] px-2 py-1 font-mono text-[10px] text-zinc-100 shadow-lg"
         >
-          Thickness
+          Adjust text stroke weight ({resolved.label})
         </span>
       )}
 
@@ -170,7 +176,7 @@ export default function ThicknessControl({
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
                   Thickness
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#FF9FFC]">
+                <span className="font-mono text-[10px] font-bold text-[#7FD1C2]">
                   {resolved.label}
                 </span>
               </div>

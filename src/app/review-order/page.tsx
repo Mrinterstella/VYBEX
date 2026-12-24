@@ -8,6 +8,7 @@ import { RealisticTeeStudio } from "@/components/garment/RealisticTeeStudio";
 import { useCart } from "@/components/CartProvider";
 import { usePutInBag } from "@/components/cart/PutInBagProvider";
 import { sideHasPrintContent } from "@/lib/pricing";
+import { hasAnyUploadedArtwork } from "@/lib/studio-layers";
 import type { PrintSideConfig } from "@/lib/types";
 import { STUDIO_DRAFT_KEY, type StudioReviewDraft } from "@/lib/studio-draft";
 
@@ -32,6 +33,9 @@ export default function ReviewOrderPage() {
   const stageRef = useRef<HTMLDivElement>(null);
 
   const [draft, setDraft] = useState<StudioReviewDraft | null>(null);
+  const [activeSide, setActiveSide] = useState<
+    "front" | "back" | "leftSleeve" | "rightSleeve"
+  >("front");
   const [loaded, setLoaded] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [addedSuccess, setAddedSuccess] = useState(false);
@@ -52,7 +56,7 @@ export default function ReviewOrderPage() {
 
   if (!loaded) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-20 text-center font-mono text-xs text-steel">
+      <div className="min-h-[60vh] vx-bg-gallery flex items-center justify-center px-4 py-20 text-center font-mono text-xs uppercase tracking-[0.18em] text-steel">
         Loading VYBEX Order Studio…
       </div>
     );
@@ -60,31 +64,29 @@ export default function ReviewOrderPage() {
 
   if (!draft) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-5">
-        <div className="font-mono text-xs uppercase tracking-[0.22em] text-steel">
-          VYBEX Order Studio
+      <div className="min-h-[65vh] vx-bg-gallery flex items-center justify-center px-4 py-20">
+        <div className="max-w-3xl mx-auto text-center space-y-5 bg-white border border-black/10 rounded-3xl p-10 shadow-pearl">
+          <div className="font-mono text-xs uppercase tracking-[0.22em] text-steel">
+            VYBEX Order Studio
+          </div>
+          <h1 className="font-display text-3xl font-bold text-obsidian">
+            No Saved Custom Design Yet
+          </h1>
+          <p className="text-sm text-ash">
+            Start in the 3D Hologram Studio to place your artwork across front, back, and sleeves.
+          </p>
+          <Link
+            href="/customizer"
+            className="inline-block px-6 py-3.5 bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider"
+          >
+            Open Design Studio
+          </Link>
         </div>
-        <h1 className="font-display text-3xl font-bold text-obsidian">
-          No Saved Custom Design Yet
-        </h1>
-        <p className="text-sm text-ash">
-          Start in the 3D Hologram Studio to place your artwork across front, back, and sleeves.
-        </p>
-        <Link
-          href="/customizer"
-          className="inline-block px-6 py-3.5 bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider"
-        >
-          Open Design Studio
-        </Link>
       </div>
     );
   }
 
-  const hasAnyUpload =
-    draft.customConfig.front.artwork.sourceType === "upload" ||
-    draft.customConfig.back.artwork.sourceType === "upload" ||
-    draft.customConfig.leftSleeve?.artwork.sourceType === "upload" ||
-    draft.customConfig.rightSleeve?.artwork.sourceType === "upload";
+  const hasAnyUpload = hasAnyUploadedArtwork(draft.customConfig);
 
   async function handlePutInBag() {
     if (!draft) return;
@@ -124,7 +126,7 @@ export default function ReviewOrderPage() {
             setError(json.error || "Could not add design to bag.");
             return false;
           }
-          await refreshCart();
+          await refreshCart(true);
           setAddedSuccess(true);
           return true;
         } catch {
@@ -136,11 +138,41 @@ export default function ReviewOrderPage() {
     setSubmitting(false);
   }
 
+  const surfaces = [
+    {
+      side: "front" as const,
+      label: "Front Surface",
+      cfg: draft.customConfig.front,
+      thumb: draft.frontPreviewDataUrl ?? null,
+    },
+    {
+      side: "back" as const,
+      label: "Back Surface",
+      cfg: draft.customConfig.back,
+      thumb: draft.backPreviewDataUrl ?? null,
+    },
+    {
+      side: "leftSleeve" as const,
+      label: "Left Sleeve",
+      cfg: draft.customConfig.leftSleeve,
+      thumb: null,
+    },
+    {
+      side: "rightSleeve" as const,
+      label: "Right Sleeve",
+      cfg: draft.customConfig.rightSleeve,
+      thumb: null,
+    },
+  ];
+
+  const activeSurface =
+    surfaces.find((s) => s.side === activeSide) ?? surfaces[0];
+
   return (
-    <div className="bg-pearl min-h-screen py-10">
+    <div className="vx-bg-gallery min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-light pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-6">
           <div>
             <Link
               href="/customizer?resume=1"
@@ -153,45 +185,129 @@ export default function ReviewOrderPage() {
             </h1>
           </div>
 
-          <div className="font-mono text-xs bg-white border border-border-light px-3.5 py-2">
+          <div className="font-mono text-xs bg-white border border-black/10 px-3.5 py-2 shadow-editorial">
             SKU: <span className="font-bold text-obsidian">{draft.sku}</span>
           </div>
         </div>
 
-        {/* 4-Surface Previews (Front, Back, Left Sleeve, Right Sleeve) */}
-        <div ref={stageRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {(
-            [
-              ["front", "Front Surface", draft.customConfig.front],
-              ["back", "Back Surface", draft.customConfig.back],
-              ["leftSleeve", "Left Sleeve", draft.customConfig.leftSleeve],
-              ["rightSleeve", "Right Sleeve", draft.customConfig.rightSleeve],
-            ] as const
-          ).map(([side, label, cfg]) => (
-            <div key={side} className="bg-white border border-border-light p-4 space-y-3">
-              <div className="flex items-center justify-between font-mono text-[11px] uppercase text-steel">
-                <span>{label}</span>
-                <span className="text-obsidian font-semibold">
-                  {sideHasPrintContent(cfg ?? draft.customConfig.front) && cfg ? "Printed" : "Blank"}
-                </span>
+        {/* Single Focused Interactive Preview + Compact 4-Surface Tabs */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 bg-white border border-black/10 p-4 sm:p-5 space-y-4 shadow-editorial">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Garment surfaces">
+                {surfaces.map((s) => {
+                  const isActive = activeSide === s.side;
+                  return (
+                    <button
+                      key={s.side}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveSide(s.side)}
+                      className={`px-3 py-1.5 font-mono text-[11px] uppercase border transition-colors ${
+                        isActive
+                          ? "bg-obsidian text-white border-obsidian font-bold"
+                          : "bg-[#F4F5F2] text-[#111318] border-black/10 hover:border-obsidian"
+                      }`}
+                    >
+                      {s.label.replace(" Surface", "")}
+                    </button>
+                  );
+                })}
               </div>
-              <div className="h-56 bg-pearl-studio border border-border-light">
-                <RealisticTeeStudio
-                  isDark={draft.isDark}
-                  fitCode={draft.fitCode}
-                  activeSide={side}
-                  visualMode="realistic"
-                  frontConfig={draft.customConfig.front}
-                  backConfig={draft.customConfig.back}
-                  leftSleeveConfig={draft.customConfig.leftSleeve}
-                  rightSleeveConfig={draft.customConfig.rightSleeve}
-                />
-              </div>
-              <p className="font-mono text-[11px] text-ash truncate" title={summarizeSurface(cfg)}>
-                {summarizeSurface(cfg)}
-              </p>
+              <span className="font-mono text-[11px] uppercase text-steel">
+                {activeSurface.cfg && sideHasPrintContent(activeSurface.cfg)
+                  ? "Printed"
+                  : "Blank"}
+              </span>
             </div>
-          ))}
+
+            <div
+              ref={stageRef}
+              className={`h-[340px] sm:h-[400px] w-full rounded-xl border transition-colors duration-200 ${
+                draft.isDark
+                  ? "vx-stage-black border-[#E4E4C7]"
+                  : "vx-stage-white border-[#1E3A6D]"
+              }`}
+            >
+              <RealisticTeeStudio
+                isDark={draft.isDark}
+                fitCode={draft.fitCode}
+                activeSide={activeSide}
+                visualMode="realistic"
+                frontConfig={draft.customConfig.front}
+                backConfig={draft.customConfig.back}
+                leftSleeveConfig={draft.customConfig.leftSleeve}
+                rightSleeveConfig={draft.customConfig.rightSleeve}
+              />
+            </div>
+
+            <p
+              className="font-mono text-[11px] text-ash truncate"
+              title={summarizeSurface(activeSurface.cfg)}
+            >
+              {activeSurface.label}: {summarizeSurface(activeSurface.cfg)}
+            </p>
+          </div>
+
+          <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+            {surfaces.map((s) => {
+              const isPrinted = Boolean(s.cfg && sideHasPrintContent(s.cfg));
+              const isSelected = activeSide === s.side;
+              return (
+                <button
+                  key={s.side}
+                  type="button"
+                  onClick={() => setActiveSide(s.side)}
+                  className={`no-pill text-left rounded-xl bg-white border p-3.5 space-y-2.5 transition-all ${
+                    isSelected
+                      ? "border-obsidian ring-1 ring-obsidian shadow-editorial"
+                      : "border-black/10 hover:border-obsidian/50"
+                  }`}
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase">
+                    <span className="text-steel truncate">{s.label.replace(" Surface", "")}</span>
+                    <span
+                      className={`font-semibold ${
+                        isPrinted ? "text-obsidian" : "text-ash"
+                      }`}
+                    >
+                      {isPrinted ? "Printed" : "Blank"}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`h-24 rounded-lg border flex items-center justify-center overflow-hidden ${
+                      draft.isDark
+                        ? "vx-stage-black border-[#E4E4C7]"
+                        : "vx-stage-white border-[#1E3A6D]"
+                    }`}
+                  >
+                    {s.thumb ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={s.thumb}
+                        alt={`${s.label} preview`}
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <span
+                        className={`font-mono text-[10px] uppercase ${
+                          draft.isDark ? "text-[#4B3F31]" : "text-zinc-200"
+                        }`}
+                      >
+                        {isPrinted ? "Inspect ↗" : "No print"}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="font-mono text-[10px] text-ash truncate" title={summarizeSurface(s.cfg)}>
+                    {summarizeSurface(s.cfg)}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Specification & Price Breakdown */}

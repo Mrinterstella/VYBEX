@@ -157,13 +157,23 @@ export function ProductDetailClient({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
       <div className="lg:col-span-6 space-y-4">
-        <div className="border border-border-light bg-pearl-studio p-5 sm:p-6 flex flex-col justify-between shadow-pearl">
-          <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-steel">
+        <div
+          className={`border p-5 sm:p-6 flex flex-col justify-between shadow-pearl transition-colors duration-200 ${
+            isDark
+              ? "vx-stage-black border-[#E4E4C7] text-[#111318]"
+              : "vx-stage-white border-[#1E3A6D] text-pearl"
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between font-mono text-[11px] uppercase tracking-widest ${
+              isDark ? "text-steel" : "text-slate-300"
+            }`}
+          >
             <span className="flex items-center gap-1.5">
-              <RotateCw className="w-3.5 h-3.5 text-obsidian" />
+              <RotateCw className={`w-3.5 h-3.5 ${isDark ? "text-obsidian" : "text-pearl"}`} />
               Drag to Rotate 3D
             </span>
-            <span className="text-obsidian font-semibold">
+            <span className={`font-semibold ${isDark ? "text-obsidian" : "text-white"}`}>
               {selectedVariant?.fit.name || fitCode} · {selectedVariant?.color.name || colorCode}
             </span>
           </div>
@@ -177,7 +187,11 @@ export function ProductDetailClient({
             />
           </div>
 
-          <div className="flex items-center justify-between border-t border-border-light pt-3 font-mono text-xs">
+          <div
+            className={`flex items-center justify-between border-t pt-3 font-mono text-xs ${
+              isDark ? "border-[#E4E4C7]" : "border-[#1E3A6D]"
+            }`}
+          >
             <div className="flex gap-2">
               {(["front", "back"] as PrintSide[]).map((s) => (
                 <button
@@ -186,15 +200,21 @@ export function ProductDetailClient({
                   onClick={() => setPreviewSide(s)}
                   className={`px-3 py-1 border uppercase text-[11px] ${
                     previewSide === s
-                      ? "border-obsidian bg-obsidian text-pearl"
-                      : "border-border-light bg-white text-obsidian"
+                      ? isDark
+                        ? "border-obsidian bg-obsidian text-pearl"
+                        : "border-white bg-white text-[#0F1E3D] font-bold"
+                      : isDark
+                        ? "border-[#D6D6B8] bg-white/80 text-obsidian"
+                        : "border-white/30 bg-transparent text-slate-200 hover:border-white/60"
                   }`}
                 >
                   {s}
                 </button>
               ))}
             </div>
-            <span className="text-ash">SKU: {selectedVariant?.sku}</span>
+            <span className={isDark ? "text-ash" : "text-slate-300"}>
+              SKU: {selectedVariant?.sku}
+            </span>
           </div>
         </div>
       </div>

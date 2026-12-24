@@ -50,4 +50,36 @@ describe("private storage security & image inspection helpers", () => {
     expect(clean).not.toContain("onclick=");
     expect(clean).toContain("<rect");
   });
+
+  it("strips DTD/ENTITY, nested scripts, dangerous elements, external URLs, and unsafe styles", () => {
+    const dirty = Buffer.from(
+      `<?xml version="1.0"?>
+      <?xml-stylesheet type="text/xsl" href="evil.xsl"?>
+      <!DOCTYPE svg [ <!ENTITY xxe SYSTEM "file:///etc/passwd"> ]>
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <!-- hidden comment -->
+        <scr<script>ipt>alert(1)</script>
+        <svg:script>alert(2)</svg:script>
+        <foreignObject><div>html</div></foreignObject>
+        <iframe src="https://evil.example"></iframe>
+        <feImage href="https://evil.example/a.png"/>
+        <animate attributeName="href" values="javascript:alert(3)"/>
+        <style>@import url("https://evil.example/x.css"); rect { fill: red; background: url(https://evil.example/bg.png); }</style>
+        <a href="javascript:alert(4)"><text>bad</text></a>
+        <image xlink:href="https://evil.example/track.png" width="10" height="10"/>
+        <use href="#safe-shape"/>
+        <rect id="safe-shape" style="fill: url(https://evil.example/p.svg); stroke: #000;" width="20" height="20"/>
+      </svg>`,
+      "utf8"
+    );
+    const clean = sanitizeSvgBuffer(dirty).toString("utf8");
+    expect(clean).not.toMatch(/<!DOCTYPE|<!ENTITY/i);
+    expect(clean).not.toMatch(/xml-stylesheet/i);
+    expect(clean).not.toMatch(/<!--/);
+    expect(clean).not.toMatch(/<(svg:)?script/i);
+    expect(clean).not.toMatch(/foreignObject|iframe|feImage|animate/i);
+    expect(clean).not.toMatch(/javascript:|@import|evil\.example/i);
+    expect(clean).toContain('href="#safe-shape"');
+    expect(clean).toContain("<rect");
+  });
 });

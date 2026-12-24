@@ -147,78 +147,87 @@ export default function FontMenu({
   );
 
   return (
-    <div className={`flex items-center gap-2 min-w-0 ${className}`}>
+    <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2 w-full min-w-0 ${className}`}>
       {/* Style GlideSelect (20 styles, Dripping / horror first with Featured tag) */}
-      <GlideSelect
-        size="sm"
-        maxHeight="60vh"
-        menuWidth={240}
-        ariaLabel="Font style"
-        options={styleOptions}
-        value={activeCategory}
-        surfaceColor="#16161b"
-        highlightColor="#2c2c35"
-        textColor="#f5f5f5"
-        accentColor="#FF9FFC"
-        className="flex-[0.95] min-w-[112px]"
-        style={{ width: "auto" }}
-        onOpenChange={(open) => {
-          if (open) loadCategoryPreviewHeads();
-          else schedulePreview(null);
-        }}
-        onActiveChange={(val) => {
-          if (!val) {
-            schedulePreview(null);
-            return;
-          }
-          const cat = FONT_CATEGORIES.find((c) => c.category === val);
-          if (cat?.fonts[0]) {
-            schedulePreview(cat.fonts[0]);
-          }
-        }}
-        onChange={handleStyleChange}
-      />
+      <div className="min-w-0 space-y-1">
+        <span className="block font-mono text-[10px] uppercase tracking-wider text-steel">
+          Style
+        </span>
+        <GlideSelect
+          size="md"
+          maxHeight="60vh"
+          menuWidth={240}
+          ariaLabel="Font style"
+          options={styleOptions}
+          value={activeCategory}
+          surfaceColor="#16161b"
+          highlightColor="#2c2c35"
+          textColor="#f5f5f5"
+          accentColor="#7FD1C2"
+          className="w-full"
+          onOpenChange={(open) => {
+            if (open) loadCategoryPreviewHeads();
+            else schedulePreview(null);
+          }}
+          onActiveChange={(val) => {
+            if (!val) {
+              schedulePreview(null);
+              return;
+            }
+            const cat = FONT_CATEGORIES.find((c) => c.category === val);
+            if (cat?.fonts[0]) {
+              schedulePreview(cat.fonts[0]);
+            }
+          }}
+          onChange={handleStyleChange}
+        />
+      </div>
 
-      {/* Font GlideSelect (5 fonts in chosen style, rendered in own typeface >=18px, Star on selected) */}
-      <GlideSelect
-        size="lg"
-        maxHeight="60vh"
-        menuWidth={256}
-        align="right"
-        ariaLabel="Font family"
-        options={fontOptions}
-        value={
-          currentCategoryData?.fonts.includes(selectedFont)
-            ? selectedFont
-            : currentCategoryData?.fonts[0]
-        }
-        surfaceColor="#16161b"
-        highlightColor="#2c2c35"
-        textColor="#f5f5f5"
-        accentColor="#FF9FFC"
-        className="flex-[1.15] min-w-[128px]"
-        style={{ width: "auto" }}
-        onOpenChange={(open) => {
-          if (open) loadCategoryFonts(activeCategory);
-          else schedulePreview(null);
-        }}
-        onActiveChange={(val) => {
-          schedulePreview(val);
-        }}
-        onChange={handleFontChange}
-        renderValue={(opt) => (
-          <span
-            style={{
-              fontFamily: `"${opt.value}", sans-serif`,
-              fontSize: "17px",
-              lineHeight: 1.15,
-              fontSynthesis: "none",
-            }}
-          >
-            {opt.value}
-          </span>
-        )}
-      />
+      {/* Font GlideSelect (5 fonts in chosen style, rendered in own typeface, Star on selected) */}
+      <div className="min-w-0 space-y-1">
+        <span className="block font-mono text-[10px] uppercase tracking-wider text-steel">
+          Font
+        </span>
+        <GlideSelect
+          size="md"
+          maxHeight="60vh"
+          menuWidth={256}
+          align="right"
+          ariaLabel="Font family"
+          options={fontOptions}
+          value={
+            currentCategoryData?.fonts.includes(selectedFont)
+              ? selectedFont
+              : currentCategoryData?.fonts[0]
+          }
+          surfaceColor="#16161b"
+          highlightColor="#2c2c35"
+          textColor="#f5f5f5"
+          accentColor="#7FD1C2"
+          className="w-full"
+          onOpenChange={(open) => {
+            if (open) loadCategoryFonts(activeCategory);
+            else schedulePreview(null);
+          }}
+          onActiveChange={(val) => {
+            schedulePreview(val);
+          }}
+          onChange={handleFontChange}
+          renderValue={(opt) => (
+            <span
+              className="block truncate"
+              style={{
+                fontFamily: `"${opt.value}", sans-serif`,
+                fontSize: "14px",
+                lineHeight: 1.2,
+                fontSynthesis: "none",
+              }}
+            >
+              {opt.value}
+            </span>
+          )}
+        />
+      </div>
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function Cart3DPreview({
   const fallbackThumb = item.thumbnailDataUrl || item.frontPreviewDataUrl || null;
 
   return (
-    <div className="overflow-hidden border border-white/10 bg-[#242933]">
+    <div className="overflow-hidden border border-white/10 bg-gradient-to-b from-[#13161C] to-[#1B1F28] shadow-pearl">
       <div
         className={`relative w-full ${
           compact ? "h-[240px]" : "h-[360px] sm:h-[420px]"

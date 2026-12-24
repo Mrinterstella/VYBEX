@@ -12,8 +12,7 @@ export function HomeHero3D() {
   const [side, setSide] = useState<PrintSide>("front");
 
   return (
-    <section className="relative bg-pearl-studio text-obsidian border-b border-border-light overflow-hidden">
-      <div className="absolute inset-0 bg-grid-pattern opacity-70 pointer-events-none" />
+    <section className="relative vx-bg-showroom-hero text-obsidian border-b border-border-light overflow-hidden">
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 lg:pt-16 lg:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -81,8 +80,8 @@ export function HomeHero3D() {
               </div>
 
               <div
-                className={`h-[380px] sm:h-[460px] w-full rounded-xl transition-colors duration-200 ${
-                  isDark ? "bg-[#FBE9C7]" : ""
+                className={`h-[380px] sm:h-[460px] w-full rounded-xl border transition-colors duration-200 ${
+                  isDark ? "vx-stage-black border-[#E4E4C7]" : "vx-stage-white border-[#1E3A6D]"
                 }`}
               >
                 <RealisticTeeStudio

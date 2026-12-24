@@ -23,9 +23,18 @@ interface GraphicSeed {
   teeColor: "black" | "white";
 }
 
-function makeGraphicSvgDataUrl(seed: GraphicSeed): string {
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function makeGraphicSvg(seed: GraphicSeed): string {
   const fg = seed.teeColor === "black" ? "#F4F4F0" : "#14161A";
-  const ink = seed.accent;
+  const ink = escapeXml(seed.accent);
   let motif = "";
 
   switch (seed.shape) {
@@ -67,19 +76,21 @@ function makeGraphicSvgDataUrl(seed: GraphicSeed): string {
       break;
   }
 
-  const safeTop = seed.topTag.replace(/&/g, "&amp;");
-  const safe1 = seed.line1.replace(/&/g, "&amp;");
-  const safe2 = seed.line2.replace(/&/g, "&amp;");
+  const safeTop = escapeXml(seed.topTag);
+  const safe1 = escapeXml(seed.line1);
+  const safe2 = escapeXml(seed.line2);
   const l1Size = seed.line1.length > 8 ? 30 : seed.line1.length > 6 ? 36 : 44;
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" fill="none">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" fill="none">
     ${motif}
     <text x="160" y="122" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="${ink}" letter-spacing="3">${safeTop}</text>
     <text x="160" y="172" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="${l1Size}" font-weight="900" fill="${fg}" letter-spacing="3">${safe1}</text>
     <text x="160" y="206" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="${ink}" letter-spacing="2.5">${safe2}</text>
   </svg>`;
+}
 
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+function makeGraphicSvgDataUrl(seed: GraphicSeed): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(makeGraphicSvg(seed))}`;
 }
 
 const STUDIO_SEEDS: GraphicSeed[] = [
@@ -146,7 +157,8 @@ export function buildPresetCatalog50(
     defaultWidthCm: number;
     defaultHeightCm: number;
     tags: string;
-  }>
+  }>,
+  options?: { useApiUrls?: boolean }
 ): PresetDesignRecord[] {
   const fromDb: PresetDesignRecord[] = dbDesigns.map((d, idx) => ({
     ...d,
@@ -155,6 +167,7 @@ export function buildPresetCatalog50(
 
   const usedSlugs = new Set(fromDb.map((d) => d.slug));
   const generated: PresetDesignRecord[] = [];
+  const useApiUrls = Boolean(options?.useApiUrls);
 
   for (const seed of STUDIO_SEEDS) {
     if (fromDb.length + generated.length >= 50) break;
@@ -165,7 +178,9 @@ export function buildPresetCatalog50(
       title: seed.title,
       category: seed.category,
       description: `Ready-to-print studio graphic (${seed.title}) tailored for crisp DTF transfer on ${seed.teeColor.toUpperCase()} cotton.`,
-      filePath: makeGraphicSvgDataUrl(seed),
+      filePath: useApiUrls
+        ? `/api/presets/${encodeURIComponent(seed.slug)}`
+        : makeGraphicSvgDataUrl(seed),
       defaultWidthCm: 20,
       defaultHeightCm: 20,
       tags: `${seed.category.toLowerCase()}, ${seed.teeColor}`,
@@ -174,4 +189,12 @@ export function buildPresetCatalog50(
   }
 
   return [...fromDb, ...generated].slice(0, 50);
+}
+
+const STUDIO_SEED_BY_SLUG = new Map(STUDIO_SEEDS.map((seed) => [seed.slug, seed]));
+
+export function renderPresetSvgBySlug(slug: string): string | null {
+  const seed = STUDIO_SEED_BY_SLUG.get(slug);
+  if (!seed) return null;
+  return makeGraphicSvg(seed);
 }

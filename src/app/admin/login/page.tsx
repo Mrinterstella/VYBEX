@@ -34,7 +34,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-obsidian text-off-white flex items-center justify-center p-4">
+    <div className="min-h-screen vx-bg-admin text-off-white flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <span className="font-display font-black text-3xl tracking-tight text-acid-lime">

@@ -7,14 +7,33 @@ import {
 import { createDefaultCustomConfig } from "@/lib/types";
 
 describe("API Zod validators", () => {
-  it("validates addToCart payload with TShirtCustomConfig", () => {
+  it("validates addToCart payload with TShirtCustomConfig and preserves text thickness", () => {
+    const cfg = createDefaultCustomConfig();
+    cfg.front.text.enabled = true;
+    cfg.front.text.text = "VYBEX";
+    cfg.front.text.thickness = 4;
+
     const valid = addToCartSchema.safeParse({
       productId: "prod_1",
       variantId: "var_1",
       quantity: 2,
-      customConfig: createDefaultCustomConfig(),
+      customConfig: cfg,
     });
     expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.customConfig.front.text.thickness).toBe(4);
+    }
+
+    const badThickness = createDefaultCustomConfig();
+    badThickness.front.text.thickness = 9;
+    expect(
+      addToCartSchema.safeParse({
+        productId: "prod_1",
+        variantId: "var_1",
+        quantity: 1,
+        customConfig: badThickness,
+      }).success
+    ).toBe(false);
 
     const invalidQty = addToCartSchema.safeParse({
       productId: "prod_1",

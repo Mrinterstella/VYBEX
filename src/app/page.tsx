@@ -40,11 +40,14 @@ export default async function HomePage() {
   const code = business?.currencyCode ?? "INR";
 
   return (
-    <div className="min-h-screen bg-[#D8DCE2] text-[#111827]">
+    <div className="min-h-screen text-[#111318]">
+      <h1 className="sr-only">
+        VYBEX — Interactive Wardrobe &amp; 3D Custom Streetwear Studio
+      </h1>
       <WoodenWardrobeEntrance />
 
-      {/* 1. Interactive Closet Section on clean light-grey dashboard background */}
-      <section className="pt-8 pb-14 bg-[#D8DCE2] border-b border-[#C4C9D2]">
+      {/* 1. Interactive Closet Section */}
+      <section className="pt-8 pb-14 vx-bg-home-top border-b border-[#E1E3E6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <VybexCloset
             products={products}
@@ -55,7 +58,7 @@ export default async function HomePage() {
       </section>
 
       {/* 2. How to Use VYBEX — Stacked Vertical Shuffle Text Only (Left-Aligned) */}
-      <section className="py-14 bg-[#D8DCE2]">
+      <section className="py-14 vx-bg-home-steps">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 text-left">
           <div>
             <Shuffle

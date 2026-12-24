@@ -32,26 +32,26 @@ export function SharedPreviewClient({
   const layers = useMemo(() => extractLayersFromConfig(customConfig), [customConfig]);
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-[#2A190E] py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-white border border-[#DFD2C0] rounded-3xl shadow-xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EFE5D5] pb-4">
+    <div className="min-h-screen vx-bg-gallery text-obsidian py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto bg-white border border-border-light rounded-3xl shadow-pearl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-light pb-4">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7D5B3E]">
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel">
               Shared VYBEX Studio Design · v{activeVersionNum}
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#2A190E]">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-obsidian">
               {name}
             </h1>
-            <p className="font-mono text-xs text-[#6B4A33] mt-1 uppercase">
+            <p className="font-mono text-xs text-ash mt-1 uppercase">
               {isDark ? "BLACK" : "WHITE"} · {normFit} Fit · Size {sizeCode}
             </p>
           </div>
 
           <Link
             href={`/customizer?product=${encodeURIComponent(productSlug)}&color=${isDark ? "black" : "white"}&fit=${normFit}&size=${encodeURIComponent(sizeCode)}`}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2A190E] text-[#FAF6F0] font-mono text-xs uppercase font-bold hover:bg-[#4A2E1B]"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-obsidian text-pearl font-mono text-xs uppercase font-bold hover:bg-charcoal"
           >
-            <Sparkles className="w-4 h-4 text-[#D4B483]" />
+            <Sparkles className="w-4 h-4 text-acid-lime" />
             Create Your Own in 3D Studio
           </Link>
         </div>
@@ -70,8 +70,8 @@ export function SharedPreviewClient({
                 onClick={() => setAngle(a)}
                 className={`px-3 py-1.5 rounded-lg border ${
                   angle === a
-                    ? "bg-[#2A190E] text-[#FAF6F0] border-[#2A190E]"
-                    : "bg-[#FAF6F0] text-[#2A190E] border-[#CBB89E]"
+                    ? "bg-obsidian text-pearl border-obsidian"
+                    : "bg-[#F4F5F7] text-obsidian border-border-light"
                 }`}
               >
                 {lbl}
@@ -80,7 +80,11 @@ export function SharedPreviewClient({
           </div>
         </div>
 
-        <div className="h-[440px] rounded-2xl border border-white/10 bg-[#14161A] overflow-hidden">
+        <div
+          className={`h-[440px] rounded-2xl border overflow-hidden ${
+            isDark ? "vx-stage-black border-[#E4E4C7]" : "vx-stage-white border-[#1E3A6D]"
+          }`}
+        >
           <Continuous3DStudioStage
             isDark={isDark}
             fitCode={normFit}

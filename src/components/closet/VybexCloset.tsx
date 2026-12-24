@@ -139,14 +139,14 @@ export function VybexCloset({
         <div>
           <h2
             aria-label="The Wooden Closet"
-            className="font-display text-3xl sm:text-4xl font-bold text-[#1D4ED8]"
+            className="font-display text-3xl sm:text-4xl font-bold text-[#FF0000]"
           >
             <span className="sr-only">The Wooden Closet</span>
             <span className="block h-14 sm:h-16 w-[min(88vw,420px)]" aria-hidden="true">
               <TechText
                 text="The Wooden Closet"
                 fontSize={120}
-                color="#1D4ED8"
+                color="#FF0000"
                 accentColor="#3B82F6"
                 labels={false}
                 guides={false}
@@ -350,8 +350,18 @@ export function VybexCloset({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Interactive 3D Front & Back Preview inside Popup */}
-            <div className="bg-[#15181C] p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-border-light">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase text-zinc-300">
+            <div
+              className={`p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r transition-colors duration-200 ${
+                modalColor === "black"
+                  ? "vx-stage-black border-[#E4E4C7]"
+                  : "vx-stage-white border-[#1E3A6D]"
+              }`}
+            >
+              <div
+                className={`flex items-center justify-between font-mono text-[10px] uppercase ${
+                  modalColor === "black" ? "text-[#374151]" : "text-slate-300"
+                }`}
+              >
                 <span className="flex items-center gap-1">
                   <RotateCw className="w-3 h-3" /> Drag 360° Preview
                 </span>
@@ -369,7 +379,9 @@ export function VybexCloset({
                       className={`px-2.5 py-0.5 border ${
                         modalAngle === ang
                           ? "border-acid-lime bg-acid-lime text-obsidian font-bold"
-                          : "border-zinc-600 bg-zinc-800 text-zinc-200 hover:border-zinc-400"
+                          : modalColor === "black"
+                            ? "border-[#D6D6B8] bg-white/80 text-obsidian hover:border-obsidian"
+                            : "border-white/30 bg-white/10 text-slate-100 hover:border-white/60"
                       }`}
                     >
                       {lbl}
@@ -392,7 +404,11 @@ export function VybexCloset({
                 />
               </div>
 
-              <div className="font-mono text-[10px] text-center text-zinc-300 uppercase">
+              <div
+                className={`font-mono text-[10px] text-center uppercase ${
+                  modalColor === "black" ? "text-[#374151]" : "text-slate-300"
+                }`}
+              >
                 {modalColor === "black" ? "BLACK" : "WHITE"} ·{" "}
                 {modalFit === "oversized" ? "Oversized" : "Regular"}
               </div>

@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import CustomizerCanvas from "@/components/CustomizerCanvas";
+import {
+  CustomizerClientLoader,
+  CustomizerStudioSkeleton,
+} from "@/components/CustomizerClientLoader";
 
 export const metadata: Metadata = {
   title: "Interactive T-Shirt Customizer",
@@ -21,14 +24,8 @@ export default async function CustomizerPage({ searchParams }: PageProps) {
   const params = await searchParams;
 
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-[70vh] bg-[#D8DCE2] flex items-center justify-center">
-          <div className="w-10 h-10 border-2 border-obsidian border-t-acid-lime rounded-full animate-spin" />
-        </div>
-      }
-    >
-      <CustomizerCanvas
+    <Suspense fallback={<CustomizerStudioSkeleton />}>
+      <CustomizerClientLoader
         initialProductSlug={params.product}
         initialColorCode={params.color}
         initialFitCode={params.fit}

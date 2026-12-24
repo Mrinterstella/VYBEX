@@ -26,10 +26,10 @@ export async function Footer() {
             </div>
           </div>
 
-          <div>
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-chrome mb-4">
+          <nav aria-label="Shop and 3D Studio">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-chrome mb-4">
               Shop &amp; 3D Studio
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm text-zinc-300">
               <li><Link href="/shop" className="hover:text-acid-lime transition-colors">Shop All</Link></li>
               <li><Link href="/products" className="hover:text-acid-lime transition-colors">Product Catalog</Link></li>
@@ -37,12 +37,12 @@ export async function Footer() {
               <li><Link href="/bulk-orders" className="hover:text-acid-lime transition-colors">Bulk &amp; Team Orders</Link></li>
               <li><Link href="/cart" className="hover:text-acid-lime transition-colors">Shopping Cart</Link></li>
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-chrome mb-4">
+          <nav aria-label="Studio Info">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-chrome mb-4">
               Studio Info
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm text-zinc-300">
               <li><Link href="/size-guide" className="hover:text-acid-lime transition-colors">Size Guide (Regular &amp; Oversized)</Link></li>
               <li><Link href="/track-order" className="hover:text-acid-lime transition-colors">Track Order</Link></li>
@@ -50,12 +50,12 @@ export async function Footer() {
               <li><Link href="/about" className="hover:text-acid-lime transition-colors">About VYBEX</Link></li>
               <li><Link href="/contact" className="hover:text-acid-lime transition-colors">Contact Us</Link></li>
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-chrome mb-4">
+          <nav aria-label="Policies and Operations">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-chrome mb-4">
               Policies &amp; Operations
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm text-zinc-300">
               <li><Link href="/privacy-policy" className="hover:text-acid-lime transition-colors">Privacy Policy</Link></li>
               <li><Link href="/terms" className="hover:text-acid-lime transition-colors">Terms &amp; Conditions</Link></li>
@@ -63,7 +63,7 @@ export async function Footer() {
               <li><Link href="/shipping-policy" className="hover:text-acid-lime transition-colors">Shipping Policy</Link></li>
               <li><Link href="/admin" className="text-zinc-500 hover:text-pearl transition-colors">Admin Console</Link></li>
             </ul>
-          </div>
+          </nav>
         </div>
 
         <div className="mt-12 pt-6 border-t border-border-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-500 font-mono">

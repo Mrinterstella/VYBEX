@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
@@ -50,6 +50,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0a0a0f",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -60,14 +66,23 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-[#D8DCE2] text-[#111827]">
+      <body className="min-h-screen flex flex-col vx-bg-gallery text-[#111318]">
+        <div className="fixed inset-0 z-0 vx-grain" aria-hidden="true" />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-[#0a0a0f] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[#f5f5f5] focus:ring-2 focus:ring-[#FF9FFC]"
+        >
+          Skip to main content
+        </a>
         <BackgroundScanner />
         <CustomCursor />
         <div className="relative z-[1] min-h-screen flex flex-col">
           <CartProvider>
             <PutInBagProvider>
               <Navbar />
-              <main className="flex-1">{children}</main>
+              <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                {children}
+              </main>
               <Footer />
             </PutInBagProvider>
           </CartProvider>

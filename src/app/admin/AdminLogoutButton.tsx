@@ -8,6 +8,7 @@ export default function AdminLogoutButton() {
 
   return (
     <button
+      type="button"
       onClick={handleLogout}
       className="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-obsidian-500 hover:text-red-400 transition-colors rounded text-left"
     >

@@ -49,7 +49,7 @@ export default function AdminChrome({
 
   if (!session) {
     return (
-      <div className="min-h-screen bg-obsidian text-off-white flex items-center justify-center font-mono text-xs uppercase tracking-widest">
+      <div className="min-h-screen vx-bg-admin text-off-white flex items-center justify-center font-mono text-xs uppercase tracking-widest">
         Verifying session…
       </div>
     );
@@ -61,9 +61,9 @@ export default function AdminChrome({
   }
 
   return (
-    <div className="min-h-screen bg-charcoal text-off-white flex flex-col md:flex-row">
+    <div className="min-h-screen vx-bg-admin text-off-white flex flex-col md:flex-row">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-obsidian border-b md:border-b-0 md:border-r border-border-dark flex flex-col shrink-0">
+      <aside aria-label="Admin sidebar" className="w-full md:w-64 bg-[#090A0D] border-b md:border-b-0 md:border-r border-[#242934] flex flex-col shrink-0">
         <div className="p-6 border-b border-border-dark">
           <Link href="/admin/orders" className="block">
             <span className="font-display font-black text-2xl tracking-tight text-acid-lime">
@@ -75,7 +75,7 @@ export default function AdminChrome({
           </Link>
         </div>
 
-        <nav className="flex-1 py-3 flex md:flex-col overflow-x-auto md:overflow-y-auto">
+        <nav aria-label="Admin navigation" className="flex-1 py-3 flex md:flex-col overflow-x-auto md:overflow-y-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -124,7 +124,9 @@ export default function AdminChrome({
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-auto min-w-0">{children}</div>
+      <section aria-label="Admin workspace" className="flex-1 overflow-auto min-w-0">
+        {children}
+      </section>
     </div>
   );
 }

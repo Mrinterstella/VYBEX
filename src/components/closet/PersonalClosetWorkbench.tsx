@@ -413,22 +413,22 @@ export function PersonalClosetWorkbench({
   );
 
   return (
-    <div className="min-h-screen bg-[#D8DCE2] text-[#111827]">
-      {/* Warm Wooden Wardrobe Header Shelf */}
-      <div className="bg-gradient-to-r from-[#103036] via-[#1B4D4F] to-[#103036] text-[#E6F4F2] border-b border-[#2D6E70]">
+    <div className="min-h-screen vx-bg-archive text-[#111318]">
+      {/* Architectural Archive Header */}
+      <div className="bg-gradient-to-r from-[#111318] via-[#1A1D24] to-[#111318] text-pearl border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
             {!minimalHeader && (
-              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7FD1C2] mb-1">
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400 mb-1">
                 <FolderHeart className="w-3.5 h-3.5" />
                 Personal Boutique Archive
               </div>
             )}
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
               {modeTitle}
             </h1>
             {!minimalHeader && (
-              <p className="text-xs sm:text-sm text-[#E5D5BE] mt-1 max-w-xl">
+              <p className="text-xs sm:text-sm text-zinc-300 mt-1 max-w-xl">
                 Manage every customized garment, restore prior snapshots, compare builds in 360° 3D, or fold directly into your shopping bag.
               </p>
             )}
@@ -436,15 +436,15 @@ export function PersonalClosetWorkbench({
 
           <div className="flex flex-wrap items-center gap-3">
             {customer ? (
-              <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#24150C]/70 border border-[#2D6E70]">
+              <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/15">
                 <div className="text-right">
-                  <div className="text-xs font-bold text-[#F1F8F7]">{customer.name}</div>
-                  <div className="text-[10px] font-mono text-[#7FD1C2]">{customer.email}</div>
+                  <div className="text-xs font-bold text-white">{customer.name}</div>
+                  <div className="text-[10px] font-mono text-zinc-300">{customer.email}</div>
                 </div>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#5E3E26] hover:bg-[#7A5233] text-[10px] font-mono uppercase"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-mono uppercase"
                 >
                   <LogOut className="w-3 h-3" /> Sign Out
                 </button>
@@ -453,7 +453,7 @@ export function PersonalClosetWorkbench({
               <button
                 type="button"
                 onClick={() => setShowAuthCard((s) => !s)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#7FD1C2] text-[#0F2F34] text-xs font-bold uppercase tracking-wider hover:bg-[#98DFD2]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-xs font-bold uppercase tracking-wider hover:bg-white/20"
               >
                 <LogIn className="w-4 h-4" />
                 Sign In / Create Account
@@ -462,7 +462,7 @@ export function PersonalClosetWorkbench({
 
             <Link
               href="/customizer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F1F8F7] text-[#0F2F34] text-xs font-bold uppercase tracking-wider hover:bg-white"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pearl text-obsidian text-xs font-bold uppercase tracking-wider hover:bg-white"
             >
               <Plus className="w-4 h-4" /> New 3D Tee
             </Link>
@@ -475,23 +475,23 @@ export function PersonalClosetWorkbench({
         <div className="max-w-3xl mx-auto px-4 pt-6">
           <form
             onSubmit={handleAuthSubmit}
-            className="bg-white border border-[#94BDB6] rounded-2xl p-6 shadow-xl space-y-4"
+            className="bg-white border border-border-light rounded-2xl p-6 shadow-xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#DFEFEC] pb-3">
+            <div className="flex items-center justify-between border-b border-border-light pb-3">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#0F2F34]">
+                <h2 className="font-display text-xl font-bold text-obsidian">
                   {authMode === "login"
                     ? "Sign In to Your Personal Closet"
                     : "Create Your VYBEX Closet Account"}
                 </h2>
-                <p className="text-xs text-[#2D6164] mt-0.5">
+                <p className="text-xs text-ash mt-0.5">
                   Any guest designs currently saved in your browser session will merge automatically.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAuthCard(false)}
-                className="p-1.5 text-[#2D6164] hover:text-[#0F2F34]"
+                className="p-1.5 text-steel hover:text-obsidian"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -503,8 +503,8 @@ export function PersonalClosetWorkbench({
                 onClick={() => setAuthMode("login")}
                 className={`flex-1 py-2 rounded-lg text-xs font-bold uppercase ${
                   authMode === "login"
-                    ? "bg-[#0F2F34] text-[#F1F8F7]"
-                    : "bg-[#DFEFEC] text-[#0F2F34]"
+                    ? "bg-obsidian text-pearl"
+                    : "bg-[#F4F5F7] text-obsidian"
                 }`}
               >
                 Existing Account
@@ -514,8 +514,8 @@ export function PersonalClosetWorkbench({
                 onClick={() => setAuthMode("register")}
                 className={`flex-1 py-2 rounded-lg text-xs font-bold uppercase ${
                   authMode === "register"
-                    ? "bg-[#0F2F34] text-[#F1F8F7]"
-                    : "bg-[#DFEFEC] text-[#0F2F34]"
+                    ? "bg-obsidian text-pearl"
+                    : "bg-[#F4F5F7] text-obsidian"
                 }`}
               >
                 New Registration
@@ -525,7 +525,7 @@ export function PersonalClosetWorkbench({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {authMode === "register" && (
                 <div className="sm:col-span-2">
-                  <label className="block font-mono text-[10px] uppercase text-[#2D6164] mb-1">
+                  <label className="block font-mono text-[10px] uppercase text-steel mb-1">
                     Full Name
                   </label>
                   <input
@@ -534,12 +534,12 @@ export function PersonalClosetWorkbench({
                     value={authName}
                     onChange={(e) => setAuthName(e.target.value)}
                     placeholder="Alex Mercer"
-                    className="w-full border border-[#94BDB6] rounded-lg px-3 py-2 text-sm"
+                    className="w-full border border-border-light rounded-lg px-3 py-2 text-sm"
                   />
                 </div>
               )}
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[#2D6164] mb-1">
+                <label className="block font-mono text-[10px] uppercase text-steel mb-1">
                   Email Address
                 </label>
                 <input
@@ -548,11 +548,11 @@ export function PersonalClosetWorkbench({
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full border border-[#94BDB6] rounded-lg px-3 py-2 text-sm"
+                  className="w-full border border-border-light rounded-lg px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[#2D6164] mb-1">
+                <label className="block font-mono text-[10px] uppercase text-steel mb-1">
                   Password (min 6 chars)
                 </label>
                 <input
@@ -562,7 +562,7 @@ export function PersonalClosetWorkbench({
                   value={authPassword}
                   onChange={(e) => setAuthPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full border border-[#94BDB6] rounded-lg px-3 py-2 text-sm"
+                  className="w-full border border-border-light rounded-lg px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -570,7 +570,7 @@ export function PersonalClosetWorkbench({
             <button
               type="submit"
               disabled={authBusy}
-              className="w-full py-3 rounded-xl bg-[#0F2F34] text-[#E6F4F2] font-mono text-xs uppercase tracking-wider font-bold hover:bg-[#1B4D4F] inline-flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3 rounded-xl bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider font-bold hover:bg-charcoal inline-flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {authMode === "register" ? (
                 <>
@@ -601,7 +601,7 @@ export function PersonalClosetWorkbench({
         )}
 
         {/* Filter Bar + Compare Action */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-[#B8D6D1] rounded-2xl p-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-border-light rounded-2xl p-4 shadow-editorial">
           <div className="flex flex-wrap gap-1.5">
             {filterTabs.map((t) => (
               <button
@@ -610,8 +610,8 @@ export function PersonalClosetWorkbench({
                 onClick={() => setCategory(t.id)}
                 className={`px-3 py-1.5 rounded-lg font-mono text-[11px] uppercase tracking-wider transition-colors ${
                   category === t.id
-                    ? "bg-[#0F2F34] text-[#F1F8F7] font-bold"
-                    : "bg-[#F5EFE6] text-[#245357] hover:bg-[#EAE0D0]"
+                    ? "bg-obsidian text-pearl font-bold"
+                    : "bg-[#F4F5F7] text-obsidian hover:bg-stone-200"
                 }`}
               >
                 {t.label}
@@ -621,20 +621,20 @@ export function PersonalClosetWorkbench({
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#497D7B] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-steel absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Search saved…"
-                className="pl-8 pr-3 py-1.5 rounded-lg border border-[#A8CBC5] bg-[#F1F8F7] text-xs"
+                className="pl-8 pr-3 py-1.5 rounded-lg border border-border-light bg-[#F4F5F7] text-xs"
               />
             </div>
 
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "recent" | "name")}
-              className="py-1.5 px-2.5 rounded-lg border border-[#A8CBC5] bg-[#F1F8F7] font-mono text-[11px]"
+              className="py-1.5 px-2.5 rounded-lg border border-border-light bg-[#F4F5F7] font-mono text-[11px]"
             >
               <option value="recent">Sort: Recent</option>
               <option value="name">Sort: A–Z</option>
@@ -676,20 +676,20 @@ export function PersonalClosetWorkbench({
 
           return (
             <section className="space-y-3">
-              <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-[#245357] font-bold">
+              <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-steel font-bold">
                 {showLiked ? "Hearted Presets" : "Saved Presets"}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {visibleSavedPresets.map((preset) => (
                   <article
                     key={preset.id}
-                    className="bg-white border border-[#B8D6D1] rounded-2xl overflow-hidden shadow-sm flex flex-col"
+                    className="bg-white border border-border-light rounded-2xl overflow-hidden shadow-editorial flex flex-col"
                   >
                     <div
                       className={`relative h-52 border-b flex items-center justify-center p-4 ${
                         preset.teeColor === "white"
-                          ? "bg-[#0F1E3D] border-[#1E3A6D]"
-                          : "bg-[#FBE9C7] border-[#E3CCA2]"
+                          ? "vx-stage-white border-[#1E3A6D]"
+                          : "vx-stage-black border-[#E4E4C7]"
                       }`}
                     >
                       <div className="relative w-36 h-40 flex items-center justify-center">
@@ -711,17 +711,17 @@ export function PersonalClosetWorkbench({
                     </div>
                     <div className="p-4 flex flex-col justify-between flex-1 gap-3">
                       <div>
-                        <div className="font-mono text-[10px] uppercase text-[#2D6164]">
+                        <div className="font-mono text-[10px] uppercase text-steel">
                           {preset.category} · {preset.teeColor.toUpperCase()} · {preset.fit}
                         </div>
-                        <h3 className="font-display font-bold text-lg text-[#0F2F34] mt-0.5">
+                        <h3 className="font-display font-bold text-lg text-obsidian mt-0.5">
                           {preset.title}
                         </h3>
                       </div>
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/customizer?color=${encodeURIComponent(preset.teeColor)}&fit=${encodeURIComponent(preset.fit)}&design=${encodeURIComponent(preset.slug)}`}
-                          className="flex-1 py-2 rounded-lg bg-[#0F2F34] text-[#F1F8F7] font-mono text-[11px] uppercase font-bold text-center hover:bg-[#1B4D4F]"
+                          className="flex-1 py-2 rounded-lg bg-obsidian text-pearl font-mono text-[11px] uppercase font-bold text-center hover:bg-charcoal"
                         >
                           Open
                         </Link>
@@ -733,7 +733,7 @@ export function PersonalClosetWorkbench({
                           }}
                           aria-label={`Remove ${preset.title}`}
                           title="Remove"
-                          className="p-2 rounded-lg border border-[#B8D6D1] text-red-700 hover:bg-red-50"
+                          className="p-2 rounded-lg border border-border-light text-red-700 hover:bg-red-50"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -745,13 +745,13 @@ export function PersonalClosetWorkbench({
                 {visibleLikedPresets.map((preset) => (
                   <article
                     key={preset.presetId}
-                    className="bg-white border border-[#B8D6D1] rounded-2xl overflow-hidden shadow-sm flex flex-col"
+                    className="bg-white border border-border-light rounded-2xl overflow-hidden shadow-editorial flex flex-col"
                   >
                     <div
                       className={`relative h-52 border-b flex items-center justify-center p-4 ${
                         preset.teeColor === "white"
-                          ? "bg-[#0F1E3D] border-[#1E3A6D]"
-                          : "bg-[#FBE9C7] border-[#E3CCA2]"
+                          ? "vx-stage-white border-[#1E3A6D]"
+                          : "vx-stage-black border-[#E4E4C7]"
                       }`}
                     >
                       <div className="relative w-36 h-40 flex items-center justify-center">
@@ -773,17 +773,17 @@ export function PersonalClosetWorkbench({
                     </div>
                     <div className="p-4 flex flex-col justify-between flex-1 gap-3">
                       <div>
-                        <div className="font-mono text-[10px] uppercase text-[#2D6164]">
+                        <div className="font-mono text-[10px] uppercase text-steel">
                           {preset.category} · {preset.teeColor.toUpperCase()} · {preset.fit}
                         </div>
-                        <h3 className="font-display font-bold text-lg text-[#0F2F34] mt-0.5">
+                        <h3 className="font-display font-bold text-lg text-obsidian mt-0.5">
                           {preset.title}
                         </h3>
                       </div>
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/customizer?color=${encodeURIComponent(preset.teeColor)}&fit=${encodeURIComponent(preset.fit)}&design=${encodeURIComponent(preset.slug)}`}
-                          className="flex-1 py-2 rounded-lg bg-[#0F2F34] text-[#F1F8F7] font-mono text-[11px] uppercase font-bold text-center hover:bg-[#1B4D4F]"
+                          className="flex-1 py-2 rounded-lg bg-obsidian text-pearl font-mono text-[11px] uppercase font-bold text-center hover:bg-charcoal"
                         >
                           Open
                         </Link>
@@ -795,7 +795,7 @@ export function PersonalClosetWorkbench({
                           }}
                           aria-label={`Unlike ${preset.title}`}
                           title="Remove heart"
-                          className="p-2 rounded-lg border border-[#B8D6D1] text-rose-600 hover:bg-rose-50"
+                          className="p-2 rounded-lg border border-border-light text-rose-600 hover:bg-rose-50"
                         >
                           <Heart className="w-4 h-4 fill-rose-500" />
                         </button>
@@ -809,28 +809,28 @@ export function PersonalClosetWorkbench({
         })()}
 
         {loading ? (
-          <div className="py-20 text-center font-mono text-xs uppercase text-[#2D6164]">
+          <div className="py-20 text-center font-mono text-xs uppercase text-steel">
             Loading your wardrobe shelf…
           </div>
         ) : items.length === 0 &&
           ((category === "FAVORITES" ? likedPresets.length : savedPresets.length) === 0) ? (
-          <div className="bg-white border border-[#B8D6D1] rounded-3xl p-12 text-center space-y-4">
-            <div className="font-display text-2xl font-bold text-[#0F2F34]">
+          <div className="bg-white border border-border-light rounded-3xl p-12 text-center space-y-4 shadow-editorial">
+            <div className="font-display text-2xl font-bold text-obsidian">
               Your Wardrobe Is Ready
             </div>
-            <p className="text-sm text-[#2D6164] max-w-md mx-auto">
+            <p className="text-sm text-ash max-w-md mx-auto">
               Start crafting a custom BLACK or WHITE garment or save a preset design — every item appears right here.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
                 href="/customizer"
-                className="px-6 py-3 rounded-xl bg-[#0F2F34] text-[#F1F8F7] font-mono text-xs uppercase tracking-wider font-bold"
+                className="px-6 py-3 rounded-xl bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider font-bold"
               >
                 Create Custom T-Shirt
               </Link>
               <Link
                 href="/preset-designs"
-                className="px-6 py-3 rounded-xl border border-[#0F2F34] text-[#0F2F34] font-mono text-xs uppercase tracking-wider"
+                className="px-6 py-3 rounded-xl border border-obsidian text-obsidian font-mono text-xs uppercase tracking-wider"
               >
                 Browse Preset Designs
               </Link>
@@ -849,12 +849,18 @@ export function PersonalClosetWorkbench({
               return (
                 <article
                   key={item.id}
-                  className="bg-white border border-[#B8D6D1] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow flex flex-col"
+                  className="bg-white border border-border-light rounded-2xl overflow-hidden shadow-editorial hover:shadow-xl transition-shadow flex flex-col"
                 >
                   {/* Visual Preview Stage */}
-                  <div className="relative h-64 bg-gradient-to-b from-[#EBF5F3] to-[#CCE3DE] border-b border-[#B8D6D1] p-4">
+                  <div
+                    className={`relative h-64 border-b p-4 ${
+                      isDark
+                        ? "vx-stage-black border-[#E4E4C7]"
+                        : "vx-stage-white border-[#1E3A6D]"
+                    }`}
+                  >
                     <div className="flex items-center justify-between absolute top-3 inset-x-3 z-10">
-                      <span className="px-2 py-0.5 rounded bg-[#0F2F34] text-[#F1F8F7] font-mono text-[9px] uppercase">
+                      <span className="px-2 py-0.5 rounded bg-obsidian text-pearl font-mono text-[9px] uppercase">
                         {item.category} · v{item.activeVersionNum}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -864,7 +870,7 @@ export function PersonalClosetWorkbench({
                           className={`px-2 py-0.5 rounded font-mono text-[9px] uppercase border ${
                             isPickedCompare
                               ? "bg-emerald-700 text-white border-emerald-700"
-                              : "bg-white/90 text-[#0F2F34] border-[#94BDB6]"
+                              : "bg-white/90 text-obsidian border-border-light"
                           }`}
                         >
                           {isPickedCompare ? "Compare ✓" : "Compare"}
@@ -873,11 +879,11 @@ export function PersonalClosetWorkbench({
                           type="button"
                           onClick={() => toggleFavorite(item)}
                           aria-label="Favourite design"
-                          className="p-1.5 rounded-full bg-white/90 border border-[#94BDB6]"
+                          className="p-1.5 rounded-full bg-white/90 border border-border-light"
                         >
                           <Heart
                             className={`w-3.5 h-3.5 ${
-                              item.isFavorite ? "fill-rose-500 text-rose-500" : "text-[#245357]"
+                              item.isFavorite ? "fill-rose-500 text-rose-500" : "text-steel"
                             }`}
                           />
                         </button>
@@ -907,20 +913,20 @@ export function PersonalClosetWorkbench({
                             type="text"
                             value={renameDraft}
                             onChange={(e) => setRenameDraft(e.target.value)}
-                            className="flex-1 border border-[#0F2F34] rounded px-2 py-1 text-sm font-bold"
+                            className="flex-1 border border-obsidian rounded px-2 py-1 text-sm font-bold"
                             autoFocus
                           />
                           <button
                             type="button"
                             onClick={() => handleRenameSubmit(item.id)}
-                            className="px-2.5 py-1 bg-[#0F2F34] text-white text-xs rounded"
+                            className="px-2.5 py-1 bg-obsidian text-white text-xs rounded"
                           >
                             Save
                           </button>
                         </div>
                       ) : (
                         <div className="flex items-start justify-between gap-2">
-                          <h2 className="font-display font-bold text-lg text-[#0F2F34] leading-tight">
+                          <h2 className="font-display font-bold text-lg text-obsidian leading-tight">
                             {item.name}
                           </h2>
                           <button
@@ -930,16 +936,16 @@ export function PersonalClosetWorkbench({
                               setRenameDraft(item.name);
                             }}
                             title="Rename"
-                            className="text-[#497D7B] hover:text-[#0F2F34] p-1"
+                            className="text-steel hover:text-obsidian p-1"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       )}
-                      <div className="font-mono text-[10px] text-[#2D6164] uppercase mt-1">
+                      <div className="font-mono text-[10px] text-steel uppercase mt-1">
                         {isDark ? "BLACK" : "WHITE"} · {fitCode} · Size {item.sizeCode}
                       </div>
-                      <div className="font-mono text-[10px] text-[#497D7B] mt-0.5">
+                      <div className="font-mono text-[10px] text-ash mt-0.5">
                         Updated {new Date(item.lastEditedAt).toLocaleString()}
                       </div>
                     </div>
@@ -947,7 +953,7 @@ export function PersonalClosetWorkbench({
                     <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px] uppercase">
                       <Link
                         href={`/customizer?savedId=${encodeURIComponent(item.id)}`}
-                        className="py-2 rounded-lg bg-[#0F2F34] text-[#E6F4F2] font-bold text-center hover:bg-[#1B4D4F]"
+                        className="py-2 rounded-lg bg-obsidian text-pearl font-bold text-center hover:bg-charcoal"
                       >
                         Edit
                       </Link>
@@ -957,7 +963,7 @@ export function PersonalClosetWorkbench({
                           setInspectItem(item);
                           setInspectAngle("front");
                         }}
-                        className="py-2 rounded-lg border border-[#94BDB6] bg-[#F1F8F7] hover:border-[#0F2F34] inline-flex items-center justify-center gap-1"
+                        className="py-2 rounded-lg border border-border-light bg-[#F4F5F7] hover:border-obsidian inline-flex items-center justify-center gap-1"
                       >
                         <Eye className="w-3 h-3" /> 360°
                       </button>
@@ -965,19 +971,19 @@ export function PersonalClosetWorkbench({
                         type="button"
                         disabled={isAnimating}
                         onClick={() => handleAddSavedToBag(item)}
-                        className="py-2 rounded-lg bg-[#7FD1C2] text-[#0F2F34] font-bold hover:bg-[#98DFD2] inline-flex items-center justify-center gap-1"
+                        className="py-2 rounded-lg bg-acid-lime text-obsidian font-bold hover:brightness-95 inline-flex items-center justify-center gap-1"
                       >
                         <ShoppingBag className="w-3 h-3" /> Bag
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-[#DFEFEC] font-mono text-[10px]">
+                    <div className="flex items-center justify-between pt-2 border-t border-border-light font-mono text-[10px]">
                       <button
                         type="button"
                         onClick={() =>
                           setExpandedHistoryId(historyOpen ? null : item.id)
                         }
-                        className="inline-flex items-center gap-1 text-[#245357] hover:text-[#0F2F34]"
+                        className="inline-flex items-center gap-1 text-steel hover:text-obsidian"
                       >
                         <History className="w-3.5 h-3.5" />
                         Versions ({item.versions?.length || 1})
@@ -988,7 +994,7 @@ export function PersonalClosetWorkbench({
                           onClick={() => handleShare(item)}
                           title={item.shareEnabled ? "Shared publicly — click to toggle" : "Create share link"}
                           className={`inline-flex items-center gap-1 ${
-                            item.shareEnabled ? "text-emerald-700 font-bold" : "text-[#245357]"
+                            item.shareEnabled ? "text-emerald-700 font-bold" : "text-steel"
                           }`}
                         >
                           <Share2 className="w-3.5 h-3.5" />
@@ -998,7 +1004,7 @@ export function PersonalClosetWorkbench({
                           type="button"
                           onClick={() => handleDuplicate(item.id)}
                           title="Duplicate"
-                          className="text-[#245357] hover:text-[#0F2F34]"
+                          className="text-steel hover:text-obsidian"
                         >
                           <Copy className="w-3.5 h-3.5" />
                         </button>
@@ -1026,21 +1032,21 @@ export function PersonalClosetWorkbench({
 
                     {/* Expandable Version History Drawer */}
                     {historyOpen && (
-                      <div className="bg-[#F1F8F7] border border-[#B8D6D1] rounded-xl p-2.5 space-y-2">
-                        <div className="font-mono text-[9px] uppercase text-[#2D6164] font-bold">
+                      <div className="bg-[#F4F5F7] border border-border-light rounded-xl p-2.5 space-y-2">
+                        <div className="font-mono text-[9px] uppercase text-steel font-bold">
                           Version Snapshots
                         </div>
                         <div className="space-y-1.5 max-h-40 overflow-y-auto">
                           {(item.versions || []).map((ver) => (
                             <div
                               key={ver.id}
-                              className="bg-white border border-[#E5DACB] rounded-lg px-2.5 py-1.5 text-[10px] space-y-1"
+                              className="bg-white border border-border-light rounded-lg px-2.5 py-1.5 text-[10px] space-y-1"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="font-bold text-[#0F2F34]">
+                                <span className="font-bold text-obsidian">
                                   v{ver.versionNumber}: {ver.label}
                                 </span>
-                                <span className="font-mono text-[9px] text-[#497D7B]">
+                                <span className="font-mono text-[9px] text-steel">
                                   {ver.colorCode}
                                 </span>
                               </div>
@@ -1057,13 +1063,13 @@ export function PersonalClosetWorkbench({
                                   onClick={() =>
                                     handleRenameVersion(item.id, ver.id, ver.label)
                                   }
-                                  className="text-[#245357] hover:underline"
+                                  className="text-steel hover:underline"
                                 >
                                   Rename
                                 </button>
                                 <Link
                                   href={`/compare?left=${encodeURIComponent(item.id)}&right=${encodeURIComponent(item.id)}&rightVersion=${encodeURIComponent(ver.id)}`}
-                                  className="text-[#245357] hover:underline"
+                                  className="text-steel hover:underline"
                                 >
                                   Compare
                                 </Link>
@@ -1093,26 +1099,26 @@ export function PersonalClosetWorkbench({
       {/* Centered Single-Renderer 360° 3D Inspection Modal */}
       {inspectItem && (
         <div
-          className="fixed inset-0 z-50 bg-[#1B1009]/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setInspectItem(null)}
         >
           <div
-            className="bg-[#F1F8F7] border border-[#2D6E70] rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl"
+            className="bg-white border border-border-light rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#B8D6D1] pb-3">
+            <div className="flex items-center justify-between border-b border-border-light pb-3">
               <div>
-                <h3 className="font-display text-xl font-bold text-[#0F2F34]">
+                <h3 className="font-display text-xl font-bold text-obsidian">
                   {inspectItem.name} — 360° 3D Inspection
                 </h3>
-                <p className="font-mono text-[10px] uppercase text-[#2D6164]">
+                <p className="font-mono text-[10px] uppercase text-steel">
                   Drag garment freely to verify front, sleeves &amp; back
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setInspectItem(null)}
-                className="p-2 rounded-lg border border-[#94BDB6] bg-white hover:bg-[#DFEFEC]"
+                className="p-2 rounded-lg border border-border-light bg-[#F4F5F7] hover:bg-stone-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1132,18 +1138,24 @@ export function PersonalClosetWorkbench({
                     onClick={() => setInspectAngle(ang)}
                     className={`px-3 py-1.5 rounded-lg border ${
                       inspectAngle === ang
-                        ? "bg-[#0F2F34] text-[#F1F8F7] border-[#0F2F34]"
-                        : "bg-white text-[#0F2F34] border-[#94BDB6]"
+                        ? "bg-obsidian text-pearl border-obsidian"
+                        : "bg-white text-obsidian border-border-light"
                     }`}
                   >
                     {lbl}
                   </button>
                 ))}
               </div>
-              <span className="text-[10px] text-[#2D6164]">Matte Realistic Preview</span>
+              <span className="text-[10px] text-steel">Matte Realistic Preview</span>
             </div>
 
-            <div className="h-[360px] rounded-2xl border bg-[#14161A] border-[#2D6E70]">
+            <div
+              className={`h-[360px] rounded-2xl border overflow-hidden ${
+                String(inspectItem.colorCode).toLowerCase().includes("b")
+                  ? "vx-stage-black border-[#E4E4C7]"
+                  : "vx-stage-white border-[#1E3A6D]"
+              }`}
+            >
               <Continuous3DStudioStage
                 isDark={String(inspectItem.colorCode).toLowerCase().includes("b")}
                 fitCode={
@@ -1163,7 +1175,7 @@ export function PersonalClosetWorkbench({
             <div className="flex justify-end gap-2">
               <Link
                 href={`/customizer?savedId=${encodeURIComponent(inspectItem.id)}`}
-                className="px-5 py-2.5 rounded-xl bg-[#0F2F34] text-[#F1F8F7] font-mono text-xs uppercase font-bold"
+                className="px-5 py-2.5 rounded-xl bg-obsidian text-pearl font-mono text-xs uppercase font-bold"
               >
                 Edit in 3D Studio
               </Link>

@@ -13,22 +13,22 @@ export function Showroom3DSection() {
   const [showGuide, setShowGuide] = useState(true);
 
   return (
-    <section className="py-20 bg-white border-y border-border-light">
+    <section className="py-20 vx-bg-showroom-dark text-pearl border-y border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* 3D Showroom Stage */}
           <div className="lg:col-span-7 order-2 lg:order-1">
-            <div className="border border-border-light bg-pearl-studio p-5 sm:p-8 shadow-chrome">
-              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-steel mb-3">
+            <div className="border border-white/12 bg-white/[0.04] backdrop-blur-sm p-5 sm:p-8 shadow-2xl">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-3">
                 <span>Interactive 3D Showroom</span>
-                <span className="text-obsidian font-semibold">
+                <span className="text-pearl font-semibold">
                   {side.toUpperCase()} · {fitCode.toUpperCase()}
                 </span>
               </div>
 
               <div
-                className={`h-[360px] sm:h-[440px] w-full rounded-xl transition-colors duration-200 ${
-                  isDark ? "bg-[#FBE9C7]" : ""
+                className={`h-[360px] sm:h-[440px] w-full rounded-xl border transition-colors duration-200 ${
+                  isDark ? "vx-stage-black border-[#E4E4C7]" : "vx-stage-white border-[#1E3A6D]"
                 }`}
               >
                 <RealisticTeeStudio
@@ -44,20 +44,20 @@ export function Showroom3DSection() {
           {/* Showroom Controls & Specs */}
           <div className="lg:col-span-5 order-1 lg:order-2 space-y-6">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-steel mb-2">
-                02 // Interactive Showroom
+              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400 mb-2">
+                02. Interactive Showroom
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-obsidian">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-pearl">
                 Inspect Fit, Drape &amp; Print Zones in 3D
               </h2>
-              <p className="text-sm text-ash mt-3 leading-relaxed">
+              <p className="text-sm text-zinc-300 mt-3 leading-relaxed">
                 Compare our structured Regular silhouette against the boxy dropped-shoulder
                 Oversized cut. Toggle front/back views and DTF print guides before opening
                 the studio customizer.
               </p>
             </div>
 
-            <div className="space-y-4 bg-bone border border-border-light p-5">
+            <div className="space-y-4 bg-white text-obsidian border border-white/20 p-5 shadow-elevated">
               <div>
                 <div className="font-mono text-[11px] uppercase text-steel mb-2">
                   Garment Colour
@@ -146,14 +146,14 @@ export function Showroom3DSection() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href={`/customizer?color=${isDark ? "black" : "white"}&fit=${fitCode}`}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider hover:bg-charcoal"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-pearl text-obsidian font-mono text-xs uppercase tracking-wider hover:bg-white transition-colors"
               >
-                <Sparkles className="w-4 h-4 text-acid-lime" />
+                <Sparkles className="w-4 h-4" />
                 Customize This Fit
               </Link>
               <Link
                 href="/size-guide"
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-3.5 border border-obsidian font-mono text-xs uppercase tracking-wider text-obsidian hover:bg-off-white"
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-3.5 border border-white/30 font-mono text-xs uppercase tracking-wider text-pearl hover:bg-white/10 transition-colors"
               >
                 Size Guide <ArrowUpRight className="w-4 h-4" />
               </Link>

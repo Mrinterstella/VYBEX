@@ -4,6 +4,10 @@ import { CART_COOKIE_NAME, getOrCreateCartSessionToken } from "@/lib/auth";
 import { jsonOk, jsonError, handleApiError } from "@/lib/http";
 import { addToCartSchema, updateCartItemSchema } from "@/lib/validators";
 import {
+  collectUploadedArtworkIds,
+  hasAnyUploadedArtwork,
+} from "@/lib/studio-layers";
+import {
   calculateShippingMinor,
   calculateUnitPriceMinor,
   sideHasPrintContent,
@@ -105,17 +109,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = addToCartSchema.parse(body);
 
-    const hasUpload =
-      parsed.customConfig.front.artwork.sourceType === "upload" ||
-      parsed.customConfig.back.artwork.sourceType === "upload" ||
-      parsed.customConfig.leftSleeve?.artwork.sourceType === "upload" ||
-      parsed.customConfig.rightSleeve?.artwork.sourceType === "upload" ||
-      [
-        ...(parsed.customConfig.front.layers ?? []),
-        ...(parsed.customConfig.back.layers ?? []),
-        ...(parsed.customConfig.leftSleeve?.layers ?? []),
-        ...(parsed.customConfig.rightSleeve?.layers ?? []),
-      ].some((l) => Boolean(l.uploadId));
+    const hasUpload = hasAnyUploadedArtwork(parsed.customConfig);
 
     if (hasUpload && !parsed.customConfig.rightsDeclared) {
       return jsonError(
@@ -143,11 +137,8 @@ export async function POST(req: NextRequest) {
       create: { sessionToken: token },
     });
 
-    // Mark upload rights declaration if present
-    const uploadIds = [
-      parsed.customConfig.front.artwork.uploadId,
-      parsed.customConfig.back.artwork.uploadId,
-    ].filter((id): id is string => Boolean(id));
+    // Mark upload rights declaration across ALL surfaces and visible layers
+    const uploadIds = collectUploadedArtworkIds(parsed.customConfig);
 
     if (uploadIds.length > 0 && parsed.customConfig.rightsDeclared) {
       await prisma.artworkUpload.updateMany({
@@ -166,7 +157,7 @@ export async function POST(req: NextRequest) {
     const hasFront = sideHasPrintContent(normalizedConfig.front);
     const hasBack = sideHasPrintContent(normalizedConfig.back);
 
-    await prisma.cartItem.create({
+    const createdItem = await prisma.cartItem.create({
       data: {
         cartId: cart.id,
         productId: variant.productId,
@@ -180,7 +171,7 @@ export async function POST(req: NextRequest) {
     });
 
     const payload = await buildCartResponse(token);
-    const res = jsonOk(payload, 201);
+    const res = jsonOk({ ...payload, createdItemId: createdItem.id }, 201);
     res.cookies.set(CART_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
@@ -238,23 +229,21 @@ export async function PATCH(req: NextRequest) {
     } = {};
 
     if (parsed.customConfig) {
-      const hasUpload =
-        parsed.customConfig.front.artwork.sourceType === "upload" ||
-        parsed.customConfig.back.artwork.sourceType === "upload" ||
-        parsed.customConfig.leftSleeve?.artwork.sourceType === "upload" ||
-        parsed.customConfig.rightSleeve?.artwork.sourceType === "upload" ||
-        [
-          ...(parsed.customConfig.front.layers ?? []),
-          ...(parsed.customConfig.back.layers ?? []),
-          ...(parsed.customConfig.leftSleeve?.layers ?? []),
-          ...(parsed.customConfig.rightSleeve?.layers ?? []),
-        ].some((l) => Boolean(l.uploadId));
+      const hasUpload = hasAnyUploadedArtwork(parsed.customConfig);
 
       if (hasUpload && !parsed.customConfig.rightsDeclared) {
         return jsonError(
           "You must confirm ownership or commercial rights for uploaded artwork before saving.",
           400
         );
+      }
+
+      const uploadIds = collectUploadedArtworkIds(parsed.customConfig);
+      if (uploadIds.length > 0 && parsed.customConfig.rightsDeclared) {
+        await prisma.artworkUpload.updateMany({
+          where: { id: { in: uploadIds }, sessionToken: token },
+          data: { rightsDeclared: true, rightsDeclaredAt: new Date() },
+        });
       }
 
       const normalizedConfig: TShirtCustomConfig = {
