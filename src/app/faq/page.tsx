@@ -25,30 +25,35 @@ export default function FaqPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
       <div>
-        <div className="font-mono text-xs uppercase tracking-[0.2em] text-ash mb-2">Help & Support</div>
-        <h1 className="font-display text-5xl font-bold text-obsidian">Frequently Asked Questions</h1>
+        <div className="font-mono text-xs uppercase tracking-[0.2em] text-vx-muted mb-2">Help &amp; Support</div>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold text-vx-heading">Frequently Asked Questions</h1>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {FAQS.map((item, i) => (
-          <details key={i} className="group border border-border-light bg-white open:border-obsidian">
-            <summary className="flex items-center justify-between p-5 cursor-pointer list-none font-display font-bold text-obsidian text-base select-none gap-4">
+          <details key={i} className="group border border-vx-divider bg-vx-surface rounded-xl open:border-vx-accent">
+            <summary className="flex items-center justify-between p-5 cursor-pointer list-none font-display font-bold text-vx-heading text-base select-none gap-4">
               <span>{item.q}</span>
-              <span className="shrink-0 text-ash group-open:rotate-45 transition-transform text-2xl font-light leading-none">+</span>
+              <span className="shrink-0 text-vx-muted group-open:rotate-45 transition-transform text-2xl font-light leading-none">+</span>
             </summary>
-            <div className="px-5 pb-5 text-sm text-ash leading-relaxed border-t border-border-light pt-4">
+            <div className="px-5 pb-5 text-sm text-vx-muted leading-relaxed border-t border-vx-divider pt-4">
               {item.a}
             </div>
           </details>
         ))}
       </div>
 
-      <div className="border border-obsidian p-6 bg-obsidian text-off-white space-y-3">
-        <h2 className="font-display text-xl font-bold">Still have questions?</h2>
-        <p className="text-sm text-zinc-400">Use the contact form or send us a direct WhatsApp message — our team responds during studio hours.</p>
-        <a href="/contact" className="inline-flex items-center gap-2 border border-zinc-600 px-4 py-2 font-mono text-xs uppercase tracking-wider hover:border-acid-lime hover:text-acid-lime transition-colors">
-          Contact the Studio →
-        </a>
+      <div className="border border-vx-divider rounded-2xl p-6 bg-vx-surface-elevated text-vx-text space-y-3">
+        <h2 className="font-display text-xl font-bold text-vx-heading">Still have questions?</h2>
+        <p className="text-sm text-vx-muted">Open a tracked support request in our Support Centre or send a direct studio enquiry.</p>
+        <div className="flex flex-wrap gap-3">
+          <a href="/support" className="inline-flex items-center gap-2 rounded-xl bg-vx-accent text-vx-accent-ink px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider hover:opacity-95 transition-opacity">
+            Open Support Centre →
+          </a>
+          <a href="/contact" className="inline-flex items-center gap-2 rounded-xl border border-vx-input-border px-4 py-2 font-mono text-xs uppercase tracking-wider text-vx-text hover:bg-vx-surface transition-colors">
+            Contact the Studio →
+          </a>
+        </div>
       </div>
     </div>
   );

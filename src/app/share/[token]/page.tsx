@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { SharedPreviewClient } from "@/components/share/SharedPreviewClient";
+import { getPublicCreatorProfileByCustomerId } from "@/lib/customer-experience-store";
 import type { TShirtCustomConfig } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function ShareDesignPage({
     where: { shareToken: token },
     select: {
       name: true,
+      customerId: true,
       shareEnabled: true,
       productSlug: true,
       colorCode: true,
@@ -51,6 +53,8 @@ export default async function ShareDesignPage({
     );
   }
 
+  const creator = await getPublicCreatorProfileByCustomerId(design.customerId);
+
   return (
     <SharedPreviewClient
       name={design.name}
@@ -60,6 +64,7 @@ export default async function ShareDesignPage({
       activeVersionNum={design.activeVersionNum}
       productSlug={design.productSlug}
       customConfig={JSON.parse(design.customConfigJson) as TShirtCustomConfig}
+      creator={creator}
     />
   );
 }

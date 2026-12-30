@@ -44,6 +44,8 @@ export async function Footer() {
               Studio Info
             </h2>
             <ul className="space-y-2.5 text-sm text-zinc-300">
+              <li><Link href="/account" className="hover:text-acid-lime transition-colors">My Account</Link></li>
+              <li><Link href="/support" className="hover:text-acid-lime transition-colors">Support Centre</Link></li>
               <li><Link href="/size-guide" className="hover:text-acid-lime transition-colors">Size Guide (Regular &amp; Oversized)</Link></li>
               <li><Link href="/track-order" className="hover:text-acid-lime transition-colors">Track Order</Link></li>
               <li><Link href="/faq" className="hover:text-acid-lime transition-colors">FAQ</Link></li>

@@ -5,6 +5,9 @@ import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 import { PlaceholderNotice } from "@/components/PlaceholderNotice";
+import { ProductReviewsSection } from "@/components/reviews/ProductReviewsSection";
+import { getCustomerSession } from "@/lib/customer-auth";
+import { getProductReviewsPublic } from "@/lib/customer-experience-store";
 import { getSiteUrl } from "@/lib/env";
 
 export async function generateStaticParams() {
@@ -40,10 +43,33 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   if (!product) notFound();
 
-  const measurements = await prisma.sizeMeasurement.findMany({
-    where: { fitId: { in: [...new Set(product.variants.map((v) => v.fitId))] } },
-    include: { fit: true, size: true },
+  const [measurements, session] = await Promise.all([
+    prisma.sizeMeasurement.findMany({
+      where: { fitId: { in: [...new Set(product.variants.map((v) => v.fitId))] } },
+      include: { fit: true, size: true },
+    }),
+    getCustomerSession(),
+  ]);
+
+  const reviewData = await getProductReviewsPublic({
+    productId: product.id,
+    viewerCustomerId: session?.sub ?? null,
   });
+
+  const productSchema: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.subtitle,
+    brand: { "@type": "Brand", name: "VYBEX" },
+  };
+  if (reviewData.summary.totalCount > 0 && reviewData.summary.averageRating !== null) {
+    productSchema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: reviewData.summary.averageRating,
+      reviewCount: reviewData.summary.totalCount,
+    };
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -75,17 +101,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         currencyCode={business?.currencyCode ?? "INR"}
       />
 
-      {/* JSON-LD Product Schema */}
+      <ProductReviewsSection
+        productSlug={product.slug}
+        productName={product.name}
+        initialAuthenticated={Boolean(session)}
+      />
+
+      {/* JSON-LD Product Schema (AggregateRating included only when genuine reviews exist) */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Product",
-            name: product.name,
-            description: product.subtitle,
-            brand: { "@type": "Brand", name: "VYBEX" },
-          }),
+          __html: JSON.stringify(productSchema),
         }}
       />
     </div>

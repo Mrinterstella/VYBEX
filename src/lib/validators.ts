@@ -423,3 +423,71 @@ export const inventoryAvailabilityCheckSchema = z.object({
   lines: z.array(bulkQuoteLineSchema).max(40),
 });
 
+export const customerProfileUpdateSchema = z.object({
+  displayName: z.string().trim().min(2).max(80).optional(),
+  phone: z.string().trim().max(24).optional(),
+  bio: z.string().trim().max(240).optional(),
+  avatarUrl: z.string().max(460000).nullable().optional(),
+  creatorCreditOptIn: z.boolean().optional(),
+  creatorHandle: z.string().trim().max(32).optional(),
+  communicationPrefs: z
+    .object({
+      orderUpdates: z.boolean().optional(),
+      supportReplies: z.boolean().optional(),
+      bulkQuoteFollowups: z.boolean().optional(),
+      studioReleases: z.boolean().optional(),
+    })
+    .optional(),
+});
+
+export const productReviewCreateSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  title: z.string().trim().min(2).max(120),
+  body: z.string().trim().min(10).max(2000),
+  fitFeedback: z
+    .enum(["RUNS_SMALL", "TRUE_TO_SIZE", "RUNS_LARGE"])
+    .nullable()
+    .optional(),
+});
+
+export const productReviewUpdateSchema = productReviewCreateSchema.extend({
+  reviewId: z.string().min(1).max(80).optional(),
+});
+
+export const productReviewReportSchema = z.object({
+  reason: z.enum(["SPAM", "INAPPROPRIATE", "MISLEADING", "OFF_TOPIC", "OTHER"]),
+  note: z.string().trim().max(400).optional().default(""),
+});
+
+export const adminReviewModerationSchema = z.object({
+  reviewId: z.string().min(1).max(80),
+  status: z.enum(["PUBLISHED", "PENDING_MODERATION", "FLAGGED", "HIDDEN"]),
+  moderationNote: z.string().trim().max(600).optional().default(""),
+  clearReports: z.boolean().optional().default(false),
+});
+
+export const supportRequestCreateSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(160),
+  phone: z.string().trim().min(7).max(24),
+  topic: z.enum([
+    "ORDER_HELP",
+    "PAYMENT_CONFIRMATION",
+    "DESIGN_ARTWORK",
+    "BULK_ORDER",
+    "SIZING_QUALITY",
+    "SHIPPING_DELIVERY",
+    "RETURNS_REPLACEMENT",
+    "ACCOUNT_PRIVACY",
+    "OTHER",
+  ]),
+  orderReference: z.string().trim().max(40).nullable().optional(),
+  message: z.string().trim().min(10).max(2000),
+});
+
+export const adminSupportUpdateSchema = z.object({
+  enquiryId: z.string().min(1).max(80),
+  status: z.enum(["NEW", "IN_REVIEW", "QUOTED", "CLOSED"]),
+  adminNotes: z.string().trim().max(2000).optional().default(""),
+  resolutionNote: z.string().trim().max(1000).optional().default(""),
+});

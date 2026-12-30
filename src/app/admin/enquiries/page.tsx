@@ -86,8 +86,8 @@ export default function AdminEnquiriesPage() {
     <div className="p-6 sm:p-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">Customer &amp; Bulk Enquiries</h1>
-          <p className="font-mono text-xs text-zinc-400 mt-1">
+          <h1 className="font-display text-2xl font-bold text-vx-heading">Customer &amp; Bulk Enquiries</h1>
+          <p className="font-mono text-xs text-vx-muted mt-1">
             {enquiries.length} enquiry record(s)
           </p>
         </div>
@@ -95,16 +95,17 @@ export default function AdminEnquiriesPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="bg-obsidian border border-border-dark text-off-white px-3 py-2 text-xs font-mono"
+            className="bg-vx-surface border border-vx-input-border rounded-xl text-vx-text px-3 py-2 text-xs font-mono"
           >
             <option value="ALL">All Types</option>
             <option value="CONTACT">Contact</option>
             <option value="BULK">Bulk</option>
+            <option value="SUPPORT">Support</option>
           </select>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-obsidian border border-border-dark text-off-white px-3 py-2 text-xs font-mono"
+            className="bg-vx-surface border border-vx-input-border rounded-xl text-vx-text px-3 py-2 text-xs font-mono"
           >
             <option value="ALL">All Statuses</option>
             {ENQUIRY_STATUSES.map((s) => (
@@ -118,25 +119,25 @@ export default function AdminEnquiriesPage() {
 
       {selected && (
         <div
-          className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
           onClick={() => setSelected(null)}
         >
           <div
-            className="bg-obsidian border border-border-dark p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-4"
+            className="bg-vx-surface border border-vx-divider rounded-2xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
               <div>
-                <span className="font-mono text-[10px] px-2 py-0.5 bg-acid-lime text-obsidian uppercase font-bold">
+                <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-vx-accent text-vx-accent-ink uppercase font-bold">
                   {selected.type}
                 </span>
-                <p className="font-display font-bold text-lg mt-1">{selected.name}</p>
-                <p className="font-mono text-xs text-zinc-400">
+                <p className="font-display font-bold text-lg text-vx-heading mt-1">{selected.name}</p>
+                <p className="font-mono text-xs text-vx-muted">
                   {selected.email} · {selected.phone}
                 </p>
                 {selected.companyName && (
-                  <p className="font-mono text-xs text-zinc-300 mt-0.5">
-                    Company: {selected.companyName}
+                  <p className="font-mono text-xs text-vx-text mt-0.5">
+                    Ref / Company: {selected.companyName}
                     {selected.estimatedQty ? ` · Est. Qty: ${selected.estimatedQty}` : ""}
                   </p>
                 )}
@@ -144,24 +145,24 @@ export default function AdminEnquiriesPage() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="text-zinc-400 hover:text-off-white text-xl"
+                className="text-vx-muted hover:text-vx-text text-xl"
               >
                 ×
               </button>
             </div>
 
-            <div className="bg-charcoal border border-border-dark p-3 text-xs text-zinc-200 whitespace-pre-line">
+            <div className="bg-vx-bg border border-vx-divider rounded-xl p-3 text-xs text-vx-text whitespace-pre-line">
               {selected.message}
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-zinc-400 mb-1">
+              <label className="block font-mono text-[11px] uppercase text-vx-muted mb-1">
                 Status
               </label>
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
-                className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 text-sm"
+                className="w-full bg-vx-bg border border-vx-input-border rounded-xl text-vx-text px-3 py-2 text-sm"
               >
                 {ENQUIRY_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -172,14 +173,14 @@ export default function AdminEnquiriesPage() {
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-zinc-400 mb-1">
+              <label className="block font-mono text-[11px] uppercase text-vx-muted mb-1">
                 Admin Notes / Quote Reference
               </label>
               <textarea
                 rows={3}
                 value={adminNotes}
                 onChange={(e) => setAdminNotes(e.target.value)}
-                className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 text-sm resize-none"
+                className="w-full bg-vx-bg border border-vx-input-border rounded-xl text-vx-text px-3 py-2 text-sm resize-none"
               />
             </div>
 
@@ -187,7 +188,7 @@ export default function AdminEnquiriesPage() {
               type="button"
               disabled={saving}
               onClick={handleSave}
-              className="bg-acid-lime text-obsidian font-mono font-bold px-5 py-2.5 text-xs uppercase tracking-wider hover:bg-acid-lime-dark disabled:opacity-50"
+              className="rounded-xl bg-vx-accent text-vx-accent-ink font-mono font-bold px-5 py-2.5 text-xs uppercase tracking-wider hover:opacity-95 disabled:opacity-50"
             >
               {saving ? "Saving…" : "Save Enquiry"}
             </button>
@@ -195,10 +196,10 @@ export default function AdminEnquiriesPage() {
         </div>
       )}
 
-      <div className="bg-obsidian border border-border-dark overflow-x-auto">
+      <div className="bg-vx-surface border border-vx-divider rounded-2xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border-dark text-zinc-400 font-mono text-[11px] uppercase tracking-wider">
+            <tr className="border-b border-vx-divider text-vx-muted font-mono text-[11px] uppercase tracking-wider">
               <th className="text-left px-4 py-3">Contact</th>
               <th className="text-left px-4 py-3">Type / Qty</th>
               <th className="text-left px-4 py-3">Message</th>
@@ -207,16 +208,16 @@ export default function AdminEnquiriesPage() {
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-vx-divider">
             {loading ? (
               <tr>
-                <td colSpan={6} className="text-center py-12 text-zinc-500 font-mono text-xs">
+                <td colSpan={6} className="text-center py-12 text-vx-muted font-mono text-xs">
                   Loading enquiries…
                 </td>
               </tr>
             ) : enquiries.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center py-12 text-zinc-500 font-mono text-xs">
+                <td colSpan={6} className="text-center py-12 text-vx-muted font-mono text-xs">
                   No enquiries found.
                 </td>
               </tr>
@@ -224,34 +225,34 @@ export default function AdminEnquiriesPage() {
               enquiries.map((e) => (
                 <tr
                   key={e.id}
-                  className="border-b border-border-dark/60 hover:bg-charcoal transition-colors"
+                  className="hover:bg-vx-surface-elevated transition-colors"
                 >
                   <td className="px-4 py-3">
-                    <div className="font-medium">{e.name}</div>
-                    <div className="font-mono text-xs text-zinc-400">
+                    <div className="font-medium text-vx-text">{e.name}</div>
+                    <div className="font-mono text-xs text-vx-muted">
                       {e.email} · {e.phone}
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs">
-                    <span className="px-2 py-0.5 bg-charcoal border border-border-dark">
+                  <td className="px-4 py-3 font-mono text-xs text-vx-text">
+                    <span className="px-2 py-0.5 rounded bg-vx-surface-elevated border border-vx-divider">
                       {e.type}
                     </span>
                     {e.estimatedQty && (
-                      <span className="ml-2 text-zinc-400">{e.estimatedQty} pcs</span>
+                      <span className="ml-2 text-vx-muted">{e.estimatedQty} pcs</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-xs text-zinc-300 max-w-xs truncate">
+                  <td className="px-4 py-3 text-xs text-vx-muted max-w-xs truncate">
                     {e.message}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-acid-lime">{e.status}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-zinc-400">
+                  <td className="px-4 py-3 font-mono text-xs font-bold text-vx-heading">{e.status}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-vx-muted">
                     {new Date(e.createdAt).toLocaleDateString("en-IN")}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       onClick={() => openEnquiry(e)}
-                      className="font-mono text-xs text-acid-lime hover:underline"
+                      className="font-mono text-xs text-vx-heading font-bold hover:underline"
                     >
                       Open →
                     </button>

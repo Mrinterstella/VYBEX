@@ -15,6 +15,7 @@ import {
   Printer,
   Settings,
   Shirt,
+  Users,
 } from "lucide-react";
 import type { AdminSessionPayload } from "@/lib/jwt";
 import { AnimatedThemeToggler } from "@/components/ui/AnimatedThemeToggler";
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
   { href: "/admin/orders", label: "Orders", icon: Package },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes },
   { href: "/admin/quotes", label: "Bulk Quotes", icon: Calculator },
+  { href: "/admin/customers", label: "Customers & Reviews", icon: Users },
   { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquare },
   { href: "/admin/products", label: "Products & Sizing", icon: Shirt },
   { href: "/admin/designs", label: "Design Library", icon: ImageIcon },

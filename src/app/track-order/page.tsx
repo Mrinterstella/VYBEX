@@ -54,12 +54,19 @@ export default function TrackOrderPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
       <div>
-        <div className="font-mono text-xs uppercase tracking-[0.2em] text-ash mb-2">Order Status</div>
-        <h1 className="font-display text-4xl font-bold text-obsidian">Track Your Order</h1>
+        <div className="font-mono text-xs uppercase tracking-[0.2em] text-vx-muted mb-2">Order Status</div>
+        <h1 className="font-display text-4xl font-bold text-vx-heading">Track Your Order</h1>
+        <p className="text-sm text-vx-muted mt-2">
+          Signed in? View all linked orders directly in{" "}
+          <a href="/account" className="text-vx-heading font-semibold underline">
+            My Account
+          </a>
+          .
+        </p>
       </div>
 
-      <form onSubmit={handleTrack} className="border border-border-light bg-white p-6 space-y-4">
-        <label className="block text-xs font-mono uppercase tracking-wider text-ash">
+      <form onSubmit={handleTrack} className="border border-vx-divider bg-vx-surface rounded-2xl p-6 space-y-4">
+        <label className="block text-xs font-mono uppercase tracking-wider text-vx-muted">
           VYBEX Order Reference
         </label>
         <input
@@ -67,9 +74,9 @@ export default function TrackOrderPage() {
           value={reference}
           onChange={(e) => setReference(e.target.value.toUpperCase())}
           placeholder="VYBEX-20261130-AB12"
-          className="w-full border border-obsidian bg-bone px-4 py-3 font-mono text-sm tracking-widest focus:outline-none"
+          className="w-full border border-vx-input-border rounded-xl bg-vx-bg text-vx-text px-4 py-3 font-mono text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-vx-accent"
         />
-        <label className="block text-xs font-mono uppercase tracking-wider text-ash">
+        <label className="block text-xs font-mono uppercase tracking-wider text-vx-muted">
           Last 4 digits of your phone number
         </label>
         <input
@@ -79,30 +86,30 @@ export default function TrackOrderPage() {
           value={phoneLast4}
           onChange={(e) => setPhoneLast4(e.target.value.replace(/\D/g, "").slice(0, 4))}
           placeholder="1234"
-          className="w-full border border-obsidian bg-bone px-4 py-3 font-mono text-sm tracking-widest focus:outline-none"
+          className="w-full border border-vx-input-border rounded-xl bg-vx-bg text-vx-text px-4 py-3 font-mono text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-vx-accent"
         />
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-obsidian text-acid-lime font-mono text-xs uppercase tracking-widest hover:bg-charcoal disabled:opacity-60"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-vx-accent text-vx-accent-ink font-mono text-xs font-bold uppercase tracking-widest hover:opacity-95 disabled:opacity-60"
         >
           <PackageSearch className="w-4 h-4" />
           {loading ? "Looking Up..." : "Track Order"}
         </button>
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {error && <p className="text-red-600 dark:text-red-400 text-sm">{error}</p>}
       </form>
 
       {order && (
         <div className="space-y-6 animate-fade-up">
-          <div className="border border-border-light bg-white p-6 space-y-4">
+          <div className="border border-vx-divider bg-vx-surface rounded-2xl p-6 space-y-4">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
-                <div className="font-mono text-xs text-ash uppercase">Order Reference</div>
-                <div className="font-display text-2xl font-bold text-obsidian">{order.reference}</div>
-                <div className="text-sm text-ash mt-1">Hi {order.customerFirstName} · Delivering to {order.destination}</div>
+                <div className="font-mono text-xs text-vx-muted uppercase">Order Reference</div>
+                <div className="font-display text-2xl font-bold text-vx-heading">{order.reference}</div>
+                <div className="text-sm text-vx-muted mt-1">Hi {order.customerFirstName} · Delivering to {order.destination}</div>
               </div>
               {statusMeta && (
-                <div className={`inline-flex items-center px-3 py-1 border font-mono text-xs font-bold uppercase ${statusMeta.badgeClass}`}>
+                <div className="inline-flex items-center px-3 py-1 rounded-full border border-vx-divider bg-vx-surface-elevated text-vx-heading font-mono text-xs font-bold uppercase">
                   {statusMeta.label}
                 </div>
               )}
@@ -114,11 +121,11 @@ export default function TrackOrderPage() {
                 const hMeta = ORDER_STATUS_META[h.status as keyof typeof ORDER_STATUS_META];
                 return (
                   <div key={idx} className="flex items-start gap-3 text-sm">
-                    <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${idx === order.statusHistory.length - 1 ? "bg-acid-lime" : "bg-zinc-300"}`} />
+                    <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${idx === order.statusHistory.length - 1 ? "bg-vx-accent" : "bg-vx-divider"}`} />
                     <div>
-                      <span className="font-semibold text-obsidian">{hMeta?.label ?? h.status}</span>
-                      {h.note && <span className="text-ash"> — {h.note}</span>}
-                      <div className="text-xs text-ash">{new Date(h.createdAt).toLocaleString("en-IN")}</div>
+                      <span className="font-semibold text-vx-text">{hMeta?.label ?? h.status}</span>
+                      {h.note && <span className="text-vx-muted"> — {h.note}</span>}
+                      <div className="text-xs text-vx-muted">{new Date(h.createdAt).toLocaleString("en-IN")}</div>
                     </div>
                   </div>
                 );
@@ -126,34 +133,35 @@ export default function TrackOrderPage() {
             </div>
 
             {statusMeta && (
-              <p className="text-sm text-ash border-t border-border-light pt-4">{statusMeta.description}</p>
+              <p className="text-sm text-vx-muted border-t border-vx-divider pt-4">{statusMeta.description}</p>
             )}
           </div>
 
           {/* Items */}
-          <div className="border border-border-light bg-white">
-            <div className="p-4 border-b border-border-light font-mono text-xs uppercase tracking-wider text-ash">
+          <div className="border border-vx-divider bg-vx-surface rounded-2xl overflow-hidden">
+            <div className="p-4 border-b border-vx-divider font-mono text-xs uppercase tracking-wider text-vx-muted">
               Order Items
             </div>
-            <div className="divide-y divide-border-light">
+            <div className="divide-y divide-vx-divider">
               {order.items.map((item) => (
                 <div key={item.id} className="p-4 flex items-start justify-between gap-4 text-sm">
                   <div>
-                    <div className="font-semibold text-obsidian">{item.productName}</div>
-                    <div className="text-xs text-ash font-mono">{item.colorName} · {item.fitName} · Size {item.sizeCode}</div>
-                    <div className="text-xs text-ash mt-1">
-                      {item.hasCustomFront && <span className="bg-obsidian text-acid-lime px-1.5 py-0.5 mr-1">FRONT PRINT</span>}
-                      {item.hasCustomBack && <span className="bg-obsidian text-acid-lime px-1.5 py-0.5">BACK PRINT</span>}
+                    <div className="font-semibold text-vx-text">{item.productName}</div>
+                    <div className="text-xs text-vx-muted font-mono">{item.colorName} · {item.fitName} · Size {item.sizeCode}</div>
+                    <div className="text-xs mt-1 flex flex-wrap gap-1">
+                      {item.hasCustomFront && <span className="bg-vx-accent text-vx-accent-ink px-1.5 py-0.5 rounded font-mono text-[10px]">FRONT PRINT</span>}
+                      {item.hasCustomBack && <span className="bg-vx-accent text-vx-accent-ink px-1.5 py-0.5 rounded font-mono text-[10px]">BACK PRINT</span>}
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-xs font-mono text-ash">×{item.quantity}</div>
+                    <div className="text-xs font-mono text-vx-muted">×{item.quantity}</div>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="p-4 border-t border-border-light bg-bone text-xs font-mono text-ash">
-              Final pricing confirmed via WhatsApp.
+            <div className="p-4 border-t border-vx-divider bg-vx-surface-elevated text-xs font-mono text-vx-muted flex flex-wrap items-center justify-between gap-2">
+              <span>Final pricing confirmed via WhatsApp.</span>
+              <a href="/support" className="text-vx-heading font-bold hover:underline">Need help with this order? →</a>
             </div>
           </div>
 
@@ -162,7 +170,7 @@ export default function TrackOrderPage() {
               href={order.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white font-mono text-xs uppercase tracking-widest hover:bg-emerald-700 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-700 text-white font-mono text-xs font-bold uppercase tracking-widest hover:bg-emerald-800 transition-colors"
             >
               Open WhatsApp Thread →
             </a>

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Heart } from "lucide-react";
+import { Heart, User } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { CartBagDrawer } from "@/components/CartBagDrawer";
 import { usePutInBag } from "@/components/cart/PutInBagProvider";
@@ -191,6 +191,19 @@ export function Navbar() {
                   {likedCount}
                 </span>
               )}
+            </Link>
+
+            <Link
+              href="/account"
+              aria-label="My Account"
+              title="My Account"
+              className={`no-pill relative inline-flex h-10 w-10 items-center justify-center rounded-full border transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00] ${
+                pathname === "/account"
+                  ? "border-white/35 bg-[#2a2a2e] text-[#C8FF00]"
+                  : "border-white/15 bg-[#1c1c1e] text-[#f5f5f5] hover:border-white/40"
+              }`}
+            >
+              <User className="w-4 h-4" />
             </Link>
 
             {/* Bag Button (last on the right) */}

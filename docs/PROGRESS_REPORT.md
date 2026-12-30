@@ -196,3 +196,38 @@
 - **Remaining environment limitations:** Container has no `.env`, no live SQLite `prisma/dev.db`/seeded admin accounts, no Playwright Chromium binary, and no `.git`/`gh` credentials for autonomous push. Authenticated browser testing and GitHub sync await user workspace session/sync.
 - **Next concrete task:** **Phase 09 — Customer Retention & Support**.
 
+## Phase 09 — Customer Retention & Support (2026-12-30)
+
+### Verified Phase 07 & Phase 08 Remote Checkpoint
+- Confirmed `Mrinterstella/VYBEX` (`main`) HEAD SHA before Phase 09 implementation: `98657d020c6ef89a341c148bc1959fb719f7c8a6` (`2026-12-30T10:19:15Z`, `feat(inventory): implement Phase 07 inventory & stock management center`), with all Phase 07 and Phase 08 files present (`200`).
+
+### Implemented (Zero Breaking Schema Changes)
+- **Domain Engine & Store:**
+  - `src/lib/customer-experience.ts` — pure domain logic for member profile sanitization, circular monogram initials (`getMemberInitials`), safe raster-only avatar validation (`sanitizeAvatarUrl` blocking `javascript:`, `http:`, SVG/HTML data URIs), opt-in creator attribution (`buildPublicCreatorBadge` with zero email/phone PII), strict verified-purchase qualification (`isOrderEligibleForVerifiedPurchase` excluding `UNPAID`, `PENDING_CONFIRMATION`, and `CANCELLED` orders), accurate `computeRatingSummary` (no fake ratings or counts), sorting/filtering, and `VBS-YYYYMMDD-XXXX` support ticket codes.
+  - `src/lib/customer-experience-store.ts` — mutex-serialized (`withCxLock`) server persistence built on existing `Customer`, `Order`, `SavedDesign`, `CustomerEnquiry`, and `AuditLog` models: profile & communication-preference overlays, one-review-per-`(customerId, productId)` uniqueness, server-side ownership checks on edits, helpful vote toggling (self-vote blocked), auto-flagging at 3 reports, admin moderation & report clearing, support ticket metadata/studio reply updates, and returning-customer retention metrics (strictly derived from real non-cancelled order records — zero fake loyalty points).
+  - `src/lib/validators.ts` — added Zod schemas for profile updates, review create/update/report, admin review moderation, support requests, and admin support updates.
+- **API Routes (customer-scoped ownership & server-side admin RBAC):**
+  - `GET/PATCH /api/customer/profile` — authenticated customer profile & avatar editing scoped strictly to `session.sub`.
+  - `GET /api/customer/dashboard` — authenticated member overview, genuine order history linked by customer email, saved designs, authored reviews, and support tickets.
+  - `GET/POST/PATCH /api/products/[slug]/reviews` — public published reviews & verified rating summary; authenticated single-review create/edit with server-side verified-purchase check.
+  - `POST /api/reviews/[reviewId]/report` & `POST /api/reviews/[reviewId]/helpful` — rate-limited reporting and authenticated idempotent helpful toggle.
+  - `GET/POST /api/support` — customer-scoped support ticket history and rate-limited ticket submission with honest delivery notice (never claims automatic email/WhatsApp delivery).
+  - `GET /api/admin/customers`, `GET/PATCH /api/admin/reviews`, `GET/PATCH /api/admin/support` — guarded by `requireAdminSession(["SUPER_ADMIN", "ADMIN"])`.
+- **Redesigned Storefront & Admin UI (Pistachio & Plum / Champagne Noir `vx-*` tokens, Lucide icons):**
+  - `src/components/customer/MemberAvatar.tsx` — reusable circular member/creator avatar with safe fallback to genuine monogram initials.
+  - `src/components/account/CustomerAccountClient.tsx` & `src/app/account/page.tsx` — full member workspace (Sign In / Create Account reusing existing `/api/customer/auth/*`, Overview with returning-member recognition, Order History & Tracking with stock-safe Reorder links, Saved Designs, My Reviews, Support Tickets, Profile & Avatar upload, opt-in Creator Attribution controls, and Communication Preferences).
+  - `src/components/reviews/ProductReviewsSection.tsx` integrated into `src/app/products/[slug]/page.tsx` (includes `AggregateRating` JSON-LD **only** when real published reviews exist).
+  - `src/app/share/[token]/page.tsx` & `src/components/share/SharedPreviewClient.tsx` — opt-in genuine **Creator Attribution** card with circular `<MemberAvatar />` (zero private email/phone exposure).
+  - `src/components/support/SupportCentreClient.tsx` & `src/app/support/page.tsx` — searchable Support Centre with FAQ accordion, quick-help cards, support ticket form, honest delivery notice, WhatsApp link only when configured, and signed-in history.
+  - Upgraded `/src/app/faq/page.tsx`, `/src/app/contact/page.tsx`, and `/src/app/track-order/page.tsx` to semantic `vx-*` light/dark tokens with cross-links to `/support` and `/account`.
+  - Updated `src/components/Navbar.tsx` (added circular Account icon link to `/account` — no Sign Up button added) and `src/components/Footer.tsx` (added `My Account` and `Support Centre`).
+  - `src/app/admin/customers/page.tsx` — 3-tab admin centre (`Customers`, `Review Moderation`, `Support Requests`) with search, filters, pagination, moderation modal, and customer-visible studio update note.
+  - Migrated `src/app/admin/enquiries/page.tsx` to semantic `vx-*` tokens and added `Customers & Reviews` (`/admin/customers`) to `src/app/admin/AdminChrome.tsx`.
+- **Verification (2026-12-30):**
+  - `bun run typecheck`: **PASSED** (`EXIT_CODE=0`).
+  - `NODE_ENV=test bun run test`: **PASSED** (`EXIT_CODE=0`, **12/12** test files, **86/86** tests including 6 new unit & integration tests in `tests/unit/phase09-customer-retention.test.ts`).
+  - `bun run lint`: **PASSED** (`EXIT_CODE=0`, zero warnings/errors; Next.js 16 `next lint` deprecation notice).
+  - Live HTTP/RBAC checks on `http://127.0.0.1:3000`: `/account` (`200`), `/support` (`200`), `/faq` (`200`), `/contact` (`200`), `/track-order` (`200`), `/admin/customers` (`307`), `/api/customer/profile` (`401`), `/api/customer/dashboard` (`401`), `/api/support` (`401`), `/api/admin/customers` (`401`), `/api/admin/reviews` (`401`), `/api/admin/support` (`401`), `POST /api/products/vybex-core-tee/reviews` unauth (`401`), and `POST /api/support` (`201` returning `VBS-20261230-480C` with honest delivery notice).
+- **Remaining environment limitations:** Container has no `.env`, no live SQLite `prisma/dev.db`/seeded accounts, no Playwright Chromium binary, and no `.git`/`gh` credentials for autonomous push. Authenticated browser verification and GitHub sync of Phase 09 await user workspace session/sync.
+- **Next concrete task:** **Phase 10 — VYBEX Admin-Only AI Agent**.
+
