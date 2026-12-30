@@ -35,8 +35,11 @@ jobs:
         with:
           bun-version: "1.4.5"
 
-      - name: Install dependencies (frozen lockfile)
-        run: bun install --frozen-lockfile
+      # AI Studio GitHub sync does not push bun.lock, leaving remote bun.lock stale (15.1.6).
+      # package-lock.json is committed, matches package.json (Next 15.5.31 / React 19.3.1),
+      # and provides a strict reproducible install via npm ci.
+      - name: Install dependencies (reproducible npm ci)
+        run: npm ci
 
       - name: Generate Prisma client
         run: bun run db:generate

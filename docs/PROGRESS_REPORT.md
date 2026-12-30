@@ -102,7 +102,12 @@
   - `NODE_ENV=test bun run test`: **PASSED** (`EXIT_CODE=0`, 8/8 files, 55/55 tests, `2.57s`).
   - `bun run lint`: **PASSED** (`EXIT_CODE=0`, `✔ No ESLint warnings or errors`; Next.js 16 `next lint` deprecation warning).
   - `env NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 next build /tmp/vybex-isolated-build`: **PASSED (`EXIT_CODE=0` in `75s`)** — compiled in `39.7s`, generated all **62/62** static pages including `○ /shipping-policy` and `○ /_not-found` with zero errors.
-- **GitHub Actions CI status:** Workflow file created locally; **not yet pushed or executed on GitHub Actions** because this container has no `.git` repository, `gh` CLI, or GitHub push credentials. Push `.github/workflows/production-build.yml`, `bun.lock`, and `docs/PROGRESS_REPORT.md` via the connected GitHub integration to trigger the first hosted CI run.
+- **Hosted GitHub Actions Run #1 (commit `95c68f1600d1a785e92019755dc9f3c021700063`):** **FAILED** — [`52724837899`](https://github.com/Mrinterstella/VYBEX/actions/runs/52724837899)
+  - `#1 Set up job`, `#2 Checkout repository`, `#3 Set up Node.js`, `#4 Set up Bun`: **success**
+  - `#5 Install dependencies (frozen lockfile)`: **failure** — AI Studio synced `.github/workflows/production-build.yml` and `docs/PROGRESS_REPORT.md` but did **not** push `bun.lock` (remote stayed at `144,956` bytes pinning `eslint-config-next: 15.1.6` vs. `package.json` `^15.5.7`).
+  - `#6`–`#11`: **skipped**; `#12 Upload production build log`: **success** (`if: always()`).
+- **CI fix applied (pending next GitHub sync & run):** Switched `.github/workflows/production-build.yml` install step to strict reproducible `npm ci` against the committed `package-lock.json` (`324,910` bytes). Verified `npm ci --dry-run` succeeds (`added 620 packages in 1s`) with identical resolved versions (`next 15.5.31`, `react 19.3.1`, `react-dom 19.3.1`, `typescript 6.0.3`, `eslint-config-next 15.5.31`, `prisma 6.19.3`, `@prisma/client 6.19.3`, `vitest 3.2.7`).
+- **Next step:** Sync `.github/workflows/production-build.yml` and `docs/PROGRESS_REPORT.md` to `main` via GitHub panel and verify the new hosted Actions run completes with all steps green (`EXIT_CODE=0`).
 
 ### Verified Environment Limitations
 - Container has `NODE_ENV=development` by default, no `.env`, no live SQLite `prisma/dev.db` (falls back to seeded in-memory mock DB with empty `adminUser`/`customer` tables), no `.git` repository/`gh` CLI/credentials for autonomous push or workflow dispatch, and no Chromium browser binary installed in `~/.cache/ms-playwright`.
