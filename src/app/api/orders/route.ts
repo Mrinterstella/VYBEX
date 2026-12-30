@@ -19,6 +19,7 @@ import { evaluateSideQuality } from "@/lib/dtf";
 import { savePreviewDataUrl } from "@/lib/storage";
 import { checkRateLimit, getClientIp, handleApiError, jsonError, jsonOk } from "@/lib/http";
 import { logEvent } from "@/lib/logger";
+import { recordOrderInventoryDeductionLog } from "@/lib/inventory-store";
 import type { TShirtCustomConfig } from "@/lib/types";
 
 function generateOrderReference(): string {
@@ -304,6 +305,12 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      const deductedVariants: Array<{
+        variantId: string;
+        quantity: number;
+        afterStockQty: number;
+      }> = [];
+
       for (const [variantId, info] of qtyByVariant) {
         const variant = await tx.productVariant.findUnique({
           where: { id: variantId },
@@ -321,6 +328,11 @@ export async function POST(req: NextRequest) {
             stockQty: { decrement: info.qty },
             ...(remaining <= 0 ? { inStock: false } : {}),
           },
+        });
+        deductedVariants.push({
+          variantId,
+          quantity: info.qty,
+          afterStockQty: remaining,
         });
       }
 
@@ -403,23 +415,30 @@ export async function POST(req: NextRequest) {
       }
 
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
-      return order;
+      return { order, deductedVariants };
+    });
+
+    await recordOrderInventoryDeductionLog({
+      orderId: createdOrder.order.id,
+      orderReference: createdOrder.order.reference,
+      entries: createdOrder.deductedVariants,
+      actorEmail: parsed.customerEmail || "customer",
     });
 
     logEvent("info", "order_enquiry_created", {
-      orderId: createdOrder.id,
-      reference: createdOrder.reference,
+      orderId: createdOrder.order.id,
+      reference: createdOrder.order.reference,
       itemCount: preparedItems.length,
     });
 
     return jsonOk(
       {
-        reference: createdOrder.reference,
-        status: createdOrder.status,
-        subtotalMinor: createdOrder.subtotalMinor,
-        shippingMinor: createdOrder.shippingMinor,
-        totalMinor: createdOrder.totalMinor,
-        currencyCode: createdOrder.currencyCode,
+        reference: createdOrder.order.reference,
+        status: createdOrder.order.status,
+        subtotalMinor: createdOrder.order.subtotalMinor,
+        shippingMinor: createdOrder.order.shippingMinor,
+        totalMinor: createdOrder.order.totalMinor,
+        currencyCode: createdOrder.order.currencyCode,
         currencySymbol: business?.currencySymbol ?? "₹",
         whatsappUrl: wa.whatsappUrl,
         whatsappSummary: wa.summaryText,

@@ -138,3 +138,61 @@
   - `bun run lint`: **PASSED** (`EXIT_CODE=0`, zero warnings/errors).
   - Live HTTP/RBAC checks on `http://127.0.0.1:3000`: `GET /bulk-orders` (`200`), `GET /api/bulk-quotes/config` (`200`, `whatsappConfigured` present, no raw `whatsappNumber`, `rollWidthConfigured` present), `POST /api/bulk-quotes/calculate` (9 shirts → `valid: false`; 10 mixed → `valid: true`, `5%` discount), `POST /api/bulk-quotes/submit` (9 shirts → `400`; 10 mixed → `201` with `VBQ-*`), `GET /admin/quotes` (`307`), `GET /api/admin/quotes` (`401`), `PATCH /api/admin/quotes` (`401`).
 - **Next concrete task:** **Phase 07 — Inventory & Stock Management**.
+
+## Phase 07 — Complete Inventory & Stock Management Centre (2026-12-30)
+
+### Implemented (Zero Breaking Schema Changes)
+- **Inventory Engine & Concurrency-Safe Store:**
+  - `src/lib/inventory.ts` — pure lifecycle engine covering `FINISHED_PRODUCT`, `BLANK_GARMENT`, `PRODUCTION_MATERIAL`, and `PACKAGING`, atomic state transitions for all 14 movement types (`INITIAL_STOCK`, `STOCK_RECEIVED`, `STOCK_ADD`, `STOCK_DEDUCT`, `MANUAL_ADJUST`, `RESERVE`, `RELEASE`, `ORDER_RESERVE`, `ORDER_CANCEL_RELEASE`, `PRODUCTION_ALLOCATE`, `PRODUCTION_CONSUME`, `DAMAGED`, `RETURNED`, `RECONCILE`), negative-stock & overflow protection, overview metrics with verified-only cost valuation, threshold-based reorder suggestions (no fake forecasting), `PO-YYYYMMDD-XXXX` references, and formula-injection-safe CSV exporters.
+  - `src/lib/inventory-store.ts` — async-mutex (`withInventoryLock`) serialized store synchronized directly with real `ProductVariant.stockQty` / `inStock` (single source of truth for storefront/cart/orders), plus `AuditLog`-backed metadata overlays, custom material SKUs, studio material templates (registered at `0` qty, zero fabricated stock counts), suppliers, purchase orders with partial receiving & damaged-on-arrival tracking, idempotent movement ledger (`idempotencyKey`), and bulk quote availability checker (`public` vs `admin` privacy split).
+  - `src/lib/validators.ts` — appended Zod schemas for inventory items, metadata, bulk threshold updates, movements, suppliers, purchase orders, receiving receipts, and bulk availability checks.
+- **API Routes (all admin routes server-side role-guarded):**
+  - `GET/POST/PATCH /api/admin/inventory` — paginated/searchable/filterable catalogue, overview metrics, reorder suggestions, CSV export, item upsert / template loader, metadata & bulk reorder updates.
+  - `GET/POST /api/admin/inventory/movements` — immutable movement ledger + CSV export and atomic idempotent stock movement endpoint (`PRODUCTION_MANAGER` scoped strictly to production allocation, consumption, damaged, and receiving).
+  - `GET/POST/PATCH /api/admin/inventory/purchases` — supplier directory, PO creation, and full/partial delivery receiving with damaged counts.
+  - `GET /api/admin/inventory/[itemId]` — full item stock profile, linked supplier, related POs, and movement history.
+  - `POST /api/bulk-quotes/availability` — public rate-limited bulk stock readiness check enforcing `CUSTOM_BULK_MIN_SHIRTS = 10` mixed across colours/fits/sizes while stripping exact warehouse counts and costs.
+- **Cross-Module Integrations:**
+  - `src/app/api/orders/route.ts` — logs idempotent `ORDER_RESERVE` movements per ordered variant inside order submission workflow.
+  - `src/app/api/admin/orders/[id]/route.ts` — automatically restocks cancelled order variants once via idempotent `ORDER_CANCEL_RELEASE` (prevents double-restocking on repeated transitions).
+  - `src/app/api/admin/quotes/route.ts` & `src/app/admin/quotes/page.tsx` — attaches live admin stock readiness summary per bulk quote.
+  - `src/components/bulk/BulkQuoteCalculator.tsx` — adds non-reserving live "Check Availability" action and clear notice that quotes do not reserve stock until WhatsApp confirmation.
+  - `src/app/admin/production/[orderId]/page.tsx` — links production batch workflow directly to `/admin/inventory` while preserving operator assignments.
+  - `src/app/admin/AdminChrome.tsx` — adds `Inventory` link (`/admin/inventory`).
+- **Redesigned Inventory Management Centre UI (Pistachio & Plum / Champagne Noir `vx-*` tokens):**
+  - `src/app/admin/inventory/page.tsx` — responsive 5-tab workspace (`Overview`, `Catalogue`, `Movements`, `Receiving & Suppliers`, `Alerts & Reports`) with search, filters, sorting, pagination, bulk selection, CSV downloads via authenticated fetch helper, reorder suggestions, and verified-only valuation.
+  - `src/components/admin/inventory/InventoryModals.tsx` — keyboard-accessible modals and item detail drawer with live before/after movement projections.
+- **Verification (2026-12-30):**
+  - `bun run typecheck`: **PASSED** (`EXIT_CODE=0`).
+  - `NODE_ENV=test bun run test`: **PASSED** (`EXIT_CODE=0`, 10/10 test files, **74/74** tests including `tests/unit/phase07-inventory.test.ts` covering lifecycle rules, concurrency race serialization, idempotency, partial PO receiving, cancellation restock, CSV formula neutralization, and public availability privacy).
+  - `bun run lint`: **PASSED** (`EXIT_CODE=0`, zero warnings/errors).
+  - Live HTTP/RBAC checks on `http://127.0.0.1:3000`: `GET /admin/inventory` (`307`), all 9 `/api/admin/inventory*` methods (`401`), `POST /api/bulk-quotes/availability` (9 shirts → `meetsMinimum: false`; 10 mixed → `overallStatus: READY`, zero `availableQty` leak).
+- **Remaining environment limitations:** Container has no live SQLite DB/seeded admin accounts or `.git`/`gh` credentials for autonomous push; authenticated browser testing and GitHub sync await user workspace session/sync.
+- **Next concrete task:** **Phase 08 — Business Intelligence Centre**.
+
+## Phase 08 — Business Intelligence Centre (2026-12-30)
+
+### Implemented (Zero Breaking Schema Changes)
+- **Analytics Engine & Store:**
+  - `src/lib/analytics.ts` — pure BI aggregation engine supporting `7d`, `30d`, `90d`, `365d`, `all`, and `custom` date ranges with `day`/`week`/`month`/`year` granularities, matching prior comparison spans, and zero `NaN`/`Infinity` results on empty datasets.
+  - Strict financial separation aligned with the manual WhatsApp payment workflow (`paymentGatewayEnabled = false`): `confirmedPaidRevenueMinor` counts **only** non-cancelled orders marked `PAID`; `pendingConfirmationMinor`, `outstandingUnpaidMinor`, `cancelledOrderValueMinor`, and `grossOrderValueMinor` are reported separately; `averageOrderValueMinor` is `null` when zero active orders exist; period deltas are `null` when prior baseline is `0`.
+  - Server-side anonymized buyer deduplication (`uniqueBuyers`, `newBuyers`, `returningBuyers`, `repeatOrderRatePct`) with zero raw customer emails, names, or phone numbers exposed in BI JSON or CSV exports.
+  - Genuine product/variant ranking (`popularityScore = unitsSold * 3 + savedDesignCount`; `averageRating: null`, `reviewCount: 0`, `ratingVerified: false` — customer ratings/reviews remain pending Phase 09 with zero fabricated figures).
+  - Integrated Phase 06 bulk quote tier breakdowns & progress rate, Phase 05 production stage/method/delay/QC metrics, and Phase 07 inventory overview + period movement totals.
+  - Formula-injection-neutralized CSV exporters: `biOrdersSummaryToCsv`, `biProductsToCsv`, `biFinancialToCsv`, and `biBulkQuotesToCsv`.
+  - `src/lib/analytics-store.ts` — server-side loader pulling Prisma data alongside `getOrderProductionMetaMap`, `getProductionStageConfigs`, `BULK_QUOTE_SUBMITTED_AUDIT_ACTION`, `getInventoryDashboardSnapshot`, and `listStockMovements`.
+- **API Routes & Legacy Hardening:**
+  - `GET /api/admin/analytics` — role-guarded (`SUPER_ADMIN`, `ADMIN`, `PRODUCTION_MANAGER`) endpoint supporting `range`, `from`, `to`, `granularity`, `search`, and `export=orders|products|financial|quotes` (`text/csv`, `Cache-Control: no-store`).
+  - `src/app/api/admin/reports/route.ts` — fixed legacy revenue calculation to exclude `CANCELLED` orders, added `confirmedPaidRevenueMinor`, and stripped raw `customerName`/`customerPhone` from its CSV export.
+- **Redesigned BI Centre UI (Pistachio & Plum / Champagne Noir `vx-*` tokens):**
+  - `src/components/admin/analytics/BiCharts.tsx` — accessible, theme-aware vector `RevenueTrendChart` (hover/focus tooltips) and `HorizontalDistribution` bars.
+  - `src/app/admin/reports/page.tsx` — replaced legacy dark-only page with a 6-tab **Business Intelligence Centre** (`overview`, `financial`, `products`, `customers`, `operations`, `exports`) featuring date range presets, granularity selector, custom dates, search, delta badges, authenticated blob CSV downloads, empty states, and a Metric Definitions Dictionary.
+  - `src/app/admin/AdminChrome.tsx` — updated sidebar label `"Reports"` → `"Business Intel"` (preserving `/admin/reports`).
+- **Verification (2026-12-30):**
+  - `bun run typecheck`: **PASSED** (`EXIT_CODE=0`).
+  - `NODE_ENV=test bun run test`: **PASSED** (`EXIT_CODE=0`, **11/11** test files, **80/80** tests including 6 new tests in `tests/unit/phase08-analytics.test.ts`).
+  - `bun run lint`: **PASSED** (`EXIT_CODE=0`, zero warnings/errors; Next.js 16 `next lint` deprecation notice).
+  - Live HTTP/RBAC checks on `http://127.0.0.1:3000`: `GET /admin/reports` (`307`), `GET /api/admin/analytics` (`401`), `GET /api/admin/analytics?export=orders` (`401`), `GET /api/admin/reports` (`401`).
+- **Remaining environment limitations:** Container has no `.env`, no live SQLite `prisma/dev.db`/seeded admin accounts, no Playwright Chromium binary, and no `.git`/`gh` credentials for autonomous push. Authenticated browser testing and GitHub sync await user workspace session/sync.
+- **Next concrete task:** **Phase 09 — Customer Retention & Support**.
+

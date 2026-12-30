@@ -26,6 +26,18 @@ interface AdminQuoteRow {
   message: string;
   createdAt: string;
   breakdown: BulkQuoteBreakdown | null;
+  availability?: {
+    overallStatus: string;
+    note: string;
+    lines: Array<{
+      color: string;
+      fit: string;
+      size: string;
+      requestedQty: number;
+      status: string;
+      availableQty?: number;
+    }>;
+  } | null;
 }
 
 interface PricingSummary {
@@ -404,6 +416,7 @@ export default function AdminQuotesPage() {
                   <th className="px-3 py-2.5">Customer</th>
                   <th className="px-3 py-2.5">Qty</th>
                   <th className="px-3 py-2.5">Est. Total</th>
+                  <th className="px-3 py-2.5">Stock</th>
                   <th className="px-3 py-2.5">Status</th>
                   <th className="px-3 py-2.5">Created</th>
                   <th className="px-3 py-2.5 text-right">Action</th>
@@ -426,6 +439,11 @@ export default function AdminQuotesPage() {
                     </td>
                     <td className="px-3 py-3 font-mono text-vx-heading">
                       {q.breakdown ? money(q.breakdown.estimatedTotalMinor) : "Manual"}
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="px-2 py-0.5 border border-vx-input-border bg-vx-surface-elevated font-mono text-[10px] uppercase text-vx-muted">
+                        {q.availability?.overallStatus ?? "UNCHECKED"}
+                      </span>
                     </td>
                     <td className="px-3 py-3">
                       <span className="px-2 py-0.5 border border-vx-input-border bg-vx-surface-elevated font-mono text-[10px] uppercase text-vx-heading">

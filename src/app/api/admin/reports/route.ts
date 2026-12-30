@@ -31,8 +31,6 @@ export async function GET(req: NextRequest) {
       const headers = [
         "Reference",
         "Date",
-        "Customer",
-        "Phone",
         "City",
         "Status",
         "PaymentStatus",
@@ -44,8 +42,6 @@ export async function GET(req: NextRequest) {
         [
           o.reference,
           o.createdAt.toISOString(),
-          o.customerName,
-          o.customerPhone,
           o.city,
           o.status,
           o.paymentStatus,
@@ -71,6 +67,7 @@ export async function GET(req: NextRequest) {
     for (const s of ORDER_STATUSES) statusCounts[s] = 0;
 
     let totalRevenueMinor = 0;
+    let confirmedPaidRevenueMinor = 0;
     let totalUnits = 0;
     const byColor: Record<string, number> = {};
     const byFit: Record<string, number> = {};
@@ -78,7 +75,11 @@ export async function GET(req: NextRequest) {
 
     for (const order of orders) {
       statusCounts[order.status] = (statusCounts[order.status] ?? 0) + 1;
+      if (order.status === "CANCELLED") continue;
       totalRevenueMinor += order.totalMinor;
+      if (order.paymentStatus === "PAID") {
+        confirmedPaidRevenueMinor += order.totalMinor;
+      }
       for (const item of order.items) {
         totalUnits += item.quantity;
         byColor[item.colorName] = (byColor[item.colorName] ?? 0) + item.quantity;
@@ -101,6 +102,7 @@ export async function GET(req: NextRequest) {
         totalOrders: orders.length,
         totalUnits,
         totalRevenueMinor,
+        confirmedPaidRevenueMinor,
         estimatedProductionCostMinor,
         estimatedGrossMarginMinor: totalRevenueMinor - estimatedProductionCostMinor,
         totalEnquiries: enquiries.length,

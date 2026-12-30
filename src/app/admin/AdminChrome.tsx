@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  Boxes,
   Calculator,
   ExternalLink,
   Image as ImageIcon,
@@ -20,12 +21,13 @@ import { AnimatedThemeToggler } from "@/components/ui/AnimatedThemeToggler";
 
 const NAV_ITEMS = [
   { href: "/admin/orders", label: "Orders", icon: Package },
+  { href: "/admin/inventory", label: "Inventory", icon: Boxes },
   { href: "/admin/quotes", label: "Bulk Quotes", icon: Calculator },
   { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquare },
   { href: "/admin/products", label: "Products & Sizing", icon: Shirt },
   { href: "/admin/designs", label: "Design Library", icon: ImageIcon },
   { href: "/admin/production", label: "DTF Production", icon: Printer },
-  { href: "/admin/reports", label: "Reports", icon: BarChart3 },
+  { href: "/admin/reports", label: "Business Intel", icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

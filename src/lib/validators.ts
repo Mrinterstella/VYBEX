@@ -307,3 +307,119 @@ export const adminBulkQuoteTiersPatchSchema = z.object({
   tiers: z.array(adminBulkQuoteTierSchema).min(1).max(10),
 });
 
+export const inventoryItemUpsertSchema = z.object({
+  id: z.string().min(1).max(80).optional(),
+  sku: z
+    .string()
+    .trim()
+    .min(2)
+    .max(60)
+    .regex(/^[A-Za-z0-9_-]+$/, "SKU may only contain letters, numbers, dashes, and underscores."),
+  name: z.string().trim().min(2).max(140),
+  category: z.enum(["BLANK_GARMENT", "PRODUCTION_MATERIAL", "PACKAGING"]),
+  colorCode: z.string().trim().max(30).nullable().optional(),
+  colorName: z.string().trim().max(40).nullable().optional(),
+  fitCode: z.string().trim().max(30).nullable().optional(),
+  fitName: z.string().trim().max(40).nullable().optional(),
+  sizeCode: z.string().trim().max(16).nullable().optional(),
+  unit: z.enum(["pcs", "meters", "ml", "kg", "rolls", "sheets", "packs"]).default("pcs"),
+  initialQty: z.number().min(0).max(1000000).optional(),
+  reorderThreshold: z.number().min(0).max(1000000).default(15),
+  reorderQty: z.number().min(1).max(1000000).default(50),
+  unitCostMinor: z.number().int().min(0).max(100000000).nullable().optional().default(null),
+  supplierId: z.string().min(1).nullable().optional().default(null),
+  location: z.string().trim().max(100).optional().default("Studio Storage"),
+  notes: z.string().trim().max(1000).optional().default(""),
+  active: z.boolean().optional(),
+});
+
+export const inventoryMetaUpdateSchema = z.object({
+  itemId: z.string().min(1),
+  reorderThreshold: z.number().min(0).max(1000000).optional(),
+  reorderQty: z.number().min(1).max(1000000).optional(),
+  unitCostMinor: z.number().int().min(0).max(100000000).nullable().optional(),
+  supplierId: z.string().min(1).nullable().optional(),
+  location: z.string().trim().max(100).optional(),
+  notes: z.string().trim().max(1000).optional(),
+  active: z.boolean().optional(),
+});
+
+export const inventoryBulkMetaSchema = z.object({
+  itemIds: z.array(z.string().min(1)).min(1).max(100),
+  reorderThreshold: z.number().min(0).max(1000000).optional(),
+  location: z.string().trim().max(100).optional(),
+  active: z.boolean().optional(),
+});
+
+export const inventoryMovementSchema = z.object({
+  itemId: z.string().min(1),
+  type: z.enum([
+    "INITIAL_STOCK",
+    "STOCK_RECEIVED",
+    "STOCK_ADD",
+    "STOCK_DEDUCT",
+    "MANUAL_ADJUST",
+    "RESERVE",
+    "RELEASE",
+    "ORDER_RESERVE",
+    "ORDER_CANCEL_RELEASE",
+    "PRODUCTION_ALLOCATE",
+    "PRODUCTION_CONSUME",
+    "DAMAGED",
+    "RETURNED",
+    "RECONCILE",
+  ]),
+  quantity: z.number().finite().min(-1000000).max(1000000),
+  reason: z.string().trim().min(2).max(400),
+  referenceType: z.string().trim().max(40).nullable().optional(),
+  referenceId: z.string().trim().max(80).nullable().optional(),
+  idempotencyKey: z.string().trim().max(120).nullable().optional(),
+});
+
+export const inventorySupplierSchema = z.object({
+  id: z.string().min(1).max(80).optional(),
+  name: z.string().trim().min(2).max(120),
+  contactPerson: z.string().trim().max(120).optional().default(""),
+  phone: z.string().trim().max(40).optional().default(""),
+  email: z.string().trim().email().or(z.literal("")).optional().default(""),
+  leadTimeDays: z.number().int().min(0).max(365).nullable().optional().default(null),
+  notes: z.string().trim().max(800).optional().default(""),
+  active: z.boolean().optional(),
+});
+
+export const inventoryPurchaseCreateSchema = z.object({
+  supplierId: z.string().min(1).nullable().optional().default(null),
+  expectedDate: z.string().max(40).nullable().optional().default(null),
+  notes: z.string().trim().max(800).optional().default(""),
+  lines: z
+    .array(
+      z.object({
+        itemId: z.string().min(1),
+        expectedQty: z.number().positive().max(1000000),
+        unitCostMinor: z.number().int().min(0).max(100000000).nullable().optional().default(null),
+      })
+    )
+    .min(1)
+    .max(50),
+});
+
+export const inventoryPurchaseReceiveSchema = z.object({
+  purchaseOrderId: z.string().min(1),
+  notes: z.string().trim().max(800).optional().default(""),
+  receipts: z
+    .array(
+      z.object({
+        itemId: z.string().min(1),
+        receivedQty: z.number().min(0).max(1000000),
+        damagedQty: z.number().min(0).max(1000000).optional().default(0),
+        unitCostMinor: z.number().int().min(0).max(100000000).nullable().optional(),
+      })
+    )
+    .min(1)
+    .max(50),
+});
+
+export const inventoryAvailabilityCheckSchema = z.object({
+  lines: z.array(bulkQuoteLineSchema).max(40),
+});
+

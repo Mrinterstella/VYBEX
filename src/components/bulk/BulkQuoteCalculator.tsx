@@ -149,6 +149,18 @@ export function BulkQuoteCalculator() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<SubmissionSuccess | null>(null);
   const [copied, setCopied] = useState(false);
+  const [availability, setAvailability] = useState<{
+    overallStatus: string;
+    note: string;
+    lines: Array<{
+      color: string;
+      fit: string;
+      size: string;
+      requestedQty: number;
+      status: string;
+    }>;
+  } | null>(null);
+  const [checkingStock, setCheckingStock] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -247,6 +259,30 @@ export function BulkQuoteCalculator() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
+    }
+  }
+
+  async function handleCheckAvailability() {
+    if (!breakdown.valid) return;
+    setCheckingStock(true);
+    try {
+      const res = await fetch("/api/bulk-quotes/availability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines }),
+      });
+      const json = await res.json();
+      if (json?.ok && json.data) {
+        setAvailability({
+          overallStatus: json.data.overallStatus,
+          note: json.data.note,
+          lines: json.data.lines ?? [],
+        });
+      }
+    } catch {
+      // Ignore transient check failure
+    } finally {
+      setCheckingStock(false);
     }
   }
 
@@ -779,6 +815,40 @@ export function BulkQuoteCalculator() {
                     ? "DTF roll length calculated on submission"
                     : "Roll width confirmed in studio"}
                 </span>
+              )}
+            </div>
+
+            {/* Live Stock Readiness Check (does NOT reserve stock) */}
+            <div className="bg-white border border-border-light p-3.5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-obsidian font-semibold">
+                  Stock Readiness
+                </span>
+                <button
+                  type="button"
+                  disabled={!breakdown.valid || checkingStock}
+                  onClick={handleCheckAvailability}
+                  className="px-2.5 py-1 border border-obsidian font-mono text-[10px] uppercase tracking-wider text-obsidian hover:bg-obsidian hover:text-acid-lime disabled:opacity-40 transition-colors"
+                >
+                  {checkingStock ? "Checking…" : "Check Availability"}
+                </button>
+              </div>
+              {availability ? (
+                <div className="space-y-1 text-[11px]">
+                  <div className="font-mono font-bold text-obsidian">
+                    Status:{" "}
+                    {availability.overallStatus === "READY"
+                      ? "READY — Mixed run appears available"
+                      : availability.overallStatus === "PARTIAL"
+                        ? "LOW STOCK — Confirm soon"
+                        : "STUDIO CHECK REQUIRED"}
+                  </div>
+                  <p className="text-ash">{availability.note}</p>
+                </div>
+              ) : (
+                <p className="text-[11px] text-ash">
+                  Quotes do not reserve stock. Check readiness before submitting, and stock is allocated upon WhatsApp confirmation.
+                </p>
               )}
             </div>
           </div>

@@ -4,6 +4,7 @@ import { requireAdminSession } from "@/lib/auth";
 import { adminOrderPatchSchema } from "@/lib/validators";
 import { handleApiError, jsonError, jsonOk } from "@/lib/http";
 import { recordAuditLog } from "@/lib/logger";
+import { releaseOrderInventoryOnCancel } from "@/lib/inventory-store";
 import { isAllowedOrderTransition } from "@/lib/constants";
 
 export async function GET(
@@ -55,7 +56,10 @@ export async function PATCH(
     const body = await req.json();
     const parsed = adminOrderPatchSchema.parse(body);
 
-    const existing = await prisma.order.findUnique({ where: { id } });
+    const existing = await prisma.order.findUnique({
+      where: { id },
+      include: { items: true },
+    });
     if (!existing) {
       return jsonError("Order not found.", 404);
     }
@@ -102,13 +106,27 @@ export async function PATCH(
       return order;
     });
 
+    let restockedUnits = 0;
+    if (parsed.status === "CANCELLED" && existing.status !== "CANCELLED") {
+      restockedUnits = await releaseOrderInventoryOnCancel({
+        orderId: existing.id,
+        orderReference: existing.reference,
+        items: existing.items.map((item) => ({
+          sku: item.sku,
+          quantity: item.quantity,
+        })),
+        actorId: admin.sub,
+        actorEmail: admin.email,
+      });
+    }
+
     await recordAuditLog({
       actorId: admin.sub,
       actorEmail: admin.email,
       action: "ORDER_UPDATED",
       entityType: "Order",
       entityId: id,
-      details: parsed,
+      details: { ...parsed, ...(restockedUnits > 0 ? { restockedUnits } : {}) },
     });
 
     const refreshed = await prisma.order.findUnique({

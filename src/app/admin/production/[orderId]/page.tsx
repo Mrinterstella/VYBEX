@@ -498,6 +498,28 @@ export default function AdminProductionOrderDetailPage() {
           </ul>
         )}
       </section>
+
+      {/* Inventory & Material Consumption Link */}
+      <section className="border border-vx-divider bg-vx-surface p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 className="font-display text-lg font-bold text-vx-heading">
+            Blank Garments &amp; DTF Materials
+          </h2>
+          <p className="text-xs text-vx-muted">
+            Log DTF film meters, ink consumption, or damaged blanks against batch{" "}
+            <span className="font-mono text-vx-heading">
+              {meta?.rollBatchCode || order?.reference || "—"}
+            </span>
+            . Operator assignments remain untouched.
+          </p>
+        </div>
+        <Link
+          href="/admin/inventory"
+          className="inline-flex items-center justify-center px-4 py-2 border border-vx-accent bg-vx-surface-elevated font-mono text-xs uppercase tracking-wider text-vx-heading hover:bg-vx-accent hover:text-vx-accent-ink transition-colors whitespace-nowrap"
+        >
+          Open Inventory Centre →
+        </Link>
+      </section>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   getBulkQuotePricingParams,
   saveBulkVolumeTiers,
 } from "@/lib/bulk-quote-store";
+import { checkBulkQuoteAvailability } from "@/lib/inventory-store";
 import {
   adminBulkQuoteTiersPatchSchema,
   adminEnquiryPatchSchema,
@@ -62,26 +63,34 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const quotes = enquiries.map((enq) => {
-      const details = logByEnquiryId.get(enq.id);
-      const refMatch = enq.message.match(/Quote Ref:\s*(VBQ-[A-Z0-9-]+)/i);
-      return {
-        id: enq.id,
-        reference: details?.reference ?? refMatch?.[1] ?? `ENQ-${enq.id.slice(0, 6).toUpperCase()}`,
-        name: enq.name,
-        email: enq.email,
-        phone: enq.phone,
-        companyName: enq.companyName,
-        estimatedQty: enq.estimatedQty,
-        status: enq.status,
-        adminNotes: enq.adminNotes,
-        message: enq.message,
-        createdAt: enq.createdAt,
-        updatedAt: enq.updatedAt,
-        lines: details?.lines ?? [],
-        breakdown: details?.breakdown ?? null,
-      };
-    });
+    const quotes = await Promise.all(
+      enquiries.map(async (enq) => {
+        const details = logByEnquiryId.get(enq.id);
+        const refMatch = enq.message.match(/Quote Ref:\s*(VBQ-[A-Z0-9-]+)/i);
+        const lines = details?.lines ?? [];
+        const availability =
+          lines.length > 0
+            ? await checkBulkQuoteAvailability(lines, "admin")
+            : null;
+        return {
+          id: enq.id,
+          reference: details?.reference ?? refMatch?.[1] ?? `ENQ-${enq.id.slice(0, 6).toUpperCase()}`,
+          name: enq.name,
+          email: enq.email,
+          phone: enq.phone,
+          companyName: enq.companyName,
+          estimatedQty: enq.estimatedQty,
+          status: enq.status,
+          adminNotes: enq.adminNotes,
+          message: enq.message,
+          createdAt: enq.createdAt,
+          updatedAt: enq.updatedAt,
+          lines,
+          breakdown: details?.breakdown ?? null,
+          availability,
+        };
+      })
+    );
 
     return jsonOk({
       quotes,
