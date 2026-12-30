@@ -79,6 +79,16 @@
 - **Regression Tests:**
   - Added `tests/unit/phase05-production.test.ts` (24 tests covering all 6 audit fixes, stage config resilience, bulk minimum rule, and theme invariants).
 
+### Verified Remote Checkpoint & Acceptance Hardening (2026-12-30)
+- **Verified remote commit before hardening:** `main` at `4fdae5e136d6fea89d4217739d35666457adae05` (`feat(admin): implement production management centre and themes`).
+- **Route relocation verified required:** Moving `/api/admin/production/[orderId]` → `/api/admin/production/orders/[orderId]` fixed Next.js App Router's startup crash caused by conflicting dynamic segments (`[jobId]` vs `[orderId]`). All callers, tests, and docs updated consistently.
+- **Hardening polish completed:**
+  - `src/app/api/admin/production/[jobId]/export/route.ts`: removed hardcoded `58 cm` fallback; returns HTTP `400` when roll width is unconfigured.
+  - `src/app/admin/orders/[id]/page.tsx`: added direct `Production Workflow →` link to `/admin/production/[orderId]`.
+  - `tests/e2e/admin.spec.ts`: added unauthenticated `/admin/production` redirect and `401` checks for all 4 Phase 05 API endpoints.
+  - `tests/unit/phase05-production.test.ts`: extended roll-width guard assertion to `export/route.ts`.
+- **Live HTTP/RBAC checks verified on dev server (`http://127.0.0.1:3000`):** `/` (`200`), `/api/health` (`200`), `/bulk-orders` (`200`), `/shop` (`200`), `/faq` (`200`), `/admin/login` (`200`), `/admin/production` (`307`), all 4 `/api/admin/production*` GET routes (`401`).
+
 ### Verified Environment Limitations
-- Container has no `.env`, no live SQLite `prisma/dev.db` (falls back to seeded in-memory mock DB with empty `adminUser`/`customer` tables), and no `.git` repository/credentials.
-- Because autonomous `git commit`/`git push` is unavailable in this container, Phase 05 must be committed and pushed to `main` on `Mrinterstella/VYBEX` via the workspace GitHub integration before Phase 06 begins.
+- Container has no `.env`, no live SQLite `prisma/dev.db` (falls back to seeded in-memory mock DB with empty `adminUser`/`customer` tables), no `.git` repository/credentials for autonomous push, and no Chromium browser binary installed in `~/.cache/ms-playwright`.
+- **Acceptance Gate:** Phase 05 formal manual acceptance is **pending** (live authenticated drag-and-drop & visual contrast check + pushing this hardening polish to `main`). **Phase 06 has not been started.**

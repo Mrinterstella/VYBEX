@@ -190,6 +190,12 @@ export default function AdminOrderDetailPage() {
           <span className="px-2 py-0.5 border border-border-dark font-mono text-xs text-zinc-300">
             {order.paymentStatus}
           </span>
+          <Link
+            href={`/admin/production/${order.id}`}
+            className="px-2.5 py-0.5 border border-acid-lime font-mono text-xs text-acid-lime hover:bg-acid-lime hover:text-obsidian transition-colors"
+          >
+            Production Workflow →
+          </Link>
         </div>
         <p className="font-mono text-xs text-zinc-400 mt-1">
           Submitted {new Date(order.createdAt).toLocaleString("en-IN")}

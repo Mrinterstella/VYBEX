@@ -6,6 +6,7 @@ import { readPrivateBuffer } from "@/lib/storage";
 import { handleApiError, jsonError, jsonOk } from "@/lib/http";
 import { recordAuditLog } from "@/lib/logger";
 import { collectUploadedArtworkIds, getSideConfigByName } from "@/lib/studio-layers";
+import { resolveRollWidthCm } from "@/lib/production-workflow";
 import type { TShirtCustomConfig } from "@/lib/types";
 
 export async function POST(
@@ -31,8 +32,14 @@ export async function POST(
       return jsonError("Production job not found.", 404);
     }
 
-    const rollWidth = settings?.dtfRollWidthCm ?? 58;
-    const rollMargin = settings?.rollSafeMarginCm ?? 1.5;
+    const rollWidth = resolveRollWidthCm(settings);
+    if (rollWidth === null) {
+      return jsonError(
+        "DTF roll width is not configured. Save roll settings in Production → Stage & Roll Settings before exporting.",
+        400
+      );
+    }
+    const rollMargin = settings?.rollSafeMarginCm ?? 0;
     const usableRollWidth = Math.max(5, rollWidth - rollMargin * 2);
 
     if (job.physicalWidthCm > usableRollWidth) {

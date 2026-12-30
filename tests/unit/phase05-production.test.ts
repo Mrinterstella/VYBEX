@@ -143,10 +143,13 @@ describe("Phase 05 — Production Management Centre regression checks", () => {
       expect(resolveRollWidthCm({ dtfRollWidthCm: 58.5 })).toBe(58.5);
     });
 
-    it("does not hardcode 58 fallback in production API or page", () => {
+    it("does not hardcode 58 fallback in production APIs or page", () => {
       expect(readProjectFile("src/app/api/admin/production/route.ts")).not.toMatch(
         /\?\?\s*58\b/
       );
+      expect(
+        readProjectFile("src/app/api/admin/production/[jobId]/export/route.ts")
+      ).not.toMatch(/\?\?\s*58\b/);
       expect(readProjectFile("src/app/admin/production/page.tsx")).not.toContain(
         "useState<number>(58)"
       );

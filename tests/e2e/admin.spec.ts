@@ -7,6 +7,12 @@ test.describe("VYBEX admin security & authentication", () => {
     await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
   });
 
+  test("redirects unauthenticated /admin/production access to /admin/login", async ({ page }) => {
+    await page.goto("/admin/production");
+    await expect(page).toHaveURL(/\/admin\/login/);
+    await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
+  });
+
   test("rejects unauthenticated requests to protected admin APIs", async ({ request }) => {
     const ordersRes = await request.get("/api/admin/orders");
     expect(ordersRes.status()).toBe(401);
@@ -16,6 +22,18 @@ test.describe("VYBEX admin security & authentication", () => {
 
     const filesRes = await request.get("/api/admin/files/upload/nonexistent");
     expect(filesRes.status()).toBe(401);
+
+    const prodRes = await request.get("/api/admin/production");
+    expect(prodRes.status()).toBe(401);
+
+    const kanbanRes = await request.get("/api/admin/production/kanban");
+    expect(kanbanRes.status()).toBe(401);
+
+    const stagesRes = await request.get("/api/admin/production/stages");
+    expect(stagesRes.status()).toBe(401);
+
+    const prodOrderRes = await request.get("/api/admin/production/orders/nonexistent");
+    expect(prodOrderRes.status()).toBe(401);
   });
 
   test("shows error message on invalid admin credentials", async ({ page }) => {
