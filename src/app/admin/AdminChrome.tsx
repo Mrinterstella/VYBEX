@@ -5,22 +5,22 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  Calculator,
   ExternalLink,
   Image as ImageIcon,
   LogOut,
   MessageSquare,
-  Moon,
   Package,
   Printer,
   Settings,
   Shirt,
-  Sun,
 } from "lucide-react";
 import type { AdminSessionPayload } from "@/lib/jwt";
-import { useVybexTheme } from "@/components/ThemeProvider";
+import { AnimatedThemeToggler } from "@/components/ui/AnimatedThemeToggler";
 
 const NAV_ITEMS = [
   { href: "/admin/orders", label: "Orders", icon: Package },
+  { href: "/admin/quotes", label: "Bulk Quotes", icon: Calculator },
   { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquare },
   { href: "/admin/products", label: "Products & Sizing", icon: Shirt },
   { href: "/admin/designs", label: "Design Library", icon: ImageIcon },
@@ -38,7 +38,6 @@ export default function AdminChrome({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, toggleTheme } = useVybexTheme();
   const isLoginRoute = pathname === "/admin/login";
 
   useEffect(() => {
@@ -80,23 +79,7 @@ export default function AdminChrome({
               Admin &amp; DTF Production
             </span>
           </Link>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={
-              theme === "light"
-                ? "Switch to Champagne Noir dark theme"
-                : "Switch to Pistachio & Plum light theme"
-            }
-            title={theme === "light" ? "Champagne Noir (Dark)" : "Pistachio & Plum (Light)"}
-            className="inline-flex items-center justify-center p-2 border border-vx-input-border bg-vx-surface-elevated text-vx-heading hover:bg-vx-accent hover:text-vx-accent-ink transition-colors"
-          >
-            {theme === "light" ? (
-              <Moon className="w-3.5 h-3.5" />
-            ) : (
-              <Sun className="w-3.5 h-3.5" />
-            )}
-          </button>
+          <AnimatedThemeToggler />
         </div>
 
         <nav

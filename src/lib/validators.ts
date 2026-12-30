@@ -268,3 +268,42 @@ export const adminProductionOrderPatchSchema = z.object({
   rollBatchCode: z.string().max(80).optional(),
   internalNotes: z.string().max(1500).optional(),
 });
+
+export const bulkQuoteLineSchema = z.object({
+  color: z.enum(["black", "white"]),
+  fit: z.enum(["regular", "oversized"]),
+  size: z.enum(["S", "M", "L", "XL", "XXL"]),
+  quantity: z.number().int().min(0).max(10000),
+});
+
+export const bulkQuoteCalculateSchema = z.object({
+  lines: z.array(bulkQuoteLineSchema).max(40),
+  printSides: z.enum(["FRONT_ONLY", "BACK_ONLY", "BOTH_SIDES"]).default("FRONT_ONLY"),
+  productionMethod: z
+    .enum(["DTF_ROLL", "DTF_SHEET", "SCREEN_PRINT", "EMBROIDERY"])
+    .default("DTF_ROLL"),
+  frontWidthCm: z.number().min(2).max(60).optional(),
+  frontHeightCm: z.number().min(2).max(80).optional(),
+  backWidthCm: z.number().min(2).max(60).optional(),
+  backHeightCm: z.number().min(2).max(80).optional(),
+  customerNotes: z.string().max(1000).optional().default(""),
+});
+
+export const bulkQuoteSubmitSchema = bulkQuoteCalculateSchema.extend({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(160),
+  phone: z.string().trim().min(7).max(24),
+  companyName: z.string().trim().max(120).optional().default(""),
+});
+
+export const adminBulkQuoteTierSchema = z.object({
+  minQty: z.number().int().min(10).max(100000),
+  maxQty: z.number().int().min(10).max(100000).nullable(),
+  discountPercent: z.number().min(0).max(60),
+  label: z.string().trim().min(2).max(60),
+});
+
+export const adminBulkQuoteTiersPatchSchema = z.object({
+  tiers: z.array(adminBulkQuoteTierSchema).min(1).max(10),
+});
+

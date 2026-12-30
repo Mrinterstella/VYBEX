@@ -2,6 +2,7 @@
 
 import React, { useId, useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
+import { CUSTOM_BULK_MIN_SHIRTS } from "@/lib/constants";
 
 export function EnquiryForm({
   type,
@@ -17,7 +18,9 @@ export function EnquiryForm({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [companyName, setCompanyName] = useState("");
-  const [estimatedQty, setEstimatedQty] = useState(type === "BULK" ? "25" : "");
+  const [estimatedQty, setEstimatedQty] = useState(
+    type === "BULK" ? String(CUSTOM_BULK_MIN_SHIRTS) : ""
+  );
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,12 +167,15 @@ export function EnquiryForm({
           <input
             id={`${idPrefix}-qty`}
             type="number"
-            min={1}
+            min={CUSTOM_BULK_MIN_SHIRTS}
             max={100000}
             value={estimatedQty}
             onChange={(e) => setEstimatedQty(e.target.value)}
             className="w-full sm:w-48 border border-border-light bg-bone px-3 py-2.5 text-sm focus:outline-none focus:border-obsidian"
           />
+          <p className="mt-1 text-[11px] font-mono text-ash">
+            Minimum {CUSTOM_BULK_MIN_SHIRTS} shirts total across mixed colours, fits, and sizes.
+          </p>
         </div>
       )}
 

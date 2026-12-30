@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { BulkQuoteCalculator } from "@/components/bulk/BulkQuoteCalculator";
 import { CUSTOM_BULK_MIN_SHIRTS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Bulk & Team Orders",
-  description: "Enquire about VYBEX bulk T-shirt printing for teams, brands, events, and corporate gifting.",
+  description: "Calculate instant bulk T-shirt estimates and enquire about VYBEX bulk printing for teams, brands, events, and corporate gifting.",
 };
 
 export default function BulkOrdersPage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
       <div className="border-b border-border-light pb-8">
         <div className="font-mono text-xs uppercase tracking-[0.2em] text-ash mb-2">Studio Services</div>
         <h1 className="font-display text-5xl font-bold text-obsidian">Bulk & Team Orders</h1>
-        <p className="mt-3 text-ash max-w-xl">
-          DTF roll printing for teams, brands, events, and merchandise drops. Minimum {CUSTOM_BULK_MIN_SHIRTS} shirts total across mixed colours and sizes where stock permits. Custom size breakdowns, fit mixes, and two-sided artwork fully supported.
+        <p className="mt-3 text-ash max-w-2xl">
+          DTF roll printing for teams, brands, events, and merchandise drops. Minimum {CUSTOM_BULK_MIN_SHIRTS} shirts total across mixed colours, fits, and sizes where stock permits. Use the live calculator below for an instant estimate, or send a freeform brief.
         </p>
       </div>
+
+      <BulkQuoteCalculator />
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
         <div className="lg:col-span-2 space-y-6">

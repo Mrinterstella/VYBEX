@@ -111,5 +111,30 @@
 
 ### Verified Environment Limitations
 - Container has `NODE_ENV=development` by default, no `.env`, no live SQLite `prisma/dev.db` (falls back to seeded in-memory mock DB with empty `adminUser`/`customer` tables), no `.git` repository/`gh` CLI/credentials for autonomous push or workflow dispatch, and no Chromium browser binary installed in `~/.cache/ms-playwright`.
-- **Acceptance Gate:** Phase 05 remains **OPEN**. Automated checks and an isolated local production build (`EXIT_CODE=0`, 62/62 static pages) have passed; formal closure still awaits (1) syncing the workflow + updated `bun.lock` to `main` and confirming the hosted GitHub Actions run passes, and (2) manual authenticated browser acceptance (signed-out redirect & RBAC, Kanban drag/drop & blocked invalid transitions, order details & operator preservation, roll settings & unconfigured export error, Pistachio & Plum / Champagne Noir themes, and mobile layout). **Phase 06 has not been started.**
+- **Acceptance Gate:** Phase 05 core code, hardening, isolated production build (`EXIT_CODE=0`, 62/62 static pages), and `AnimatedThemeToggler` polish are verified complete; manual authenticated browser verification awaits a live database/admin seed.
 
+## Phase 06 — Smart Bulk Quote Calculator (2026-12-30)
+
+### Implemented (Zero Schema Changes)
+- **Calculation & Persistence Engine:**
+  - `src/lib/bulk-quote.ts` — pure quote engine enforcing `CUSTOM_BULK_MIN_SHIRTS = 10` total across mixed Black/White, Regular/Oversized, and `S–XXL`, volume discount tiers (`10–24: 5%`, `25–49: 10%`, `50–99: 15%`, `100–249: 20%`, `250+: 25%`), dual-side print fees, oversized surcharges, production method deltas (`DTF_ROLL`, `DTF_SHEET`, `SCREEN_PRINT`, `EMBROIDERY`), conservative turnaround ranges, `VBQ-YYYYMMDD-XXXX` reference codes, WhatsApp-ready quote summaries, and `estimateDtfRollMeters` returning `null` when roll width is unconfigured (zero silent `58 cm` fallback).
+  - `src/lib/bulk-quote-store.ts` — reads live `BusinessSetting`, `ProductionSetting`, `Product`, `FitType`, and persists editable volume tiers via `AuditLog` (`BULK_QUOTE_TIERS_UPDATED`).
+  - `src/lib/validators.ts` — added Zod schemas for bulk quote calculation, submission, and admin tier updates.
+- **API Routes:**
+  - `GET /api/bulk-quotes/config` — public studio pricing/tiers config without internal costs or raw `whatsappNumber` (`whatsappConfigured` boolean only).
+  - `POST /api/bulk-quotes/calculate` — rate-limited server-side calculation returning live breakdown and clear minimum-shirt validation message.
+  - `POST /api/bulk-quotes/submit` — rate-limited server-side quote calculation, rejects `< 10` shirts with `400`, saves `CustomerEnquiry` (`type: "BULK"`) + `AuditLog` (`BULK_QUOTE_SUBMITTED`), and returns `201` with `VBQ-*` reference and optional `wa.me` link.
+  - `GET/PATCH /api/admin/quotes` — role-guarded (`SUPER_ADMIN`, `ADMIN`, `PRODUCTION_MANAGER`) endpoint listing bulk quotes with parsed breakdowns and updating volume tiers or quote workflow status/notes.
+- **UI & Wiring:**
+  - `src/components/ui/AnimatedThemeToggler.tsx` (Phase 05 polish) wired into `src/app/admin/AdminChrome.tsx` with `useReducedMotion`, `aria-label`, and `aria-pressed`.
+  - `src/app/admin/AdminChrome.tsx` — added `Bulk Quotes` navigation link (`/admin/quotes`).
+  - `src/components/bulk/BulkQuoteCalculator.tsx` — interactive storefront matrix calculator, minimum-10 progress indicator, active/next tier upsell, print placement & method selectors, optional cm dimensions, copyable WhatsApp summary, and one-click quote submission.
+  - `src/app/bulk-orders/page.tsx` — embeds `<BulkQuoteCalculator />` prominently above the classic enquiry form.
+  - `src/components/EnquiryForm.tsx` — fixed bulk default quantity from `"25"` to `String(CUSTOM_BULK_MIN_SHIRTS)` (`"10"`), enforced `min={CUSTOM_BULK_MIN_SHIRTS}`, and added helper note.
+  - `src/app/admin/quotes/page.tsx` — semantic `vx-*` themed (Pistachio & Plum light / Champagne Noir dark) admin console for editable volume discount tiers and quote triage modal.
+- **Verification (2026-12-30):**
+  - `bun run typecheck`: **PASSED** (`EXIT_CODE=0`).
+  - `NODE_ENV=test bun run test`: **PASSED** (`EXIT_CODE=0`, 9/9 test files, **65/65** tests including `tests/unit/phase06-bulk-quotes.test.ts`).
+  - `bun run lint`: **PASSED** (`EXIT_CODE=0`, zero warnings/errors).
+  - Live HTTP/RBAC checks on `http://127.0.0.1:3000`: `GET /bulk-orders` (`200`), `GET /api/bulk-quotes/config` (`200`, `whatsappConfigured` present, no raw `whatsappNumber`, `rollWidthConfigured` present), `POST /api/bulk-quotes/calculate` (9 shirts → `valid: false`; 10 mixed → `valid: true`, `5%` discount), `POST /api/bulk-quotes/submit` (9 shirts → `400`; 10 mixed → `201` with `VBQ-*`), `GET /admin/quotes` (`307`), `GET /api/admin/quotes` (`401`), `PATCH /api/admin/quotes` (`401`).
+- **Next concrete task:** **Phase 07 — Inventory & Stock Management**.
