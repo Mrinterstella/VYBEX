@@ -89,6 +89,22 @@
   - `tests/unit/phase05-production.test.ts`: extended roll-width guard assertion to `export/route.ts`.
 - **Live HTTP/RBAC checks verified on dev server (`http://127.0.0.1:3000`):** `/` (`200`), `/api/health` (`200`), `/bulk-orders` (`200`), `/shop` (`200`), `/faq` (`200`), `/admin/login` (`200`), `/admin/production` (`307`), all 4 `/api/admin/production*` GET routes (`401`).
 
+### Isolated Production Build Verification & GitHub Actions CI (2026-12-30)
+- **Verified remote baseline before CI addition:** `Mrinterstella/VYBEX`, branch `main`, commit `f2430e0bdc1545731c2614c05146892b9f6e2d61`.
+- **Why isolated verification was required:**
+  - Running `bun run build` under the container's default `NODE_ENV=development` triggered prerender failures on `/shipping-policy` (`TypeError: Cannot read properties of null (reading 'useRef')`) and `/404` / `/_error` (`<Html>` outside `pages/_document`). Zero `pages/`, `_document`, or `next/document` imports exist in `src/`.
+  - Running `NODE_ENV=production bun run build` directly inside `/app/applet` hung because the managed `next dev` server was actively sharing `/app/applet/.next`.
+- **Added CI workflow:** `.github/workflows/production-build.yml` (`Production Build Verification`) — runs on pushes to `main` and manual `workflow_dispatch` on `ubuntu-latest` with Node `22`, Bun `1.4.5`, `bun install --frozen-lockfile`, `bun run db:generate`, `bunx next typegen`, `bun run typecheck`, `NODE_ENV=test bun run test`, `bun run lint`, and `NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 bun run build` (uploading `/tmp/next-build.log` as an artifact).
+- **Important lockfile finding:** Remote `main` (`f2430e0`) contains a stale `bun.lock` (`144,956` bytes) still pinning `next: 15.1.6`, `react: 19.0.0`, and `eslint-config-next: 15.1.6`, which fails `bun install --frozen-lockfile` against `package.json` (`next: ^15.5.7`, `react: ^19.0.1`, `eslint-config-next: ^15.5.7`). The workspace `bun.lock` (`153,367` bytes) matches `package.json` and passes `bun install --frozen-lockfile --dry-run` (`17.00ms`); it must be included when syncing `.github/workflows/production-build.yml` to `main`.
+- **Verified isolated build results (executed in `/tmp/vybex-isolated-build`, completely separate from `next dev`'s `.next/`):**
+  - `bunx next typegen`: **PASSED** (`✓ Route types generated successfully`).
+  - `bun run typecheck`: **PASSED** (`EXIT_CODE=0`).
+  - `NODE_ENV=test bun run test`: **PASSED** (`EXIT_CODE=0`, 8/8 files, 55/55 tests, `2.57s`).
+  - `bun run lint`: **PASSED** (`EXIT_CODE=0`, `✔ No ESLint warnings or errors`; Next.js 16 `next lint` deprecation warning).
+  - `env NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 next build /tmp/vybex-isolated-build`: **PASSED (`EXIT_CODE=0` in `75s`)** — compiled in `39.7s`, generated all **62/62** static pages including `○ /shipping-policy` and `○ /_not-found` with zero errors.
+- **GitHub Actions CI status:** Workflow file created locally; **not yet pushed or executed on GitHub Actions** because this container has no `.git` repository, `gh` CLI, or GitHub push credentials. Push `.github/workflows/production-build.yml`, `bun.lock`, and `docs/PROGRESS_REPORT.md` via the connected GitHub integration to trigger the first hosted CI run.
+
 ### Verified Environment Limitations
-- Container has no `.env`, no live SQLite `prisma/dev.db` (falls back to seeded in-memory mock DB with empty `adminUser`/`customer` tables), no `.git` repository/credentials for autonomous push, and no Chromium browser binary installed in `~/.cache/ms-playwright`.
-- **Acceptance Gate:** Phase 05 formal manual acceptance is **pending** (live authenticated drag-and-drop & visual contrast check + pushing this hardening polish to `main`). **Phase 06 has not been started.**
+- Container has `NODE_ENV=development` by default, no `.env`, no live SQLite `prisma/dev.db` (falls back to seeded in-memory mock DB with empty `adminUser`/`customer` tables), no `.git` repository/`gh` CLI/credentials for autonomous push or workflow dispatch, and no Chromium browser binary installed in `~/.cache/ms-playwright`.
+- **Acceptance Gate:** Phase 05 remains **OPEN**. Automated checks and an isolated local production build (`EXIT_CODE=0`, 62/62 static pages) have passed; formal closure still awaits (1) syncing the workflow + updated `bun.lock` to `main` and confirming the hosted GitHub Actions run passes, and (2) manual authenticated browser acceptance (signed-out redirect & RBAC, Kanban drag/drop & blocked invalid transitions, order details & operator preservation, roll settings & unconfigured export error, Pistachio & Plum / Champagne Noir themes, and mobile layout). **Phase 06 has not been started.**
+
