@@ -6,6 +6,7 @@ const config: Config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  darkMode: ["class", '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
@@ -26,6 +27,16 @@ const config: Config = {
         "wood-dark": "#2A190E",
         wood: "#593B25",
         "wood-light": "#D4B483",
+        "vx-bg": "var(--vx-bg)",
+        "vx-surface": "var(--vx-surface)",
+        "vx-surface-elevated": "var(--vx-surface-elevated)",
+        "vx-divider": "var(--vx-divider)",
+        "vx-input-border": "var(--vx-input-border)",
+        "vx-heading": "var(--vx-heading)",
+        "vx-text": "var(--vx-text)",
+        "vx-muted": "var(--vx-muted)",
+        "vx-accent": "var(--vx-accent)",
+        "vx-accent-ink": "var(--vx-accent-ink)",
       },
       fontFamily: {
         display: ["var(--font-space-grotesk)", "system-ui", "sans-serif"],

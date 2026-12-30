@@ -7,11 +7,17 @@ node_modules/
 .next/
 out/
 build/
+dist/
+.turbo/
 
 # Environment & local secrets
 .env
-.env.local
-.env*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Database & backups
 prisma/dev.db
@@ -24,6 +30,9 @@ storage/backups/
 
 # Private customer uploads and production artwork (never commit!)
 storage/private/
+
+# AI Studio internal workspace artifacts
+.aistudio/
 
 # Logs & temporary files
 *.log

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { CUSTOM_BULK_MIN_SHIRTS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Bulk & Team Orders",
@@ -13,7 +14,7 @@ export default function BulkOrdersPage() {
         <div className="font-mono text-xs uppercase tracking-[0.2em] text-ash mb-2">Studio Services</div>
         <h1 className="font-display text-5xl font-bold text-obsidian">Bulk & Team Orders</h1>
         <p className="mt-3 text-ash max-w-xl">
-          DTF roll printing for teams, brands, events, and merchandise drops. Minimum 25 pieces. Custom size breakdowns, fit mixes, and two-sided artwork fully supported.
+          DTF roll printing for teams, brands, events, and merchandise drops. Minimum {CUSTOM_BULK_MIN_SHIRTS} shirts total across mixed colours and sizes where stock permits. Custom size breakdowns, fit mixes, and two-sided artwork fully supported.
         </p>
       </div>
 
@@ -22,7 +23,7 @@ export default function BulkOrdersPage() {
           <div className="border border-border-light bg-white p-6 space-y-4">
             <h2 className="font-display text-xl font-bold">Why VYBEX for Bulk?</h2>
             {[
-              ["Minimum 25 pieces", "No heavy MOQ — small-run friendly production."],
+              [`Minimum ${CUSTOM_BULK_MIN_SHIRTS} shirts total`, "Mix colours, fits, and sizes freely across the entire order where stock permits."],
               ["Roll-based DTF efficiency", "Gang-sheeting means lower cost per print on large runs."],
               ["Regular & Oversized", "Mix fits and sizes freely within a single order."],
               ["Both sides printed", "Front and back DTF layouts handled independently."],

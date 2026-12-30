@@ -33,7 +33,10 @@ All `/api/admin/*` routes (except `/api/admin/auth/login` and `/api/admin/auth/l
 | `GET` / `PATCH` | `/api/admin/enquiries` | List and update customer/bulk enquiries (`NEW`, `IN_REVIEW`, `QUOTED`, `CLOSED`). |
 | `GET` / `POST` / `PATCH` | `/api/admin/products` | Manage products, colors, fits, sizes, variant pricing/stock, and `SizeMeasurement` rows. |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/admin/designs` | Upload, update, toggle, or archive built-in design library assets. |
-| `GET` / `PATCH` | `/api/admin/production` | List DTF production jobs, update QC approval (`APPROVED`, `NEEDS_REVISION`, `REJECTED`), and run roll gang-sheet calculations. |
+| `GET` / `PATCH` | `/api/admin/production` | List PII-minimal DTF production jobs, Kanban cards, stage configs, operators, update QC approval (with no-op guard), and run roll gang-sheet calculations once roll width is configured. |
+| `GET` / `PATCH` | `/api/admin/production/kanban` | PII-minimal Kanban board read and drag-drop stage transition update enforcing allowed stage transitions (`409` on invalid moves). |
+| `GET` / `PATCH` | `/api/admin/production/stages` | Read and update production stage definitions (label, description, WIP limit, SLA hours, enabled) and `ProductionSetting` roll width/safe margin/heat-press notes. |
+| `GET` / `PATCH` | `/api/admin/production/orders/[orderId]` | PII-minimal order production detail view, workflow metadata updates (guards unchanged production method logs and preserves inactive operator assignments unless explicitly changed/cleared), and audit timeline. |
 | `POST` | `/api/admin/production/[jobId]/export` | Generate transparent RGBA PNG production artwork at configured target DPI (`sharp`) and verify against `dtfRollWidthCm`. |
 | `GET` | `/api/admin/files/[kind]/[id]` | Role-authorized streaming download for private customer uploads (`original`) and generated DTF production PNGs (`production`). |
 | `GET` | `/api/admin/reports` | Aggregated revenue/enquiry metrics, status counts, popular fits/colors/sizes, roll usage, and CSV export (`?format=csv`). |

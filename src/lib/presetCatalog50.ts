@@ -181,7 +181,7 @@ const STUDIO_SEEDS: GraphicSeed[] = [
   { slug: "arctic-mono-02", title: "Arctic Mono 02", topTag: "SERIES 02", line1: "ARCTIC", line2: "CORE LAB", category: "MINIMAL", accent: "#2563EB", shape: "circle", teeColor: "white" },
   { slug: "neon-vortex-03", title: "Neon Vortex 03", topTag: "DTF PRINT", line1: "VORTEX", line2: "STUDIO", category: "GEOMETRIC", accent: "#C8FF00", shape: "diamond", teeColor: "black" },
   { slug: "cobalt-crest-04", title: "Cobalt Crest 04", topTag: "HERITAGE", line1: "COBALT", line2: "DIVISION", category: "EMBLEM", accent: "#1D4ED8", shape: "crest", teeColor: "white" },
-  { slug: "cyber-pulse-05", title: "Cyber Pulse 05", topTag: "DROP // 05", line1: "PULSE", line2: "SIGNAL", category: "TYPOGRAPHY", accent: "#FF9FFC", shape: "wave", teeColor: "black" },
+  { slug: "cyber-pulse-05", title: "Cyber Pulse 05", topTag: "DROP // 05", line1: "PULSE", line2: "SIGNAL", category: "TYPOGRAPHY", accent: "#E879F9", shape: "wave", teeColor: "black" },
   { slug: "ivory-grid-06", title: "Ivory Grid 06", topTag: "ARCHIVE", line1: "GRID", line2: "EDITION", category: "MINIMAL", accent: "#0F766E", shape: "cross", teeColor: "white" },
   { slug: "obsidian-sun-07", title: "Obsidian Sun 07", topTag: "HORIZON", line1: "SOLAR", line2: "ECLIPSE", category: "STREET", accent: "#F59E0B", shape: "sun", teeColor: "black" },
   { slug: "crimson-seal-08", title: "Crimson Seal 08", topTag: "LIMITED", line1: "APEX", line2: "OFFICIAL", category: "EMBLEM", accent: "#DC2626", shape: "circle", teeColor: "white" },

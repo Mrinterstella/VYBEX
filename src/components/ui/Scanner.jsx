@@ -176,7 +176,7 @@ function compileShader(gl, type, src) {
 
 export default function Scanner({
   color1 = '#5227FF',
-  color2 = '#FF9FFC',
+  color2 = '#A855F7',
   color3 = '#FFFFFF',
   speed = 0.5,
   sweepSpeed = 0.25,

@@ -5,6 +5,16 @@ import { adminProductionPatchSchema } from "@/lib/validators";
 import { planRollGangSheet } from "@/lib/dtf";
 import { handleApiError, jsonError, jsonOk } from "@/lib/http";
 import { recordAuditLog } from "@/lib/logger";
+import {
+  getOrderProductionMetaMap,
+  getProductionOperators,
+  getProductionStageConfigs,
+} from "@/lib/production-store";
+import {
+  resolveRollWidthCm,
+  sanitizeLegacyJobForProduction,
+  toKanbanCardDTO,
+} from "@/lib/production-workflow";
 
 export async function GET(req: NextRequest) {
   try {
@@ -12,7 +22,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const qcStatus = searchParams.get("qcStatus")?.trim();
 
-    const [jobs, setting] = await Promise.all([
+    const [rawJobs, setting, orders, stageConfigs, operators] = await Promise.all([
       prisma.productionJob.findMany({
         where: {
           ...(qcStatus && qcStatus !== "ALL" ? { qcStatus } : {}),
@@ -26,7 +36,6 @@ export async function GET(req: NextRequest) {
                 select: {
                   id: true,
                   reference: true,
-                  customerName: true,
                   status: true,
                 },
               },
@@ -35,9 +44,50 @@ export async function GET(req: NextRequest) {
         },
       }),
       prisma.productionSetting.findUnique({ where: { id: "default" } }),
+      prisma.order.findMany({
+        where: { status: { not: "CANCELLED" } },
+        orderBy: { updatedAt: "desc" },
+        take: 150,
+        select: {
+          id: true,
+          reference: true,
+          status: true,
+          updatedAt: true,
+          items: {
+            select: {
+              id: true,
+              productionJobs: {
+                select: {
+                  id: true,
+                  qcStatus: true,
+                  transparencyWarning: true,
+                  contrastWarning: true,
+                  rollBatchCode: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+      getProductionStageConfigs(),
+      getProductionOperators(),
     ]);
 
-    const gangCandidates = jobs
+    // Audit Fix #6: Strip any customer PII from legacy production jobs payload.
+    const jobs = rawJobs.map((job) =>
+      sanitizeLegacyJobForProduction(
+        job as unknown as {
+          orderItem: { order: Record<string, unknown>; [key: string]: unknown };
+          [key: string]: unknown;
+        }
+      )
+    );
+
+    const rollWidthCm = resolveRollWidthCm(setting);
+    const safeMarginCm =
+      typeof setting?.rollSafeMarginCm === "number" ? setting.rollSafeMarginCm : 0;
+
+    const gangCandidates = rawJobs
       .filter((j) => j.qcStatus === "APPROVED" || j.qcStatus === "EXPORTED_FOR_PRINT")
       .map((j) => ({
         id: j.id,
@@ -46,13 +96,31 @@ export async function GET(req: NextRequest) {
         heightCm: j.physicalHeightCm,
       }));
 
-    const gangPlan = planRollGangSheet(
-      gangCandidates,
-      setting?.dtfRollWidthCm ?? 58,
-      setting?.rollSafeMarginCm ?? 1.5
-    );
+    // Audit Fix #5: Only compute gang sheet plan once roll width is actually configured.
+    const gangPlan =
+      rollWidthCm !== null
+        ? planRollGangSheet(gangCandidates, rollWidthCm, safeMarginCm)
+        : null;
 
-    return jsonOk({ jobs, setting, gangPlan });
+    const metaMap = await getOrderProductionMetaMap(orders);
+    const kanbanCards = orders.map((order) => {
+      const meta = metaMap.get(order.id)!;
+      return toKanbanCardDTO({ order, meta });
+    });
+
+    return jsonOk({
+      jobs,
+      setting: setting
+        ? {
+            ...setting,
+            dtfRollWidthCm: rollWidthCm,
+          }
+        : null,
+      gangPlan,
+      stageConfigs,
+      kanbanCards,
+      operators,
+    });
   } catch (err) {
     return handleApiError(err, "GET /api/admin/production");
   }
@@ -69,6 +137,23 @@ export async function PATCH(req: NextRequest) {
     });
     if (!existing) {
       return jsonError("Production job not found.", 404);
+    }
+
+    const nextNotes =
+      parsed.reviewerNotes !== undefined
+        ? parsed.reviewerNotes
+        : existing.reviewerNotes;
+    const nextBatch =
+      parsed.rollBatchCode !== undefined
+        ? parsed.rollBatchCode
+        : existing.rollBatchCode;
+
+    const qcChanged = existing.qcStatus !== parsed.qcStatus;
+    const notesChanged = existing.reviewerNotes !== nextNotes;
+    const batchChanged = (existing.rollBatchCode ?? "") !== (nextBatch ?? "");
+
+    if (!qcChanged && !notesChanged && !batchChanged) {
+      return jsonOk({ job: existing, unchanged: true });
     }
 
     const updated = await prisma.productionJob.update({
@@ -92,7 +177,12 @@ export async function PATCH(req: NextRequest) {
       action: "PRODUCTION_QC_UPDATED",
       entityType: "ProductionJob",
       entityId: parsed.jobId,
-      details: { qcStatus: parsed.qcStatus },
+      details: {
+        previousQcStatus: existing.qcStatus,
+        qcStatus: parsed.qcStatus,
+        ...(notesChanged ? { reviewerNotesUpdated: true } : {}),
+        ...(batchChanged ? { rollBatchCode: nextBatch } : {}),
+      },
     });
 
     return jsonOk({ job: updated });

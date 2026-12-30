@@ -150,7 +150,7 @@ function SharePopover({
         target="_blank"
         rel="noopener noreferrer"
         onClick={onClose}
-        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC]"
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
       >
         <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
         <span>WhatsApp</span>
@@ -161,7 +161,7 @@ function SharePopover({
         target="_blank"
         rel="noopener noreferrer"
         onClick={onClose}
-        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC]"
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
       >
         <Share2 className="w-3.5 h-3.5 text-sky-400" />
         <span>X</span>
@@ -170,7 +170,7 @@ function SharePopover({
       <a
         href={`mailto:?subject=${encodedText}&body=${encodedBody}`}
         onClick={onClose}
-        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FFC]"
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
       >
         <Mail className="w-3.5 h-3.5 text-violet-300" />
         <span>Email</span>
@@ -188,7 +188,7 @@ function SharePopover({
             value={shareUrl}
             aria-label="Shareable design link"
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full rounded-lg border border-white/20 bg-black/40 px-2 py-1.5 font-mono text-[10px] text-white outline-none focus:ring-2 focus:ring-[#FF9FFC]"
+            className="w-full rounded-lg border border-white/20 bg-black/40 px-2 py-1.5 font-mono text-[10px] text-white outline-none focus:ring-2 focus:ring-[#C8FF00]"
           />
         </div>
       )}
@@ -472,7 +472,7 @@ export function PresetDesignsClient({
                   clickPulse
                   className="!px-4 !min-h-[38px] font-mono text-xs uppercase tracking-wider"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#FF9FFC]" />
+                  <Sparkles className="w-3.5 h-3.5 text-current" />
                   <span>Open Custom</span>
                 </StarBorder>
               )}

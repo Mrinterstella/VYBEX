@@ -9,12 +9,15 @@ import {
   Image as ImageIcon,
   LogOut,
   MessageSquare,
+  Moon,
   Package,
   Printer,
   Settings,
   Shirt,
+  Sun,
 } from "lucide-react";
 import type { AdminSessionPayload } from "@/lib/jwt";
+import { useVybexTheme } from "@/components/ThemeProvider";
 
 const NAV_ITEMS = [
   { href: "/admin/orders", label: "Orders", icon: Package },
@@ -35,6 +38,7 @@ export default function AdminChrome({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme, toggleTheme } = useVybexTheme();
   const isLoginRoute = pathname === "/admin/login";
 
   useEffect(() => {
@@ -49,7 +53,7 @@ export default function AdminChrome({
 
   if (!session) {
     return (
-      <div className="min-h-screen vx-bg-admin text-off-white flex items-center justify-center font-mono text-xs uppercase tracking-widest">
+      <div className="min-h-screen vx-bg-admin text-vx-text flex items-center justify-center font-mono text-xs uppercase tracking-widest">
         Verifying session…
       </div>
     );
@@ -61,21 +65,44 @@ export default function AdminChrome({
   }
 
   return (
-    <div className="min-h-screen vx-bg-admin text-off-white flex flex-col md:flex-row">
+    <div className="min-h-screen vx-bg-admin text-vx-text flex flex-col md:flex-row">
       {/* Sidebar */}
-      <aside aria-label="Admin sidebar" className="w-full md:w-64 bg-[#090A0D] border-b md:border-b-0 md:border-r border-[#242934] flex flex-col shrink-0">
-        <div className="p-6 border-b border-border-dark">
+      <aside
+        aria-label="Admin sidebar"
+        className="w-full md:w-64 bg-vx-surface border-b md:border-b-0 md:border-r border-vx-divider flex flex-col shrink-0"
+      >
+        <div className="p-6 border-b border-vx-divider flex items-start justify-between gap-2">
           <Link href="/admin/orders" className="block">
-            <span className="font-display font-black text-2xl tracking-tight text-acid-lime">
+            <span className="font-display font-black text-2xl tracking-tight text-vx-heading">
               VYBEX
             </span>
-            <span className="block font-mono text-[10px] text-zinc-400 mt-0.5 uppercase tracking-[0.2em]">
+            <span className="block font-mono text-[10px] text-vx-muted mt-0.5 uppercase tracking-[0.2em]">
               Admin &amp; DTF Production
             </span>
           </Link>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "light"
+                ? "Switch to Champagne Noir dark theme"
+                : "Switch to Pistachio & Plum light theme"
+            }
+            title={theme === "light" ? "Champagne Noir (Dark)" : "Pistachio & Plum (Light)"}
+            className="inline-flex items-center justify-center p-2 border border-vx-input-border bg-vx-surface-elevated text-vx-heading hover:bg-vx-accent hover:text-vx-accent-ink transition-colors"
+          >
+            {theme === "light" ? (
+              <Moon className="w-3.5 h-3.5" />
+            ) : (
+              <Sun className="w-3.5 h-3.5" />
+            )}
+          </button>
         </div>
 
-        <nav aria-label="Admin navigation" className="flex-1 py-3 flex md:flex-col overflow-x-auto md:overflow-y-auto">
+        <nav
+          aria-label="Admin navigation"
+          className="flex-1 py-3 flex md:flex-col overflow-x-auto md:overflow-y-auto"
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -86,8 +113,8 @@ export default function AdminChrome({
                 href={item.href}
                 className={`flex items-center gap-3 px-5 py-3 text-xs font-mono uppercase tracking-wider whitespace-nowrap transition-colors ${
                   active
-                    ? "bg-graphite text-acid-lime border-b-2 md:border-b-0 md:border-l-2 border-acid-lime font-bold"
-                    : "text-zinc-400 hover:text-off-white hover:bg-charcoal"
+                    ? "bg-vx-surface-elevated text-vx-heading border-b-2 md:border-b-0 md:border-l-2 border-vx-accent font-bold"
+                    : "text-vx-muted hover:text-vx-text hover:bg-vx-surface-elevated"
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -97,26 +124,26 @@ export default function AdminChrome({
           })}
         </nav>
 
-        <div className="p-4 border-t border-border-dark space-y-2 hidden md:block">
+        <div className="p-4 border-t border-vx-divider space-y-2 hidden md:block">
           <div className="text-xs px-2">
-            <p className="font-mono font-medium text-off-white truncate">
+            <p className="font-mono font-medium text-vx-text truncate">
               {session.email}
             </p>
-            <p className="font-mono text-[10px] text-acid-lime uppercase tracking-wider mt-0.5">
+            <p className="font-mono text-[10px] text-vx-heading uppercase tracking-wider mt-0.5">
               {session.role.replace(/_/g, " ")}
             </p>
           </div>
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-2 px-2 py-1.5 font-mono text-xs text-zinc-400 hover:text-off-white transition-colors"
+            className="flex items-center gap-2 px-2 py-1.5 font-mono text-xs text-vx-muted hover:text-vx-text transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" /> View Storefront
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-2 py-1.5 font-mono text-xs text-zinc-400 hover:text-red-400 transition-colors text-left"
+            className="w-full flex items-center gap-2 px-2 py-1.5 font-mono text-xs text-vx-muted hover:text-red-600 dark:hover:text-red-400 transition-colors text-left"
           >
             <LogOut className="w-3.5 h-3.5" /> Sign Out
           </button>

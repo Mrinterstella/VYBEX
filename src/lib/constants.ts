@@ -116,3 +116,35 @@ export const CUSTOMIZER_FONTS = [
 ] as const;
 
 export const CM_PER_INCH = 2.54;
+
+/** Minimum total shirts for a custom bulk order across all colours and sizes combined. */
+export const CUSTOM_BULK_MIN_SHIRTS = 10;
+
+export const PRODUCTION_STAGES = [
+  "QUEUED",
+  "ARTWORK_QC",
+  "READY_TO_PRINT",
+  "PRINTING",
+  "HEAT_PRESS",
+  "FINAL_QC",
+  "PACKED",
+] as const;
+
+export type ProductionStage = (typeof PRODUCTION_STAGES)[number];
+
+export const PRODUCTION_METHODS = [
+  "DTF_ROLL",
+  "DTF_SHEET",
+  "SCREEN_PRINT",
+  "EMBROIDERY",
+] as const;
+
+export type ProductionMethod = (typeof PRODUCTION_METHODS)[number];
+
+export const PRODUCTION_METHOD_LABELS: Record<ProductionMethod, string> = {
+  DTF_ROLL: "DTF Roll Print",
+  DTF_SHEET: "DTF Cut Sheet",
+  SCREEN_PRINT: "Screen Print",
+  EMBROIDERY: "Embroidery",
+};
+

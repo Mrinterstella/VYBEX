@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { ProductCard } from "@/components/ProductCard";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { VybexCloset } from "@/components/closet/VybexCloset";
+import { CUSTOM_BULK_MIN_SHIRTS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default async function ShopPage() {
         <div>
           <div className="font-mono text-xs uppercase tracking-[0.2em] text-acid-lime mb-1">Need More Pieces?</div>
           <h2 className="font-display text-2xl font-bold">Bulk & Team Orders Available</h2>
-          <p className="text-sm text-zinc-400 mt-1">25+ piece minimum for bulk enquiries. Custom sizing breakdowns available.</p>
+          <p className="text-sm text-zinc-400 mt-1">{CUSTOM_BULK_MIN_SHIRTS}+ shirts total minimum for custom bulk orders across mixed colours and sizes.</p>
         </div>
         <Link href="/bulk-orders" className="inline-flex items-center gap-2 border border-zinc-600 px-6 py-3 font-mono text-xs uppercase tracking-wider text-off-white hover:border-acid-lime hover:text-acid-lime transition-colors shrink-0">
           Bulk Orders <ArrowRight className="w-3.5 h-3.5" />

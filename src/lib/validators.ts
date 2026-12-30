@@ -208,3 +208,63 @@ export const adminEnquiryPatchSchema = z.object({
   status: z.enum(ENQUIRY_STATUSES),
   adminNotes: z.string().max(1500).optional(),
 });
+
+export const adminProductionKanbanMoveSchema = z.object({
+  orderId: z.string().min(1),
+  toStage: z.enum([
+    "QUEUED",
+    "ARTWORK_QC",
+    "READY_TO_PRINT",
+    "PRINTING",
+    "HEAT_PRESS",
+    "FINAL_QC",
+    "PACKED",
+  ]),
+  note: z.string().max(400).optional(),
+});
+
+export const adminProductionStageConfigItemSchema = z.object({
+  stage: z.enum([
+    "QUEUED",
+    "ARTWORK_QC",
+    "READY_TO_PRINT",
+    "PRINTING",
+    "HEAT_PRESS",
+    "FINAL_QC",
+    "PACKED",
+  ]),
+  label: z.string().trim().min(2).max(40),
+  description: z.string().trim().max(140),
+  wipLimit: z.number().int().min(1).max(500),
+  slaHours: z.number().int().min(1).max(720),
+  enabled: z.boolean(),
+});
+
+export const adminProductionStagesPatchSchema = z.object({
+  stages: z.array(adminProductionStageConfigItemSchema).length(7).optional(),
+  dtfRollWidthCm: z.number().min(20).max(200).optional(),
+  rollSafeMarginCm: z.number().min(0).max(15).optional(),
+  maxSinglePrintHeightCm: z.number().min(10).max(150).optional(),
+  heatPressNotes: z.string().max(1000).optional(),
+});
+
+export const adminProductionOrderPatchSchema = z.object({
+  stage: z
+    .enum([
+      "QUEUED",
+      "ARTWORK_QC",
+      "READY_TO_PRINT",
+      "PRINTING",
+      "HEAT_PRESS",
+      "FINAL_QC",
+      "PACKED",
+    ])
+    .optional(),
+  productionMethod: z
+    .enum(["DTF_ROLL", "DTF_SHEET", "SCREEN_PRINT", "EMBROIDERY"])
+    .optional(),
+  assignedOperatorId: z.string().nullable().optional(),
+  explicitOperatorChange: z.boolean().optional(),
+  rollBatchCode: z.string().max(80).optional(),
+  internalNotes: z.string().max(1500).optional(),
+});

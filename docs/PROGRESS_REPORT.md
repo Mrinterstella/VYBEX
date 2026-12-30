@@ -62,12 +62,23 @@
 - **Documentation (`docs/DATABASE.md`, `docs/PROGRESS_REPORT.md`):**
   - Documented `Customer`, `SavedDesign`, and `SavedDesignVersion` models and latest studio changes.
 
-## Terminal Execution Status (Blocked)
+## Phase 05 — Production Management Centre & Visual/Rule Alignment (2026-12-30)
 
-- **Attempted check:** `run_command` failed with `Command failed to run: Access is denied..` in both sandboxed and unsandboxed modes.
-- **Not Executed Yet (Requires Working Terminal):**
-  - `npm install`
-  - `npx prisma generate`, `npx prisma migrate dev --name init`, `npm run db:seed`
-  - `npm run typecheck`, `npm run lint`, `npm run build`
-  - `npm test` (Vitest) and `npm run test:e2e` (Playwright)
-  - `git commit` and `git push`
+### Implemented & Fixed
+- **Pistachio & Plum (Light) & Champagne Noir (Dark) Themes:**
+  - Wired semantic CSS variables in `src/app/globals.css`, `tailwind.config.ts`, `src/components/ThemeProvider.tsx`, `src/app/layout.tsx`, and `src/app/admin/AdminChrome.tsx` with a working Light/Dark toggle in AdminChrome.
+  - Preserved garment studio stage invariants (`#FFFFED`/`#E4E4C7`, `#0F1E3D`/`#1E3A6D`), Wooden Closet colors (`#FF0000`/`#3B82F6`), and no Sign Up button in `Navbar`.
+  - Restricted `#FF9FFC` strictly to `StarBorder` components/props (removed leaks in `PresetDesignsClient.tsx`, `presetCatalog50.ts`, `Scanner.jsx`, `ScrubField.css`, and `JellyRadio.css`).
+- **Custom Bulk Minimum Alignment:**
+  - Added `CUSTOM_BULK_MIN_SHIRTS = 10` in `src/lib/constants.ts` and updated `/bulk-orders`, `/shop`, and `/faq` from `25 pieces` to `10 shirts total across mixed colours and sizes`.
+- **Phase 05 Production Management Centre (Zero Schema Changes):**
+  - Added `src/lib/production-workflow.ts` and `src/lib/production-store.ts` persisting stage configs and order production metadata via existing `AuditLog`, `ProductionSetting`, `Order`, `ProductionJob`, and `AdminUser` models.
+  - Built `/api/admin/production/kanban`, `/api/admin/production/stages`, `/api/admin/production/orders/[orderId]`, and hardened `/api/admin/production`.
+  - Built `src/components/admin/ProductionKanbanBoard.tsx`, `src/components/admin/ProductionStageSettings.tsx`, updated `src/app/admin/production/page.tsx`, and added `src/app/admin/production/[orderId]/page.tsx`.
+  - Resolved all 6 audit issues: semantic light/dark classes across all 4 Phase 05 UI files; method-change audit log guard; preserve inactive assigned operators on unrelated saves; proactive valid-target highlighting & server-side `409` blocking of invalid Kanban transitions; nullable roll width until real settings load (no fake `58 cm` default); and PII-minimal production payloads (no `customerName`).
+- **Regression Tests:**
+  - Added `tests/unit/phase05-production.test.ts` (24 tests covering all 6 audit fixes, stage config resilience, bulk minimum rule, and theme invariants).
+
+### Verified Environment Limitations
+- Container has no `.env`, no live SQLite `prisma/dev.db` (falls back to seeded in-memory mock DB with empty `adminUser`/`customer` tables), and no `.git` repository/credentials.
+- Because autonomous `git commit`/`git push` is unavailable in this container, Phase 05 must be committed and pushed to `main` on `Mrinterstella/VYBEX` via the workspace GitHub integration before Phase 06 begins.

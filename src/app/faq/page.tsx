@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CUSTOM_BULK_MIN_SHIRTS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "FAQ — Custom DTF Printing Questions",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
 
 const FAQS = [
   { q: "What printing method does VYBEX use?", a: "We use DTF (Direct to Film) roll-based printing. Your artwork is printed onto a PET film at high resolution, then heat-pressed onto the garment. This delivers vibrant, durable prints on both Black and White fabrics with excellent wash durability and fine detail reproduction." },
-  { q: "What is the minimum order quantity?", a: "There is no minimum quantity for custom single orders via the online store. Bulk / team orders (25+ pieces) are handled via a separate enquiry form for better per-piece pricing and size-mix flexibility." },
+  { q: "What is the minimum order quantity?", a: `Standard ready-design tees can be ordered individually online. Custom bulk orders have a minimum of ${CUSTOM_BULK_MIN_SHIRTS} shirts total across the entire order (mixed colours, fits, and sizes are allowed where stock permits).` },
   { q: "What file formats can I upload for my artwork?", a: "PNG (recommended — with transparent background), JPEG/JPG, WebP, and SVG. For best results, upload PNG files with a transparent background at 300 DPI or higher at the intended print size. The customizer will display a resolution warning if your file is under the minimum acceptable DPI." },
   { q: "What DPI resolution do I need?", a: "We recommend 300 DPI at the final physical print size. The minimum acceptable is 150 DPI. If your image is too low-resolution, the customizer will show a warning and ask you to either upload a higher-resolution file or reduce the print size. SVG vector files always print at full quality." },
   { q: "Does my artwork need a transparent background?", a: "For uploads intended for coloured garments (especially Black tees), a transparent background PNG is strongly recommended — otherwise the background colour will be printed on the fabric. If your file has an opaque background, the system will warn you during the quality check so you can review it before proceeding." },
@@ -17,7 +18,7 @@ const FAQS = [
   { q: "What are the maximum print dimensions?", a: "Print zones are configurable. By default: Front zone ~28 × 36 cm, Back zone ~30 × 40 cm, within the usable DTF roll width. The customizer displays print area guides and warns if your artwork placement exceeds the usable area." },
   { q: "Do I confirm the artwork before printing?", a: "Yes. After submitting your order, a WhatsApp message is opened to our studio with your full order summary. We review your artwork file, confirm final pricing and any adjustments, and you approve before the job goes to print. No payment is taken until this confirmation step is complete." },
   { q: "How do I track my order?", a: "Use the Order Tracking page at /track-order with your VYBEX order reference (format: VYBEX-YYYYMMDD-XXXX). You can see your current status (Received → Confirmed → Printing → Ready → Shipped → Delivered) and status history." },
-  { q: "Can I do bulk or team orders?", a: "Yes. Use the Bulk Orders enquiry form to share your size mix, colour breakdown, fit preferences, and estimated quantity (minimum 25 pieces). Our team will respond via WhatsApp with a quote and production timeline." },
+  { q: "Can I do bulk or team orders?", a: `Yes. Use the Bulk Orders enquiry form to share your size mix, colour breakdown, fit preferences, and estimated quantity (minimum ${CUSTOM_BULK_MIN_SHIRTS} shirts total across mixed colours and sizes). Our team will respond via WhatsApp with a quote and production timeline.` },
 ];
 
 export default function FaqPage() {

@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { QC_STATUSES } from "@/lib/constants";
+import { QC_STATUSES, type ProductionStage } from "@/lib/constants";
+import type {
+  KanbanCardDTO,
+  ProductionStageConfig,
+} from "@/lib/production-workflow";
+import { ProductionKanbanBoard } from "@/components/admin/ProductionKanbanBoard";
+import { ProductionStageSettings } from "@/components/admin/ProductionStageSettings";
 
 interface ProductionJob {
   id: string;
@@ -39,7 +45,6 @@ interface ProductionJob {
     order: {
       id: string;
       reference: string;
-      customerName: string;
       status: string;
     };
   };
@@ -61,10 +66,16 @@ interface GangSheetPlan {
   unfitItems: string[];
 }
 
+type ProductionTab = "kanban" | "qc" | "stages";
+
 export default function AdminProductionPage() {
+  const [activeTab, setActiveTab] = useState<ProductionTab>("kanban");
   const [jobs, setJobs] = useState<ProductionJob[]>([]);
+  const [kanbanCards, setKanbanCards] = useState<KanbanCardDTO[]>([]);
+  const [stageConfigs, setStageConfigs] = useState<ProductionStageConfig[]>([]);
   const [gangPlan, setGangPlan] = useState<GangSheetPlan | null>(null);
-  const [rollWidthCm, setRollWidthCm] = useState<number>(58);
+  // Audit Fix #5: Start null rather than pretending roll width is 58 cm before loaded.
+  const [rollWidthCm, setRollWidthCm] = useState<number | null>(null);
   const [qcFilter, setQcFilter] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [busyJobId, setBusyJobId] = useState<string | null>(null);
@@ -82,8 +93,17 @@ export default function AdminProductionPage() {
       const json = await res.json();
       if (res.ok && json.ok && json.data) {
         setJobs(json.data.jobs ?? []);
+        setKanbanCards(json.data.kanbanCards ?? []);
+        setStageConfigs(json.data.stageConfigs ?? []);
         setGangPlan(json.data.gangPlan ?? null);
-        setRollWidthCm(json.data.setting?.dtfRollWidthCm ?? 58);
+        const loadedWidth = json.data.setting?.dtfRollWidthCm;
+        setRollWidthCm(
+          typeof loadedWidth === "number" && Number.isFinite(loadedWidth)
+            ? loadedWidth
+            : null
+        );
+      } else {
+        setError(json.error || "Could not load DTF production queue.");
       }
     } catch {
       setError("Could not load DTF production queue.");
@@ -95,6 +115,39 @@ export default function AdminProductionPage() {
   useEffect(() => {
     loadProduction();
   }, [loadProduction]);
+
+  async function handleMoveStage(orderId: string, toStage: ProductionStage) {
+    setError(null);
+    setFeedback(null);
+    const previousCards = kanbanCards;
+    setKanbanCards((prev) =>
+      prev.map((card) =>
+        card.orderId === orderId ? { ...card, stage: toStage } : card
+      )
+    );
+
+    const res = await fetch("/api/admin/production/kanban", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId, toStage }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.ok) {
+      setKanbanCards(previousCards);
+      throw new Error(json.error || "Stage move rejected.");
+    }
+    const updatedCard: KanbanCardDTO | undefined = json.data?.card;
+    if (updatedCard) {
+      setKanbanCards((prev) =>
+        prev.map((card) => (card.orderId === orderId ? updatedCard : card))
+      );
+    }
+    setFeedback(
+      json.data?.unchanged
+        ? "Order is already in that stage."
+        : `Moved order to ${toStage.replace(/_/g, " ")}.`
+    );
+  }
 
   async function updateQc(
     jobId: string,
@@ -120,7 +173,11 @@ export default function AdminProductionPage() {
       if (!res.ok || !json.ok) {
         throw new Error(json.error || "Failed to update QC status");
       }
-      setFeedback(`Updated QC status to ${qcStatus}.`);
+      setFeedback(
+        json.data?.unchanged
+          ? "No QC changes detected."
+          : `Updated QC status to ${qcStatus}.`
+      );
       await loadProduction();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update QC.");
@@ -151,102 +208,166 @@ export default function AdminProductionPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="p-6 sm:p-8 space-y-6 text-vx-text">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-vx-divider pb-5">
         <div>
-          <h1 className="font-display text-2xl font-bold">
-            DTF Roll Production &amp; Artwork QC
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-vx-heading">
+            Production Management Centre
           </h1>
-          <p className="font-mono text-xs text-zinc-400 mt-1">
-            Configured Roll Width: {rollWidthCm} cm (Not locked to A3)
+          <p className="font-mono text-xs text-vx-muted mt-1">
+            {loading
+              ? "Loading configured DTF roll width…"
+              : rollWidthCm !== null
+                ? `Configured Roll Width: ${rollWidthCm} cm`
+                : "DTF Roll Width: Not configured yet"}
           </p>
         </div>
-        <select
-          value={qcFilter}
-          onChange={(e) => setQcFilter(e.target.value)}
-          className="bg-obsidian border border-border-dark text-off-white px-3 py-2 text-xs font-mono"
-        >
-          <option value="ALL">All QC States</option>
-          {QC_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              ["kanban", "Kanban Board"],
+              ["qc", "Artwork QC & Gang Sheet"],
+              ["stages", "Stage & Roll Settings"],
+            ] as const
+          ).map(([tab, label]) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`px-3.5 py-2 font-mono text-xs uppercase tracking-wider border transition-colors ${
+                activeTab === tab
+                  ? "bg-vx-accent text-vx-accent-ink border-vx-accent font-bold"
+                  : "bg-vx-surface border-vx-input-border text-vx-text hover:bg-vx-surface-elevated"
+              }`}
+            >
+              {label}
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
       {feedback && (
-        <div className="bg-obsidian border border-acid-lime text-acid-lime px-4 py-2.5 font-mono text-xs">
+        <div
+          role="status"
+          className="bg-vx-surface-elevated border border-vx-accent text-vx-heading px-4 py-2.5 font-mono text-xs"
+        >
           {feedback}
         </div>
       )}
       {error && (
-        <div className="bg-red-950/70 border border-red-700 text-red-200 px-4 py-2.5 text-xs">
+        <div
+          role="alert"
+          className="bg-red-600/10 border border-red-600/60 text-vx-text px-4 py-2.5 text-xs font-mono"
+        >
           {error}
         </div>
       )}
 
-      {/* Roll Gang Sheet Nesting Plan */}
-      {gangPlan && (
-        <div className="bg-obsidian border border-border-dark p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-mono text-xs uppercase tracking-wider text-acid-lime font-bold">
-              Roll Gang-Sheet Nesting Plan (Approved / Exported Jobs)
-            </h2>
-            <div className="font-mono text-xs text-zinc-300 flex flex-wrap gap-4">
-              <span>Usable Roll Width: {gangPlan.usableWidthCm} cm</span>
-              <span>Estimated Roll Length: {gangPlan.totalLengthCm} cm</span>
-              <span>Efficiency: {gangPlan.efficiencyPercent}%</span>
+      {activeTab === "kanban" && (
+        <div className="space-y-4">
+          {loading ? (
+            <div className="border border-vx-divider bg-vx-surface p-8 font-mono text-xs text-vx-muted">
+              Loading production Kanban board…
             </div>
-          </div>
-          {gangPlan.placements.length === 0 ? (
-            <p className="text-xs text-zinc-400">
-              Approve one or more print jobs to compute gang-sheet roll nesting.
-            </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {gangPlan.placements.map((p) => (
-                <div
-                  key={p.id}
-                  className="bg-charcoal border border-border-dark px-3 py-2 font-mono text-[11px]"
-                >
-                  <div className="font-bold text-off-white truncate">{p.label}</div>
-                  <div className="text-zinc-400">
-                    Pos ({p.xCm}, {p.yCm}) cm · {p.widthCm}×{p.heightCm} cm
-                    {p.rotated ? " · Rotated 90°" : ""}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {gangPlan.unfitItems.length > 0 && (
-            <div className="text-xs text-red-400 font-mono">
-              Exceeds usable roll width: {gangPlan.unfitItems.join(", ")}
-            </div>
+            <ProductionKanbanBoard
+              cards={kanbanCards}
+              stageConfigs={stageConfigs}
+              onMoveStage={handleMoveStage}
+            />
           )}
         </div>
       )}
 
-      {/* Jobs List */}
-      <div className="space-y-4">
-        {loading ? (
-          <div className="font-mono text-xs text-zinc-400">Loading production queue…</div>
-        ) : jobs.length === 0 ? (
-          <div className="bg-obsidian border border-border-dark p-8 text-center font-mono text-xs text-zinc-400">
-            No DTF production jobs matching filter.
+      {activeTab === "qc" && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-xl font-bold text-vx-heading">
+              Artwork QC Queue
+            </h2>
+            <select
+              aria-label="Filter QC status"
+              value={qcFilter}
+              onChange={(e) => setQcFilter(e.target.value)}
+              className="bg-vx-surface border border-vx-input-border text-vx-text px-3 py-2 text-xs font-mono"
+            >
+              <option value="ALL">All QC States</option>
+              {QC_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
           </div>
-        ) : (
-          jobs.map((job) => (
-            <ProductionJobCard
-              key={job.id}
-              job={job}
-              busy={busyJobId === job.id}
-              onUpdateQc={updateQc}
-              onExportPng={exportPng}
-            />
-          ))
-        )}
-      </div>
+
+          {gangPlan && (
+            <div className="bg-vx-surface border border-vx-divider p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-mono text-xs uppercase tracking-wider text-vx-heading font-bold">
+                  Roll Gang-Sheet Nesting Plan (Approved / Exported Jobs)
+                </h3>
+                <div className="font-mono text-xs text-vx-muted flex flex-wrap gap-4">
+                  <span>Usable Roll Width: {gangPlan.usableWidthCm} cm</span>
+                  <span>Estimated Roll Length: {gangPlan.totalLengthCm} cm</span>
+                  <span>Efficiency: {gangPlan.efficiencyPercent}%</span>
+                </div>
+              </div>
+              {gangPlan.placements.length === 0 ? (
+                <p className="text-xs text-vx-muted">
+                  Approve one or more print jobs to compute gang-sheet roll nesting.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {gangPlan.placements.map((p) => (
+                    <div
+                      key={p.id}
+                      className="bg-vx-surface-elevated border border-vx-divider px-3 py-2 font-mono text-[11px]"
+                    >
+                      <div className="font-bold text-vx-text truncate">{p.label}</div>
+                      <div className="text-vx-muted">
+                        Pos ({p.xCm}, {p.yCm}) cm · {p.widthCm}×{p.heightCm} cm
+                        {p.rotated ? " · Rotated 90°" : ""}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {gangPlan.unfitItems.length > 0 && (
+                <div className="text-xs text-red-700 dark:text-red-300 font-mono">
+                  Exceeds usable roll width: {gangPlan.unfitItems.join(", ")}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-4">
+            {loading ? (
+              <div className="font-mono text-xs text-vx-muted">
+                Loading production queue…
+              </div>
+            ) : jobs.length === 0 ? (
+              <div className="bg-vx-surface border border-vx-divider p-8 text-center font-mono text-xs text-vx-muted">
+                No DTF production jobs matching filter.
+              </div>
+            ) : (
+              jobs.map((job) => (
+                <ProductionJobCard
+                  key={job.id}
+                  job={job}
+                  busy={busyJobId === job.id}
+                  onUpdateQc={updateQc}
+                  onExportPng={exportPng}
+                />
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "stages" && (
+        <ProductionStageSettings onSaved={loadProduction} />
+      )}
     </div>
   );
 }
@@ -272,34 +393,34 @@ function ProductionJobCard({
   const [batchCode, setBatchCode] = useState(job.rollBatchCode ?? "");
 
   return (
-    <div className="bg-obsidian border border-border-dark p-5 space-y-4">
+    <div className="bg-vx-surface border border-vx-divider p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
-              href={`/admin/orders/${job.orderItem.order.id}`}
-              className="font-mono font-bold text-acid-lime hover:underline"
+              href={`/admin/production/${job.orderItem.order.id}`}
+              className="font-mono font-bold text-vx-heading hover:underline"
             >
               {job.orderItem.order.reference}
             </Link>
-            <span className="font-mono text-xs px-2 py-0.5 bg-charcoal border border-border-dark">
+            <span className="font-mono text-xs px-2 py-0.5 bg-vx-surface-elevated border border-vx-divider text-vx-text">
               {job.side} · {job.sourceType}
             </span>
-            <span className="font-mono text-xs text-zinc-300">
+            <span className="font-mono text-xs text-vx-muted">
               {job.qcStatus}
             </span>
           </div>
-          <p className="text-xs text-zinc-300 mt-1">
-            {job.orderItem.order.customerName} · {job.orderItem.quantity}×{" "}
-            {job.orderItem.colorName} {job.orderItem.fitName} ({job.orderItem.sizeCode})
+          <p className="text-xs text-vx-muted mt-1">
+            {job.orderItem.quantity}× {job.orderItem.colorName}{" "}
+            {job.orderItem.fitName} ({job.orderItem.sizeCode})
           </p>
         </div>
 
         <div className="font-mono text-xs text-right space-y-0.5">
-          <div>
+          <div className="text-vx-text">
             Size: {job.physicalWidthCm.toFixed(1)} × {job.physicalHeightCm.toFixed(1)} cm
           </div>
-          <div className="text-zinc-400">
+          <div className="text-vx-muted">
             {Math.round(job.effectiveDpi)} DPI ({job.dpiStatus}) · Rights:{" "}
             {job.rightsVerified ? "Yes" : "No"}
           </div>
@@ -307,7 +428,7 @@ function ProductionJobCard({
       </div>
 
       {(job.transparencyWarning || job.contrastWarning) && (
-        <div className="bg-amber-950/50 border border-amber-700 text-amber-200 px-3 py-2 text-xs space-y-1">
+        <div className="bg-amber-500/15 border border-amber-600/50 text-vx-text px-3 py-2 text-xs space-y-1">
           {job.transparencyWarning && <p>Alpha warning: {job.transparencyWarning}</p>}
           {job.contrastWarning && <p>Contrast warning: {job.contrastWarning}</p>}
         </div>
@@ -319,7 +440,7 @@ function ProductionJobCard({
             href={`/api/admin/files/upload/${job.artworkUpload.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 border border-border-dark bg-charcoal text-off-white hover:border-acid-lime"
+            className="px-3 py-1.5 border border-vx-input-border bg-vx-surface-elevated text-vx-text hover:border-vx-accent"
           >
             Download Customer Original ({job.artworkUpload.originalFilename} ·{" "}
             {job.artworkUpload.pixelWidth}×{job.artworkUpload.pixelHeight})
@@ -329,7 +450,7 @@ function ProductionJobCard({
           type="button"
           disabled={busy}
           onClick={() => onExportPng(job.id)}
-          className="px-3 py-1.5 bg-acid-lime text-obsidian font-bold hover:bg-acid-lime-dark disabled:opacity-50"
+          className="px-3 py-1.5 bg-vx-accent text-vx-accent-ink font-bold hover:opacity-90 disabled:opacity-50"
         >
           {busy ? "Working…" : "Generate Production DTF PNG"}
         </button>
@@ -338,22 +459,22 @@ function ProductionJobCard({
             href={`/api/admin/files/production/${job.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 border border-acid-lime text-acid-lime hover:bg-acid-lime hover:text-obsidian"
+            className="px-3 py-1.5 border border-vx-accent text-vx-heading hover:bg-vx-accent hover:text-vx-accent-ink transition-colors"
           >
             Download Exported DTF PNG ({job.productionPixelW}×{job.productionPixelH} px)
           </a>
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-border-dark text-xs">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-3 border-t border-vx-divider text-xs">
         <div>
-          <label className="block font-mono text-[10px] uppercase text-zinc-400 mb-1">
+          <label className="block font-mono text-[10px] uppercase text-vx-muted mb-1">
             QC Decision
           </label>
           <select
             value={qcStatus}
             onChange={(e) => setQcStatus(e.target.value)}
-            className="w-full bg-charcoal border border-border-dark px-2.5 py-2 text-off-white"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-2.5 py-2 text-vx-text"
           >
             {QC_STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -363,7 +484,7 @@ function ProductionJobCard({
           </select>
         </div>
         <div>
-          <label className="block font-mono text-[10px] uppercase text-zinc-400 mb-1">
+          <label className="block font-mono text-[10px] uppercase text-vx-muted mb-1">
             Roll Batch Code
           </label>
           <input
@@ -371,11 +492,11 @@ function ProductionJobCard({
             value={batchCode}
             onChange={(e) => setBatchCode(e.target.value)}
             placeholder="e.g. ROLL-012"
-            className="w-full bg-charcoal border border-border-dark px-2.5 py-2 text-off-white font-mono"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-2.5 py-2 text-vx-text font-mono"
           />
         </div>
         <div>
-          <label className="block font-mono text-[10px] uppercase text-zinc-400 mb-1">
+          <label className="block font-mono text-[10px] uppercase text-vx-muted mb-1">
             Reviewer Notes
           </label>
           <input
@@ -383,7 +504,7 @@ function ProductionJobCard({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="QC notes"
-            className="w-full bg-charcoal border border-border-dark px-2.5 py-2 text-off-white"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-2.5 py-2 text-vx-text"
           />
         </div>
         <div className="flex items-end">
@@ -391,7 +512,7 @@ function ProductionJobCard({
             type="button"
             disabled={busy}
             onClick={() => onUpdateQc(job.id, qcStatus, notes, batchCode)}
-            className="w-full border border-off-white text-off-white font-mono uppercase py-2 hover:bg-off-white hover:text-obsidian disabled:opacity-50"
+            className="w-full border border-vx-accent text-vx-heading font-mono uppercase py-2 hover:bg-vx-accent hover:text-vx-accent-ink transition-colors disabled:opacity-50"
           >
             Save QC Review
           </button>

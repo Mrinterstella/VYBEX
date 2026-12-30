@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { GlobalStarBorderEffect } from "@/components/ui/GlobalStarBorderEffect";
 import { BackgroundScanner } from "@/components/BackgroundScanner";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { getSiteUrl } from "@/lib/env";
 
 const inter = Inter({
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a0a0f",
+  themeColor: "#DDEBB0",
 };
 
 export default function RootLayout({
@@ -65,30 +66,34 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="light"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
     >
-      <body className="min-h-screen flex flex-col vx-bg-gallery text-[#111318]">
+      <body className="min-h-screen flex flex-col vx-bg-gallery text-vx-text">
         <div className="fixed inset-0 z-0 vx-grain" aria-hidden="true" />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-[#0a0a0f] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[#f5f5f5] focus:ring-2 focus:ring-[#C8FF00]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-vx-accent focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-vx-accent-ink focus:ring-2 focus:ring-vx-heading"
         >
           Skip to main content
         </a>
         <BackgroundScanner />
         <CustomCursor />
         <GlobalStarBorderEffect />
-        <div className="relative z-[1] min-h-screen flex flex-col">
-          <CartProvider>
-            <PutInBagProvider>
-              <Navbar />
-              <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-                {children}
-              </main>
-              <Footer />
-            </PutInBagProvider>
-          </CartProvider>
-        </div>
+        <ThemeProvider>
+          <div className="relative z-[1] min-h-screen flex flex-col">
+            <CartProvider>
+              <PutInBagProvider>
+                <Navbar />
+                <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                  {children}
+                </main>
+                <Footer />
+              </PutInBagProvider>
+            </CartProvider>
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );

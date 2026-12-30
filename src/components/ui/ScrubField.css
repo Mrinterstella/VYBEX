@@ -28,7 +28,7 @@
 }
 
 .scrub-field:focus-within {
-  outline: 2px solid #ff9ffc;
+  outline: 2px solid var(--vx-accent, #6D1F66);
   outline-offset: 2px;
 }
 
