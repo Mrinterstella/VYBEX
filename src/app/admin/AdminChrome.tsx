@@ -7,6 +7,7 @@ import {
   BarChart3,
   Boxes,
   Calculator,
+  Cpu,
   ExternalLink,
   Image as ImageIcon,
   LogOut,
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { href: "/admin/designs", label: "Design Library", icon: ImageIcon },
   { href: "/admin/production", label: "DTF Production", icon: Printer },
   { href: "/admin/reports", label: "Business Intel", icon: BarChart3 },
+  { href: "/admin/ai-agent", label: "AI Agent", icon: Cpu },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

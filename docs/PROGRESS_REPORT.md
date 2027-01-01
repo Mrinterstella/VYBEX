@@ -231,3 +231,42 @@
 - **Remaining environment limitations:** Container has no `.env`, no live SQLite `prisma/dev.db`/seeded accounts, no Playwright Chromium binary, and no `.git`/`gh` credentials for autonomous push. Authenticated browser verification and GitHub sync of Phase 09 await user workspace session/sync.
 - **Next concrete task:** **Phase 10 — VYBEX Admin-Only AI Agent**.
 
+## Phase 10 — VYBEX Admin-Only AI Agent (2026-12-31)
+
+### Verified Phase 09 Remote Checkpoint
+- Confirmed `Mrinterstella/VYBEX` (`main`) HEAD SHA before Phase 10 implementation: `9d5498f32cdf01d06db78ec18c907c6d739c5052` (`2026-12-30T10:29:32Z`, `feat(support): implement Phase 09 customer retention and support`), with **31/31** Phase 09 files matching exact Git blob SHA-1 hashes.
+
+### Implemented (Zero Breaking Schema Changes, Zero New Dependencies)
+- **Domain, Safety & Intent Engine (`src/lib/admin-ai.ts`):**
+  - Strictly typed contracts for provider status, operational scopes, KPI cards, structured tables, source citations, calculation basis, date periods, conversations, and confirmation-gated action proposals.
+  - Prompt-injection detection (`detectPromptInjection`), secret/token redaction (`redactSensitiveText`), delimiter neutralization (`sanitizeUntrustedText`), PII contact masking (`maskEmail`, `maskPhone`), and explicit hard blocks (`detectDisallowedActionRequest`) preventing payment approvals, marking orders `PAID`, deletions, role/permission edits, or arbitrary SQL.
+  - Deterministic intent classifier routing questions across `overview`, `orders`, `production`, `inventory`, `quotes`, `analytics`, `customers`, and `support`, plus exact `VYBEX-YYYYMMDD-XXXX` and `VBQ-...` reference lookup parsing.
+- **Zero-Dependency Provider Abstraction (`src/lib/admin-ai-provider.ts`):**
+  - Reads optional server-side environment variables only (`VYBEX_AI_PROVIDER`, `VYBEX_AI_API_KEY`, `VYBEX_AI_MODEL`, `VYBEX_AI_BASE_URL`) without modifying `.env` / `.env.example` or hardcoding credentials.
+  - Reports honest `GROUNDED_LOCAL_ONLY` status (`configured: false`) when credentials are absent, and enforces HTTPS + non-private-IP SSRF checks, abort timeouts, minimal context framing inside `<untrusted_data>`, and automatic fallback to grounded local analysis if an external provider fails.
+- **Grounded Intelligence & Conversation Store (`src/lib/admin-ai-store.ts`):**
+  - Reuses existing VYBEX stores directly: `loadBusinessIntelligenceReport` (`analytics-store.ts`), `getInventoryDashboardSnapshot` / `listStockMovements` / `listPurchaseOrders` (`inventory-store.ts`), `getOrderProductionMetaMap` / `getProductionStageConfigs` (`production-store.ts`), `listAdminCustomers` / `listAdminReviews` / `listAdminSupportRequests` / `updateAdminSupportRequest` (`customer-experience-store.ts`), `prisma.order`, and `BULK_QUOTE_SUBMITTED_AUDIT_ACTION`.
+  - Preserves business rules: counts strictly `paymentStatus = PAID && status != CANCELLED` as paid revenue, enforces the 10-shirt total minimum bulk rule, flags placeholder unit costs, flags unconfigured DTF roll width without silent fallback, and never duplicates inventory movements.
+  - Strict per-admin conversation isolation (`ownerId === admin.sub`) stored in `AuditLog` (`AI_CONVERSATION_CREATED`, `AI_CONVERSATION_DELETED`, `AI_MESSAGE_RECORDED`, `AI_ACTION_PROPOSED`, `AI_ACTION_RESOLVED`), capped context window (`8` turns), and confirmation-gated allowlisted actions (`CREATE_OPERATIONAL_REPORT_SNAPSHOT`, `FLAG_LOW_STOCK_FOLLOWUP`, `UPDATE_ENQUIRY_STATUS`, `UPDATE_SUPPORT_STATUS`) with replay protection (`409`).
+- **Admin-Only API Routes (all calling `requireAdminSession`, Zod-validated, rate-limited):**
+  - `GET /api/admin/ai/status`
+  - `GET/POST /api/admin/ai/conversations`
+  - `GET/DELETE /api/admin/ai/conversations/[id]`
+  - `POST /api/admin/ai/conversations/[id]/messages` (includes `16 KB` payload cap and `30/min` rate limit)
+  - `POST /api/admin/ai/actions` (explicit action proposals)
+  - `POST /api/admin/ai/actions/[actionId]` (explicit `CONFIRM` / `CANCEL` execution)
+- **Admin AI Agent Workspace UI:**
+  - `src/app/admin/ai-agent/page.tsx` (server-protected route redirecting unauthenticated requests to `/admin/login`).
+  - `src/components/admin/ai/AdminAiAgentClient.tsx` — responsive 3-zone operational workspace built strictly with semantic `vx-*` tokens (Pistachio & Plum light / Champagne Noir dark), zero `Sparkles`, zero emoji, zero gradients, zero skeleton loaders, honest unconfigured-provider notice, KPI cards, structured tables, source deep links, copyable answers, inline session deletion confirmation, and explicit Confirm/Cancel action cards.
+  - Added `AI Agent` (`/admin/ai-agent`) with `Cpu` icon to `src/app/admin/AdminChrome.tsx`.
+- **Zod Schemas (`src/lib/validators.ts`):**
+  - Added `adminAiCreateConversationSchema`, `adminAiMessageSchema`, `adminAiActionDecisionSchema`, and `adminAiActionProposeSchema`.
+
+### Verification (2026-12-31)
+- `bun run typecheck`: **PASSED** (`EXIT_CODE=0`).
+- `NODE_ENV=test bun run test`: **PASSED** (`EXIT_CODE=0`, **13/13** test files, **99/99** tests including **13** new tests in `tests/unit/phase10-admin-ai.test.ts`).
+- `bun run lint`: **PASSED** (`EXIT_CODE=0`, zero warnings/errors; Next.js 16 `next lint` deprecation notice).
+- **Environment & Provider Limitations:**
+  - External LLM provider credentials are not configured in this environment; AI Agent runs honestly in **Grounded Local Intelligence** mode backed by real VYBEX database records. To activate optional external LLM synthesis later, set `VYBEX_AI_PROVIDER` (`gemini` or `openai_compatible`), `VYBEX_AI_API_KEY`, and `VYBEX_AI_MODEL` in server-side environment variables.
+  - Container has no `.env`, no live SQLite `prisma/dev.db`, no Playwright Chromium binary, and no `.git` / `gh` CLI / push credentials for autonomous GitHub pushes.
+- **Next concrete task:** **Phase 11 — Website Design Studio** (pending Phase 10 remote GitHub checkpoint).

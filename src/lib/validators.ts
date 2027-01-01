@@ -491,3 +491,30 @@ export const adminSupportUpdateSchema = z.object({
   adminNotes: z.string().trim().max(2000).optional().default(""),
   resolutionNote: z.string().trim().max(1000).optional().default(""),
 });
+
+export const adminAiCreateConversationSchema = z.object({
+  title: z.string().trim().min(1).max(80).optional(),
+});
+
+export const adminAiMessageSchema = z.object({
+  prompt: z.string().trim().min(1, "Please enter a question.").max(2000),
+  range: z.enum(["7d", "30d", "90d", "365d", "all"]).optional(),
+});
+
+export const adminAiActionDecisionSchema = z.object({
+  decision: z.enum(["CONFIRM", "CANCEL"]),
+});
+
+export const adminAiActionProposeSchema = z.object({
+  conversationId: z.string().min(1).max(80),
+  actionType: z.enum([
+    "CREATE_OPERATIONAL_REPORT_SNAPSHOT",
+    "FLAG_LOW_STOCK_FOLLOWUP",
+    "UPDATE_ENQUIRY_STATUS",
+    "UPDATE_SUPPORT_STATUS",
+  ]),
+  targetId: z.string().min(1).max(80).optional(),
+  nextStatus: z.enum(["NEW", "IN_REVIEW", "QUOTED", "CLOSED"]).optional(),
+  note: z.string().trim().max(500).optional(),
+});
+
