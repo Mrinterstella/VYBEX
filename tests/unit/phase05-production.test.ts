@@ -271,20 +271,25 @@ describe("Phase 05 — Production Management Centre regression checks", () => {
       }
     });
 
-    it("preserves Pistachio & Plum, Champagne Noir, and garment stage colors", () => {
+    it("preserves Editorial Atelier (Light), Cinematic Digital Atelier (Dark), and garment stage colors", () => {
       const css = readProjectFile("src/app/globals.css");
+      expect(css).not.toContain("#DDEBB0");
       for (const token of [
-        "#DDEBB0",
-        "#EAF3C8",
-        "#C2D291",
-        "#6F7A48",
-        "#6D1F66",
-        "#231426",
-        "#4F4652",
-        "#11100E",
-        "#1A1815",
-        "#E8D2A6",
-        "#F2ECE0",
+        "#FAF8F4",
+        "#F0ECE4",
+        "#FFFFFF",
+        "#D9D2C5",
+        "#A89E8E",
+        "#181512",
+        "#24201C",
+        "#645C53",
+        "#1F1B18",
+        "#0C0C10",
+        "#15151C",
+        "#1E1E28",
+        "#2C2C3A",
+        "#EFE3C8",
+        "#F0EDF2",
         "#D4B475",
         "#FFFFED",
         "#E4E4C7",

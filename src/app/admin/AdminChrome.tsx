@@ -10,6 +10,7 @@ import {
   Cpu,
   ExternalLink,
   Image as ImageIcon,
+  LayoutTemplate,
   LogOut,
   MessageSquare,
   Package,
@@ -32,6 +33,7 @@ const NAV_ITEMS = [
   { href: "/admin/production", label: "DTF Production", icon: Printer },
   { href: "/admin/reports", label: "Business Intel", icon: BarChart3 },
   { href: "/admin/ai-agent", label: "AI Agent", icon: Cpu },
+  { href: "/admin/website-studio", label: "Website Studio", icon: LayoutTemplate },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

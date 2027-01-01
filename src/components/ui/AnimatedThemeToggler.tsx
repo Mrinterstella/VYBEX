@@ -13,7 +13,7 @@ interface AnimatedThemeTogglerProps {
 /**
  * Accessible animated light/dark theme toggle synced to Vybex ThemeProvider
  * (persists in localStorage under `vybex_theme`).
- * Light = Pistachio & Plum · Dark = Champagne Noir.
+ * Light = Premium Editorial Atelier · Dark = Cinematic Digital Atelier.
  */
 export function AnimatedThemeToggler({
   className = "",
@@ -24,8 +24,8 @@ export function AnimatedThemeToggler({
   const isDark = theme === "dark";
 
   const ariaLabel = isDark
-    ? "Switch to Pistachio & Plum light theme"
-    : "Switch to Champagne Noir dark theme";
+    ? "Switch to Editorial Atelier light theme"
+    : "Switch to Cinematic Digital Atelier dark theme";
 
   const transition = prefersReducedMotion
     ? { duration: 0 }
@@ -37,8 +37,10 @@ export function AnimatedThemeToggler({
       onClick={toggleTheme}
       aria-label={ariaLabel}
       aria-pressed={isDark}
-      title={isDark ? "Pistachio & Plum (Light)" : "Champagne Noir (Dark)"}
-      className={`inline-flex items-center justify-center gap-2 px-2.5 py-2 border border-vx-input-border bg-vx-surface-elevated text-vx-heading hover:bg-vx-accent hover:text-vx-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent transition-colors ${className}`}
+      title={isDark ? "Editorial Atelier (Light)" : "Cinematic Digital Atelier (Dark)"}
+      className={`inline-flex items-center justify-center gap-2 px-2.5 py-2 border border-vx-input-border bg-vx-surface-elevated text-vx-heading hover:bg-vx-accent hover:text-vx-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent transition-colors ${
+        isDark ? "rounded-md" : "rounded-none"
+      } ${className}`}
     >
       <span className="relative w-4 h-4 inline-flex items-center justify-center overflow-hidden">
         <motion.span
@@ -61,7 +63,7 @@ export function AnimatedThemeToggler({
       </span>
       {showLabel && (
         <span className="font-mono text-[10px] uppercase tracking-wider">
-          {isDark ? "Dark" : "Light"}
+          {isDark ? "Cinematic" : "Editorial"}
         </span>
       )}
     </button>

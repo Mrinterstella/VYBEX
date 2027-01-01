@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  DM_Sans,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+  Syne,
+} from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import { PutInBagProvider } from "@/components/cart/PutInBagProvider";
@@ -10,16 +16,35 @@ import { GlobalStarBorderEffect } from "@/components/ui/GlobalStarBorderEffect";
 import { BackgroundScanner } from "@/components/BackgroundScanner";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { getSiteUrl } from "@/lib/env";
+import { StudioAnnouncementBar } from "@/components/studio/StudioAnnouncementBar";
+import { buildSafeDesignTokenVars } from "@/lib/website-studio";
+import { getPublishedWebsiteConfig } from "@/lib/website-studio-store";
 
-const inter = Inter({
+const editorialSerif = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["500", "600", "700"],
+  variable: "--font-editorial-serif",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const editorialSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  weight: ["400", "500", "700"],
+  variable: "--font-editorial-sans",
+  display: "swap",
+});
+
+const cinematicDisplay = Syne({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-cinematic-display",
+  display: "swap",
+});
+
+const cinematicSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cinematic-sans",
   display: "swap",
 });
 
@@ -55,26 +80,60 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#DDEBB0",
+  themeColor: "#FAF8F4",
 };
 
-export default function RootLayout({
+function formatSafeVarBlock(selector: string, vars: Record<string, string>): string {
+  const decls = Object.entries(vars)
+    .filter(([k, v]) => /^--vx-[a-z-]+$/.test(k) && /^#[0-9A-F]{6}$/i.test(v))
+    .map(([k, v]) => `${k}: ${v};`)
+    .join(" ");
+  return decls ? `${selector} { ${decls} }` : "";
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let publishedStudio: Awaited<ReturnType<typeof getPublishedWebsiteConfig>> | null = null;
+  try {
+    publishedStudio = await getPublishedWebsiteConfig();
+  } catch {
+    publishedStudio = null;
+  }
+
+  const studioStyleText =
+    publishedStudio && publishedStudio.version > 0
+      ? [
+          formatSafeVarBlock(
+            ':root, [data-theme="light"]',
+            buildSafeDesignTokenVars(publishedStudio.config.designSystem, "light")
+          ),
+          formatSafeVarBlock(
+            '[data-theme="dark"], .dark',
+            buildSafeDesignTokenVars(publishedStudio.config.designSystem, "dark")
+          ),
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : "";
+
   return (
     <html
       lang="en"
       data-theme="light"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${editorialSerif.variable} ${editorialSans.variable} ${cinematicDisplay.variable} ${cinematicSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col vx-bg-gallery text-vx-text">
+        {studioStyleText ? (
+          <style data-vybex-studio-tokens="published">{studioStyleText}</style>
+        ) : null}
         <div className="fixed inset-0 z-0 vx-grain" aria-hidden="true" />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-vx-accent focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-vx-accent-ink focus:ring-2 focus:ring-vx-heading"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-vx-accent focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-vx-accent-ink focus:ring-2 focus:ring-vx-heading"
         >
           Skip to main content
         </a>
@@ -85,6 +144,11 @@ export default function RootLayout({
           <div className="relative z-[1] min-h-screen flex flex-col">
             <CartProvider>
               <PutInBagProvider>
+                {publishedStudio ? (
+                  <StudioAnnouncementBar
+                    announcement={publishedStudio.config.chrome.announcement}
+                  />
+                ) : null}
                 <Navbar />
                 <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
                   {children}

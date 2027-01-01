@@ -4,26 +4,38 @@
 
 :root,
 [data-theme="light"] {
-  /* Pistachio & Plum (Light Theme) */
-  --vx-bg: #DDEBB0;
-  --vx-surface: #EAF3C8;
-  --vx-surface-elevated: #F2F8DC;
-  --vx-divider: #C2D291;
-  --vx-input-border: #6F7A48;
-  --vx-heading: #6D1F66;
-  --vx-text: #231426;
-  --vx-muted: #4F4652;
-  --vx-accent: #6D1F66;
-  --vx-accent-ink: #EAF3C8;
+  /* Light Theme — Premium Editorial Atelier
+     60% Dominant: Alabaster paper (#FAF8F4)
+     30% Secondary: Warm linen / pure white / stone hairlines (#F0ECE4, #FFFFFF, #D9D2C5)
+     10% Accent: Obsidian-espresso ink (#1F1B18) & terracotta accent cue (#8C4A32) */
+  --vx-bg: #FAF8F4;
+  --vx-surface: #F0ECE4;
+  --vx-surface-elevated: #FFFFFF;
+  --vx-divider: #D9D2C5;
+  --vx-input-border: #A89E8E;
+  --vx-heading: #181512;
+  --vx-text: #24201C;
+  --vx-muted: #645C53;
+  --vx-accent: #1F1B18;
+  --vx-accent-secondary: #8C4A32;
+  --vx-accent-ink: #FAF8F4;
 
-  --vx-canvas-top: #DDEBB0;
-  --vx-canvas-bottom: #D3E3A0;
-  --vx-alabaster: #DDEBB0;
-  --vx-surface-legacy: #EAF3C8;
-  --vx-stone: #C2D291;
-  --vx-obsidian: #231426;
-  --vx-graphite: #332037;
-  --vx-hairline: rgba(111, 122, 72, 0.28);
+  --vx-canvas-top: #FDFBF7;
+  --vx-canvas-bottom: #F4EFE6;
+  --vx-alabaster: #FAF8F4;
+  --vx-surface-legacy: #F0ECE4;
+  --vx-stone: #D9D2C5;
+  --vx-obsidian: #181512;
+  --vx-graphite: #3A342E;
+  --vx-hairline: rgba(31, 27, 24, 0.12);
+
+  /* Editorial typography, geometry & motion tokens */
+  --vx-font-heading: var(--font-editorial-serif), Georgia, "Times New Roman", serif;
+  --vx-font-body: var(--font-editorial-sans), system-ui, -apple-system, sans-serif;
+  --vx-radius-card: 0px;
+  --vx-radius-control: 0px;
+  --vx-heading-tracking: -0.02em;
+  --vx-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Preserved garment studio stage invariants */
   --vx-stage-black: #FFFFED;
@@ -34,24 +46,36 @@
 
 [data-theme="dark"],
 .dark {
-  /* Champagne Noir (Dark Theme) */
-  --vx-bg: #11100E;
-  --vx-surface: #1A1815;
-  --vx-surface-elevated: #23201B;
-  --vx-divider: #352F26;
-  --vx-input-border: #645845;
-  --vx-heading: #E8D2A6;
-  --vx-text: #F2ECE0;
-  --vx-muted: #ABA190;
+  /* Dark Theme — Cinematic Digital Atelier
+     60% Dominant: Deep obsidian slate (#0C0C10)
+     30% Secondary: Smoked charcoal surfaces & cool borders (#15151C, #1E1E28, #2C2C3A)
+     10% Accent: Brushed champagne gold (#D4B475) */
+  --vx-bg: #0C0C10;
+  --vx-surface: #15151C;
+  --vx-surface-elevated: #1E1E28;
+  --vx-divider: #2C2C3A;
+  --vx-input-border: #4C4C60;
+  --vx-heading: #EFE3C8;
+  --vx-text: #F0EDF2;
+  --vx-muted: #9D98AA;
   --vx-accent: #D4B475;
-  --vx-accent-ink: #11100E;
+  --vx-accent-secondary: #B89352;
+  --vx-accent-ink: #0C0C10;
 
-  --vx-canvas-top: #11100E;
-  --vx-canvas-bottom: #0C0B09;
-  --vx-alabaster: #11100E;
-  --vx-obsidian: #F2ECE0;
-  --vx-graphite: #23201B;
-  --vx-hairline: rgba(232, 210, 166, 0.14);
+  --vx-canvas-top: #101018;
+  --vx-canvas-bottom: #08080B;
+  --vx-alabaster: #0C0C10;
+  --vx-obsidian: #F0EDF2;
+  --vx-graphite: #1E1E28;
+  --vx-hairline: rgba(212, 180, 117, 0.14);
+
+  /* Cinematic typography, geometry & motion tokens */
+  --vx-font-heading: var(--font-cinematic-display), system-ui, sans-serif;
+  --vx-font-body: var(--font-cinematic-sans), system-ui, -apple-system, sans-serif;
+  --vx-radius-card: 8px;
+  --vx-radius-control: 4px;
+  --vx-heading-tracking: -0.03em;
+  --vx-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Preserved garment studio stage invariants */
   --vx-stage-black: #FFFFED;
@@ -74,17 +98,19 @@
   }
 
   body {
-    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-    background: linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-bg) 55%, var(--vx-canvas-bottom) 100%);
+    font-family: var(--vx-font-body);
+    background-color: var(--vx-bg);
+    background-image: linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-bg) 55%, var(--vx-canvas-bottom) 100%);
     color: var(--vx-text);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 260ms var(--vx-ease), color 220ms var(--vx-ease);
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: var(--font-space-grotesk), system-ui, sans-serif;
-    letter-spacing: -0.03em;
+    font-family: var(--vx-font-heading);
+    letter-spacing: var(--vx-heading-tracking);
   }
 
   ::selection {
@@ -92,9 +118,9 @@
     color: var(--vx-accent-ink);
   }
 
-  /* Unified StarBorder-aligned interaction feedback without forcing pill shapes or aggressive scaling */
+  /* Unified calm interaction feedback without excessive bounce or pill forcing */
   :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border) {
-    transition: transform 120ms ease;
+    transition: transform 140ms var(--vx-ease), background-color 180ms var(--vx-ease), border-color 180ms var(--vx-ease), color 180ms var(--vx-ease);
   }
 
   :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border):active:not(:disabled) {
@@ -108,72 +134,57 @@
 }
 
 @layer utilities {
-  /* Architectural Gallery & Print Atelier background system */
+  /* Subtle archival paper/film texture */
   .vx-grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
     background-size: 120px 120px;
-    opacity: 0.028;
+    opacity: 0.024;
     pointer-events: none;
   }
 
   .vx-bg-gallery {
-    background:
-      radial-gradient(ellipse 75% 45% at 50% 0%, var(--vx-surface-elevated) 0%, transparent 72%),
-      linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-bg) 52%, var(--vx-canvas-bottom) 100%);
+    background: linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-bg) 52%, var(--vx-canvas-bottom) 100%);
   }
 
   .vx-bg-home-top {
-    background:
-      radial-gradient(ellipse 70% 50% at 50% 10%, var(--vx-surface-elevated) 0%, transparent 72%),
-      linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-bg) 100%);
+    background: linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-bg) 100%);
   }
 
   .vx-bg-home-steps {
-    background:
-      linear-gradient(180deg, var(--vx-surface) 0%, var(--vx-bg) 100%);
+    background: linear-gradient(180deg, var(--vx-surface) 0%, var(--vx-bg) 100%);
   }
 
   .vx-bg-lookbook {
-    background:
-      radial-gradient(ellipse 65% 40% at 50% 0%, var(--vx-surface-elevated) 0%, transparent 70%),
-      linear-gradient(180deg, var(--vx-bg) 0%, var(--vx-canvas-bottom) 100%);
+    background: linear-gradient(180deg, var(--vx-bg) 0%, var(--vx-canvas-bottom) 100%);
   }
 
   .vx-bg-workbench {
     background-color: var(--vx-bg);
     background-image:
-      radial-gradient(ellipse 60% 45% at 50% 0%, var(--vx-surface-elevated) 0%, transparent 70%),
       linear-gradient(to right, var(--vx-hairline) 1px, transparent 1px),
       linear-gradient(to bottom, var(--vx-hairline) 1px, transparent 1px);
-    background-size: 100% 100%, 28px 28px, 28px 28px;
+    background-size: 32px 32px;
   }
 
   .vx-bg-archive {
-    background:
-      radial-gradient(circle at 20% 0%, var(--vx-surface-elevated) 0%, transparent 55%),
-      linear-gradient(180deg, var(--vx-bg) 0%, var(--vx-canvas-bottom) 100%);
+    background: linear-gradient(180deg, var(--vx-bg) 0%, var(--vx-canvas-bottom) 100%);
   }
 
   .vx-bg-showroom-hero {
-    background:
-      radial-gradient(ellipse 70% 55% at 68% 42%, var(--vx-surface-elevated) 0%, transparent 68%),
-      linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-bg) 100%);
+    background: linear-gradient(180deg, var(--vx-canvas-top) 0%, var(--vx-bg) 100%);
   }
 
   .vx-bg-showroom-dark {
-    background:
-      radial-gradient(ellipse 65% 55% at 28% 45%, rgba(45, 55, 72, 0.42) 0%, transparent 68%),
-      linear-gradient(160deg, #12151C 0%, #0D0F14 55%, #090A0E 100%);
+    background: linear-gradient(160deg, #14141D 0%, #0C0C10 55%, #08080B 100%);
   }
 
   .vx-bg-admin {
-    background:
-      linear-gradient(180deg, var(--vx-bg) 0%, var(--vx-canvas-bottom) 100%);
+    background: linear-gradient(180deg, var(--vx-bg) 0%, var(--vx-canvas-bottom) 100%);
   }
 
-  /* Pure Black T-shirt studio stage: warm ivory #FFFFED */
+  /* Pure Black T-shirt studio stage: preserved warm ivory #FFFFED */
   .vx-stage-black {
-    background: radial-gradient(circle at 50% 42%, #FFFFF6 0%, #FFFFED 65%, #F4F4DC 100%);
+    background: #FFFFED;
     border-color: var(--vx-stage-black-border);
   }
 
@@ -183,38 +194,56 @@
     border-color: var(--vx-stage-white-border);
   }
 
+  /* Editorial vs Cinematic subtle utility tokens */
+  .vx-nav-editorial-link {
+    position: relative;
+  }
+  .vx-nav-editorial-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background-color: var(--vx-accent-secondary);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms var(--vx-ease);
+  }
+  .vx-nav-editorial-link:hover::after,
+  .vx-nav-editorial-link[data-active="true"]::after {
+    transform: scaleX(1);
+  }
+
   .bg-pearl-studio {
-    background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F7F8F6 58%, #ECEEF1 100%);
+    background: #FAF8F4;
   }
 
   .bg-chrome-surface {
-    background: linear-gradient(135deg, #FFFFFF 0%, #F5F6F7 50%, #ECEEF1 100%);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F0ECE4 100%);
   }
 
   .bg-chrome-dark {
-    background: linear-gradient(145deg, #181B22 0%, #101218 55%, #090A0E 100%);
+    background: linear-gradient(160deg, #181822 0%, #0C0C10 100%);
   }
 
   .chrome-hairline {
-    border-color: rgba(17, 19, 24, 0.12);
+    border-color: var(--vx-divider);
   }
 
   .metallic-text {
-    background: linear-gradient(135deg, #111318 0%, #374151 52%, #111318 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--vx-heading);
   }
 
   .bg-grid-pattern {
-    background-image: linear-gradient(to right, rgba(17, 19, 24, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(17, 19, 24, 0.04) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(24, 21, 18, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(24, 21, 18, 0.04) 1px, transparent 1px);
     background-size: 36px 36px;
   }
 
   .bg-grid-pattern-dark {
-    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(212, 180, 117, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(212, 180, 117, 0.05) 1px, transparent 1px);
     background-size: 36px 36px;
   }
 
@@ -224,15 +253,6 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-  }
-
-  /* Enforce dark ink over bright acid-lime surfaces (opposite-color contrast) */
-  .bg-acid-lime,
-  .bg-acid-lime .text-obsidian,
-  .bg-acid-lime.text-obsidian,
-  .hover\:bg-acid-lime:hover,
-  .hover\:bg-acid-lime:hover.text-obsidian {
-    color: #0A0A0C !important;
   }
 
   a[class*="px-"][class*="py-"] {
@@ -258,13 +278,13 @@
 
 @keyframes vybex-bag-bounce {
   0% { transform: scale(1) translateY(0); }
-  35% { transform: scale(1.16) translateY(3px); }
-  65% { transform: scale(0.95) translateY(-2px); }
+  35% { transform: scale(1.12) translateY(2px); }
+  65% { transform: scale(0.96) translateY(-1px); }
   100% { transform: scale(1) translateY(0); }
 }
 
 .animate-bag-bounce {
-  animation: vybex-bag-bounce 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: vybex-bag-bounce 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

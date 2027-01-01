@@ -269,4 +269,60 @@
 - **Environment & Provider Limitations:**
   - External LLM provider credentials are not configured in this environment; AI Agent runs honestly in **Grounded Local Intelligence** mode backed by real VYBEX database records. To activate optional external LLM synthesis later, set `VYBEX_AI_PROVIDER` (`gemini` or `openai_compatible`), `VYBEX_AI_API_KEY`, and `VYBEX_AI_MODEL` in server-side environment variables.
   - Container has no `.env`, no live SQLite `prisma/dev.db`, no Playwright Chromium binary, and no `.git` / `gh` CLI / push credentials for autonomous GitHub pushes.
-- **Next concrete task:** **Phase 11 — Website Design Studio** (pending Phase 10 remote GitHub checkpoint).
+- **Next concrete task:** **Phase 11 — Website Design Studio** (completed below).
+
+## Phase 11 — Advanced Website Design Studio (2026-12-31)
+
+### Verified Phase 10 Remote Checkpoint
+- Confirmed `Mrinterstella/VYBEX` (`main`) HEAD SHA before Phase 11 implementation: `043ec2a2ea8c1c1079154a42263c655c787c12a3` (`2027-01-01T04:45:31Z`, `feat(admin): implement Phase 10 VYBEX Admin-Only AI Agent`), with **15/15** Phase 10 files matching exact Git blob SHA-1 hashes.
+
+### Implemented (Zero Breaking Schema Changes, Zero New Dependencies)
+- **Domain Engine & Security Guards (`src/lib/website-studio.ts`):**
+  - Strictly typed schemas and Zod validation for `designSystem`, `chrome`, `pages` (9 approved routes: `home`, `about`, `contact`, `faq`, `privacy-policy`, `terms`, `shipping-policy`, `refund-policy`, `size-guide`), `seo`, and 10 structured zero-raw-HTML section types (`hero_banner`, `story_text`, `featured_products`, `featured_collections`, `promo_banner`, `cta_band`, `faq_list`, `values_grid`, `spec_strip`, `image_split`).
+  - Safe allowlists & sanitizers: `STUDIO_ALLOWED_FONTS` (explicitly excluding prohibited `Inter`, `Geist`, `Space Grotesk`), strict `#RRGGBB` hex validation (`buildSafeDesignTokenVars`), `isSafeStudioUrl` (single leading `/` or `https://` only — rejects `javascript:`, `data:`, `//`, `http://`), `sanitizePlainText`, and `isForbiddenNavbarSignUpItem` (blocks Sign Up / Register / Create Account links in the Navbar server-side and client-side).
+  - Read-only `PROTECTED_DESIGN_INVARIANTS` lock preserving `#FFFFED`/`#E4E4C7`, `#0F1E3D`/`#1E3A6D`, `#FF0000`, `#3B82F6`, `starBorderPinkLocked: true` (keeping `#FF9FFC` exclusively inside StarBorder files), `navbarSignUpForbidden: true`, and `bulkMinimumTotalShirts: 10`.
+  - Default seed preserves all 12 original FAQ items and live VYBEX Pistachio & Plum / Champagne Noir palettes.
+- **Versioned Store & Isolated Media (`src/lib/website-studio-store.ts`, `src/lib/storage.ts`):**
+  - Extended `PrivateBucket` with `"studio-assets"` so Website Studio media is completely isolated from customer artwork uploads.
+  - Mutex-serialized (`withStudioLock`) `AuditLog`-backed draft saves with optimistic concurrency (`409` conflict protection), strict draft isolation (`getPublishedWebsiteConfig` never leaks drafts), immutable incrementing version snapshots requiring `confirmPublish: true`, safe `restoreStudioVersionToDraft`, and media reference protection preventing accidental deletion of assets used in published or draft configs (`409` unless forced).
+- **API Routes (all admin routes guarded by `requireAdminSession(["SUPER_ADMIN", "ADMIN"])`, Zod-validated, rate-limited):**
+  - `GET /api/admin/website-studio`
+  - `PUT /api/admin/website-studio/draft`
+  - `POST /api/admin/website-studio/publish`
+  - `POST /api/admin/website-studio/restore`
+  - `GET/POST /api/admin/website-studio/assets` (5 MB max, magic-byte validation, SVG sanitization via `sanitizeSvgBuffer`, raster `width`/`height` extraction via `sharp`)
+  - `PATCH/DELETE /api/admin/website-studio/assets/[assetId]`
+  - `GET /api/website-studio/assets/[assetId]` (public read-only stream strictly scoped to `wsa_[a-f0-9]{16}` Studio assets with `X-Content-Type-Options: nosniff` and strict SVG sandbox CSP)
+- **Visual Composer Workspace (`/admin/website-studio`):**
+  - `src/app/admin/website-studio/page.tsx` — server-protected route redirecting unauthenticated users to `/admin/login` and restricting edits to `SUPER_ADMIN` / `ADMIN` (clear access-restricted notice for `PRODUCTION_MANAGER`).
+  - `src/components/admin/website-studio/WebsiteStudioClient.tsx`, `StudioInspector.tsx`, and `StudioPanels.tsx` — full-viewport composer with Page selector, `Compose` / `Theme` / `Header & Footer` / `Media` / `SEO` / `Versions` tabs, Undo/Redo (`Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`), Desktop/Tablet (`768px`)/Mobile (`390px`) preview frames, HTML5 drag-and-drop + accessible Move Up/Down section reorder, duplicate/hide/delete controls, 10-template section library, unsaved-edits `beforeunload` warning, draft save, and explicit confirmation-gated Publish modal.
+  - Added `Website Studio` (`/admin/website-studio`, `LayoutTemplate` icon) to `src/app/admin/AdminChrome.tsx`.
+- **Real Customer-Facing Storefront Integrations (Published-Only, Zero Editor JS Shipped to Customers):**
+  - `src/components/studio/StudioSectionRenderer.tsx` — shared pure React renderer powering both live public pages and Studio preview identically.
+  - `src/components/studio/StudioAnnouncementBar.tsx` — renders published announcement bar above `<Navbar />` when enabled.
+  - `src/app/layout.tsx` — reads published config safely; renders `<StudioAnnouncementBar />` and applies strictly validated `#RRGGBB` CSS variable overrides when published version `> 0`.
+  - `src/components/Footer.tsx` — renders published tagline, link columns, social links, and copyright note with safe URL checks and fallback defaults.
+  - `src/app/page.tsx` — preserves protected `WoodenWardrobeEntrance`, `VybexCloset`, and `How to use VYBEX`; renders published `home.sections` below them with `generateMetadata()`.
+  - `src/app/about/page.tsx` & `src/app/faq/page.tsx` — powered by published Studio sections and SEO metadata while retaining FAQ Support/Contact links and the locked `CUSTOM_BULK_MIN_SHIRTS` (`10`) notice.
+
+### Dual-Identity Atelier Design Correction & Blocker Status (2027-01-01)
+- **Theme Correction (Rejected Green/Pistachio `#DDEBB0` Removed):**
+  - **Light — Premium Editorial Atelier:** 60% `#FAF8F4` alabaster canvas, 30% `#F0ECE4`/`#FFFFFF`/`#D9D2C5`/`#A89E8E`, 10% `#1F1B18` obsidian-espresso (`#8C4A32` secondary cue), `Cormorant Garamond` serif + `DM Sans`, sharp `0px` radii, left hairline underline-reveal nav + centered serif wordmark (`min-h-[76px]`).
+  - **Dark — Cinematic Digital Atelier:** 60% `#0C0C10` deep obsidian canvas, 30% `#15151C`/`#1E1E28`/`#2C2C3A`/`#4C4C60`, 10% `#D4B475` brushed champagne gold, `Syne` display + `Plus Jakarta Sans`, rounded `8px`/`4px` radii, left display wordmark + centered framed icon rail (`min-h-[60px]`).
+  - Replaced `Inter`/`Space Grotesk` in `src/app/layout.tsx` with `Cormorant_Garamond`, `DM_Sans`, `Syne`, `Plus_Jakarta_Sans`, and `JetBrains_Mono`. Removed hardcoded `#C8FF00`/`#0a0a0f` and `JellyRadio` from `src/components/Navbar.tsx`; integrated `<AnimatedThemeToggler />` (no Sign Up button).
+  - Upgraded Website Design Studio (`StudioPanels.tsx`, `WebsiteStudioClient.tsx`, `StudioSectionRenderer.tsx`, `src/lib/website-studio.ts`) with 60–30–10 role-intent grouping (explicitly not measured pixel percentages), 6 curated non-green Atelier presets, side-by-side Editorial/Cinematic specimen cards, `Editorial`/`Cinematic` preview toggle, live WCAG 2.1 contrast calculation (`>= 4.5:1` AA across all 6 presets), and honest AI status disclosure (`GET /api/admin/ai/status`; prompt-based AI page generation is NOT enabled).
+- **Theme Toggle Audit Finding:** No hanging-lamp or pull-cord theme toggle component exists anywhere in `src/` or `tests/`; the repository's real light/dark toggle is `AnimatedThemeToggler` (`src/components/ui/AnimatedThemeToggler.tsx`), mounted in `Navbar.tsx` and `AdminChrome.tsx`.
+- **Changed Files (Design Correction):** `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/components/Navbar.tsx`, `src/components/Footer.tsx`, `src/components/ui/AnimatedThemeToggler.tsx`, `src/components/studio/StudioSectionRenderer.tsx`, `src/components/admin/website-studio/StudioPanels.tsx`, `src/components/admin/website-studio/WebsiteStudioClient.tsx`, `src/lib/website-studio.ts`, `tests/unit/phase05-production.test.ts`, `tests/unit/phase11-website-studio.test.ts`, `docs/PROGRESS_REPORT.md`.
+- **Verification Results:**
+  - `bun run typecheck`: **PASSED** (`EXIT_CODE=0`).
+  - `NODE_ENV=test bun run test`: **PASSED** (`EXIT_CODE=0`, **14/14** test files, **108/108** tests including **9/9** in `phase11-website-studio.test.ts` and **24/24** in `phase05-production.test.ts`).
+  - `bun run lint`: **PASSED** (`EXIT_CODE=0`, `✔ No ESLint warnings or errors`; Next.js 16 deprecation notice).
+  - Live HTTP checks (`http://127.0.0.1:3000`): `/api/health`, `/`, `/about`, `/faq`, `/admin/login`, `/bulk-orders` all return `200`; `/admin/website-studio` returns `307`; `/api/admin/website-studio*` and `/api/admin/ai/status` return `401`.
+- **Isolated Production Build Verification (`2027-01-01`):**
+  - `NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 next build` (isolated `/tmp/vybex-p11-build`, cleaned up afterwards): **PASSED (`BUILD_EXIT_CODE=0`)** — `✓ Compiled successfully in 16.0s`, types & lint valid, `✓ Generating static pages (71/71)`. (One initial attempt hit a transient `next/font/google` `Syne` fetch error at `loader.js:122`; standalone font-loader check passed for all 5 fonts and the clean rerun succeeded with `EXIT_CODE=0`.)
+- **Outstanding Acceptance Blockers:**
+  - **GitHub Sync NOT Completed:** Verified remote `Mrinterstella/VYBEX` `main` HEAD remains at Phase 10 commit **`043ec2a2ea8c1c1079154a42263c655c787c12a3`** (`2027-01-01T04:45:31Z`); all 7 checked Phase 11 files return HTTP `404` on remote `main`. Container has no `.git`, no `gh` CLI, and no GitHub push token — push must be triggered through AI Studio's connected GitHub panel.
+  - **Environment Limits:** No `.env`, no live SQLite `prisma/dev.db`, no Playwright Chromium binary, and no hanging-lamp/pull-cord component present in the codebase.
+- **Acceptance Status:** **UNACCEPTED — awaiting remote GitHub push & verified Phase 11 commit SHA on `main`. Phase 12 must NOT begin.**
+
+

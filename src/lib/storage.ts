@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 
-export type PrivateBucket = "uploads" | "production" | "previews";
+export type PrivateBucket = "uploads" | "production" | "previews" | "studio-assets";
 
 export function getPrivateStorageRoot(): string {
   const configured = process.env.PRIVATE_STORAGE_DIR || "./storage/private";
