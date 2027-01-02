@@ -36,11 +36,12 @@ const config: Config = {
         "vx-text": "var(--vx-text)",
         "vx-muted": "var(--vx-muted)",
         "vx-accent": "var(--vx-accent)",
+        "vx-accent-secondary": "var(--vx-accent-secondary)",
         "vx-accent-ink": "var(--vx-accent-ink)",
       },
       fontFamily: {
-        display: ["var(--font-space-grotesk)", "system-ui", "sans-serif"],
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--vx-font-heading)", "system-ui", "sans-serif"],
+        sans: ["var(--vx-font-body)", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "monospace"],
       },
       boxShadow: {

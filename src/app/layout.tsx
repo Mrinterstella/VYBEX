@@ -126,6 +126,14 @@ export default async function RootLayout({
       className={`${editorialSerif.variable} ${editorialSans.variable} ${cinematicDisplay.variable} ${cinematicSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var m=localStorage.getItem('vybex_theme_mode');if(m!=='light'&&m!=='dark'&&m!=='system'){var l=localStorage.getItem('vybex_theme');m=(l==='dark'||l==='light')?l:'light';}var d=m==='dark'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.setAttribute('data-theme',d?'dark':'light');r.setAttribute('data-theme-mode',m);r.classList.toggle('dark',d);}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col vx-bg-gallery text-vx-text">
         {studioStyleText ? (
           <style data-vybex-studio-tokens="published">{studioStyleText}</style>

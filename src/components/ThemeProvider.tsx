@@ -69,6 +69,7 @@ function persistMode(mode: VybexThemeMode, resolved: VybexTheme) {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeMode, setThemeModeState] = useState<VybexThemeMode>("light");
   const [theme, setThemeState] = useState<VybexTheme>("light");
+  const themeModeRef = React.useRef<VybexThemeMode>("light");
 
   // Initialize saved mode (backwards-compatible with legacy `vybex_theme`)
   useEffect(() => {
@@ -87,6 +88,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       initialMode = "light";
     }
     const resolved = resolveMode(initialMode);
+    themeModeRef.current = initialMode;
     setThemeModeState(initialMode);
     setThemeState(resolved);
     applyThemeToDocument(resolved, initialMode);
@@ -115,6 +117,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setThemeMode = useCallback((next: VybexThemeMode) => {
     const resolved = resolveMode(next);
+    themeModeRef.current = next;
     setThemeModeState(next);
     setThemeState(resolved);
     applyThemeToDocument(resolved, next);
@@ -129,27 +132,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleTheme = useCallback(() => {
-    setThemeModeState((prevMode) => {
-      const currentResolved = resolveMode(prevMode);
-      const next: VybexTheme = currentResolved === "light" ? "dark" : "light";
-      setThemeState(next);
-      applyThemeToDocument(next, next);
-      persistMode(next, next);
-      return next;
-    });
-  }, []);
+    const currentResolved = resolveMode(themeModeRef.current);
+    const next: VybexTheme = currentResolved === "light" ? "dark" : "light";
+    setThemeMode(next);
+  }, [setThemeMode]);
 
   const cycleThemeMode = useCallback(() => {
-    setThemeModeState((prevMode) => {
-      const nextMode: VybexThemeMode =
-        prevMode === "light" ? "dark" : prevMode === "dark" ? "system" : "light";
-      const resolved = resolveMode(nextMode);
-      setThemeState(resolved);
-      applyThemeToDocument(resolved, nextMode);
-      persistMode(nextMode, resolved);
-      return nextMode;
-    });
-  }, []);
+    const prevMode = themeModeRef.current;
+    const nextMode: VybexThemeMode =
+      prevMode === "light" ? "dark" : prevMode === "dark" ? "system" : "light";
+    setThemeMode(nextMode);
+  }, [setThemeMode]);
 
   return (
     <ThemeContext.Provider

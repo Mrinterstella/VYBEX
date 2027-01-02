@@ -1555,7 +1555,7 @@ export default function CustomizerCanvas({
 
   if (catalogLoading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center vx-bg-workbench font-mono text-xs uppercase text-steel">
+      <div className="min-h-[70vh] flex items-center justify-center vx-bg-workbench font-mono text-xs uppercase text-vx-muted">
         Loading VYBEX 3D Design Studio…
       </div>
     );
@@ -1563,10 +1563,10 @@ export default function CustomizerCanvas({
 
   if (catalogError) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-display text-2xl font-bold text-obsidian">Studio Unavailable</h1>
-        <p className="text-sm text-ash">{catalogError}</p>
-        <Link href="/shop" className="inline-block px-6 py-3 bg-obsidian text-pearl font-mono text-xs uppercase">
+      <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-16 py-16 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-vx-heading">Studio Unavailable</h1>
+        <p className="text-sm text-vx-muted">{catalogError}</p>
+        <Link href="/shop" className="inline-block px-6 py-3 bg-vx-accent text-vx-accent-ink font-mono text-xs uppercase">
           Return to Wardrobe
         </Link>
       </div>
@@ -1577,11 +1577,11 @@ export default function CustomizerCanvas({
     <div className="vx-bg-workbench min-h-screen">
       <h1 className="sr-only">VYBEX 3D T-Shirt Customizer Studio</h1>
       {/* Studio Top Bar */}
-      <div className="border-b border-border-light bg-white/90 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div className="border-b border-vx-divider bg-vx-surface-elevated/95 backdrop-blur-sm">
+        <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-16 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-steel">
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-vx-muted">
                 VYBEX 3D Design Studio
               </div>
               <div className="flex items-center gap-2 mt-0.5">
@@ -1590,7 +1590,7 @@ export default function CustomizerCanvas({
                   value={designTitle}
                   onChange={(e) => setDesignTitle(e.target.value)}
                   aria-label="Design Name"
-                  className="font-display text-xl sm:text-2xl font-bold text-obsidian bg-transparent border-b border-transparent hover:border-border-light focus:border-obsidian outline-none min-w-[200px]"
+                  className="font-display text-xl sm:text-2xl font-bold text-vx-heading bg-transparent border-b border-transparent hover:border-vx-divider focus:border-vx-input-border outline-none min-w-[200px]"
                 />
                 <button
                   type="button"
@@ -1599,7 +1599,7 @@ export default function CustomizerCanvas({
                   className={`p-1.5 rounded-full border transition-colors ${
                     isFavorite
                       ? "bg-rose-50 border-rose-300 text-rose-600"
-                      : "bg-bone border-border-light text-ash hover:text-obsidian"
+                      : "bg-vx-surface border-vx-divider text-vx-muted hover:text-vx-heading"
                   }`}
                 >
                   <Heart className={`w-3.5 h-3.5 ${isFavorite ? "fill-rose-500" : ""}`} />
@@ -1616,7 +1616,7 @@ export default function CustomizerCanvas({
                       ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                       : saveStatus === "error"
                         ? "border-red-300 bg-red-50 text-red-800"
-                        : "border-border-light bg-bone text-steel"
+                        : "border-vx-divider bg-vx-surface text-vx-muted"
                 }`}
               >
                 {saveStatus === "saving"
@@ -1629,7 +1629,7 @@ export default function CustomizerCanvas({
               </span>
               <Link
                 href="/my-closet"
-                className="inline-flex items-center gap-1 px-2.5 py-1 border border-border-light bg-bone text-obsidian hover:border-obsidian"
+                className="inline-flex items-center gap-1 px-2.5 py-1 border border-vx-divider bg-vx-surface text-vx-heading hover:border-vx-input-border"
               >
                 <FolderOpen className="w-3 h-3" /> My Closet
               </Link>
@@ -1638,7 +1638,7 @@ export default function CustomizerCanvas({
 
           {/* 4-Step Studio Workflow Bar */}
           <div className="shrink-0 font-mono text-[10px] sm:text-[11px] overflow-x-auto">
-            <div className="inline-flex items-center border border-border-light bg-bone p-0.5">
+            <div className="inline-flex items-center border border-vx-divider bg-vx-surface p-0.5">
               {(
                 [
                   {
@@ -1677,10 +1677,10 @@ export default function CustomizerCanvas({
                   onClick={item.onClick}
                   className={`px-2.5 sm:px-3 py-1.5 uppercase whitespace-nowrap transition-colors ${
                     currentStepNumber === item.step
-                      ? "bg-obsidian text-pearl font-bold"
+                      ? "bg-vx-accent text-vx-accent-ink font-bold"
                       : currentStepNumber > item.step
-                        ? "text-obsidian hover:bg-white/70"
-                        : "text-ash hover:text-obsidian"
+                        ? "text-vx-heading hover:bg-vx-surface-elevated"
+                        : "text-vx-muted hover:text-vx-heading"
                   }`}
                 >
                   {item.label}
@@ -1691,8 +1691,8 @@ export default function CustomizerCanvas({
         </div>
 
         {/* Contextual Toolbar row — swaps options below the fixed step buttons without moving them */}
-        <div className="border-t border-[#C4C9D2] bg-[#DDE1E7]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 min-h-[44px] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+        <div className="border-t border-vx-divider bg-vx-surface">
+          <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-16 py-2 min-h-[44px] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
             {editorStep === "studio" ? (
               <>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -1708,8 +1708,8 @@ export default function CustomizerCanvas({
                       onClick={() => setVisualMode(mode)}
                       className={`px-3 py-1 border uppercase transition-colors ${
                         visualMode === mode
-                          ? "border-obsidian bg-obsidian text-pearl font-bold"
-                          : "border-border-light bg-white text-obsidian hover:border-obsidian"
+                          ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                          : "border-vx-divider bg-vx-surface-elevated text-vx-heading hover:border-vx-input-border"
                       }`}
                     >
                       {label}
@@ -1724,7 +1724,7 @@ export default function CustomizerCanvas({
                     className={`px-2.5 py-1 border uppercase inline-flex items-center gap-1 ${
                       snapCenter
                         ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                        : "border-border-light bg-white text-obsidian"
+                        : "border-vx-divider bg-vx-surface-elevated text-vx-heading"
                     }`}
                   >
                     <Magnet className="w-3.5 h-3.5" /> Snap
@@ -1732,16 +1732,16 @@ export default function CustomizerCanvas({
                   <button
                     type="button"
                     onClick={() => setShowCompareModal(true)}
-                    className="px-3 py-1 border border-obsidian bg-white text-obsidian uppercase hover:bg-off-white"
+                    className="px-3 py-1 border border-vx-input-border bg-vx-surface-elevated text-vx-heading uppercase hover:bg-vx-surface"
                   >
                     Before / After
                   </button>
                 </div>
               </>
             ) : (
-              <div className="flex items-center justify-between w-full text-[10px] uppercase tracking-wider text-steel">
+              <div className="flex items-center justify-between w-full text-[10px] uppercase tracking-wider text-vx-muted">
                 <span>Step 2 · Choose shirt colour, fit, size &amp; quantity</span>
-                <span className="text-obsidian font-bold">
+                <span className="text-vx-heading font-bold">
                   {layers.length} {layers.length === 1 ? "layer" : "layers"} ready
                 </span>
               </div>
@@ -1751,17 +1751,17 @@ export default function CustomizerCanvas({
 
         {editingCartItemId && (
           <div className="bg-amber-50 border-t border-amber-200 px-4 py-2 text-center font-mono text-[11px] text-amber-900">
-            Editing item from your Shopping Bag — click &ldquo;Update Item in Bag&rdquo; when finished to keep your cart synced.
+            Editing item from your Shopping Bag: click &ldquo;Update Item in Bag&rdquo; when finished to keep your cart synced.
           </div>
         )}
       </div>
 
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-16 py-4">
         {editorStep === "setup" ? (
           /* STEP 2: CHOOSE COLOUR, FIT, SIZE & ADD TO CART */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 space-y-3">
-              <div className="bg-white border border-border-light p-3 flex items-center justify-between gap-2">
+              <div className="bg-vx-surface-elevated border border-vx-divider p-3 flex items-center justify-between gap-2">
                 <div className="flex gap-1.5">
                   {(
                     [
@@ -1775,15 +1775,15 @@ export default function CustomizerCanvas({
                       onClick={() => setStudioView(v)}
                       className={`px-3.5 py-1.5 border font-mono text-[11px] uppercase ${
                         studioView === v
-                          ? "border-obsidian bg-obsidian text-pearl font-bold"
-                          : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                          ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                          : "border-vx-divider bg-vx-surface text-vx-heading hover:border-vx-input-border"
                       }`}
                     >
                       {label}
                     </button>
                   ))}
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-steel">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-vx-muted">
                   Step 2 · Preview &amp; Add to Cart
                 </span>
               </div>
@@ -1815,30 +1815,30 @@ export default function CustomizerCanvas({
             </div>
 
             <div className="lg:col-span-5 space-y-4">
-              <div className="bg-white border border-border-light p-6 space-y-5 shadow-pearl">
+              <div className="bg-vx-surface-elevated border border-vx-divider p-6 space-y-5 shadow-pearl">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7D5B3E]">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-vx-accent-secondary">
                       Step 02 // Final Details
                     </div>
-                    <h2 className="font-display text-2xl font-bold text-obsidian mt-1">
+                    <h2 className="font-display text-2xl font-bold text-vx-heading mt-1">
                       Choose Colour &amp; Size
                     </h2>
-                    <p className="text-xs text-ash mt-1">
+                    <p className="text-xs text-vx-muted mt-1">
                       Your custom design is ready ({layers.length} {layers.length === 1 ? "sticker" : "stickers"}). Select your garment options to add to bag.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setEditorStep("studio")}
-                    className="px-3 py-1.5 border border-border-light bg-bone font-mono text-[10px] uppercase inline-flex items-center gap-1 hover:border-obsidian shrink-0"
+                    className="px-3 py-1.5 border border-vx-divider bg-vx-surface text-vx-heading font-mono text-[10px] uppercase inline-flex items-center gap-1 hover:border-vx-input-border shrink-0"
                   >
                     <ArrowLeft className="w-3 h-3" /> Edit
                   </button>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="font-mono text-[11px] uppercase text-steel">Shirt colour</div>
+                  <div className="font-mono text-[11px] uppercase text-vx-muted">Shirt colour</div>
                   <div className="grid grid-cols-2 gap-2.5">
                     {(["black", "white"] as const).map((c) => (
                       <button
@@ -1847,8 +1847,8 @@ export default function CustomizerCanvas({
                         onClick={() => setColorCode(c)}
                         className={`py-3 border font-mono text-xs uppercase flex items-center justify-center gap-2 ${
                           colorCode === c
-                            ? "border-obsidian bg-obsidian text-pearl font-bold"
-                            : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                            ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                            : "border-vx-divider bg-vx-surface text-vx-heading hover:border-vx-input-border"
                         }`}
                       >
                         <span
@@ -1863,7 +1863,7 @@ export default function CustomizerCanvas({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="font-mono text-[11px] uppercase text-steel">Fit</div>
+                  <div className="font-mono text-[11px] uppercase text-vx-muted">Fit</div>
                   <div className="grid grid-cols-2 gap-2.5">
                     {(["regular", "oversized"] as const).map((f) => (
                       <button
@@ -1883,7 +1883,7 @@ export default function CustomizerCanvas({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="font-mono text-[11px] uppercase text-steel">
+                  <div className="font-mono text-[11px] uppercase text-vx-muted">
                     Size &amp; Quantity
                   </div>
                   <div className="grid grid-cols-6 gap-2 items-center">
@@ -1894,8 +1894,8 @@ export default function CustomizerCanvas({
                         onClick={() => setSizeCode(s)}
                         className={`py-2.5 border font-mono text-xs font-bold ${
                           sizeCode === s
-                            ? "border-obsidian bg-obsidian text-pearl"
-                            : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                            ? "border-vx-accent bg-vx-accent text-vx-accent-ink"
+                            : "border-vx-divider bg-vx-surface text-vx-heading hover:border-vx-input-border"
                         }`}
                       >
                         {s}
@@ -1907,19 +1907,19 @@ export default function CustomizerCanvas({
                       max={200}
                       value={quantity}
                       onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                      className="border border-border-light bg-bone py-2.5 px-1 text-center font-mono text-xs text-obsidian"
+                      className="border border-vx-input-border bg-vx-surface py-2.5 px-1 text-center font-mono text-xs text-vx-heading"
                       aria-label="Quantity"
                     />
                   </div>
                 </div>
 
                 {hasAnyUpload && (
-                  <label className="flex items-start gap-2 p-2.5 border border-obsidian bg-bone text-xs cursor-pointer">
+                  <label className="flex items-start gap-2 p-2.5 border border-vx-input-border bg-vx-surface text-vx-text text-xs cursor-pointer">
                     <input
                       type="checkbox"
                       checked={rightsDeclared}
                       onChange={(e) => setRightsDeclared(e.target.checked)}
-                      className="mt-0.5 accent-obsidian"
+                      className="mt-0.5 accent-vx-accent"
                     />
                     <span>
                       <strong>Commercial Rights:</strong> I own or hold print rights to my uploaded artwork.
@@ -1957,13 +1957,13 @@ export default function CustomizerCanvas({
                   </button>
                 )}
 
-                <p className="text-[11px] font-mono text-steel text-center">
+                <p className="text-[11px] font-mono text-vx-muted text-center">
                   Pricing is confirmed over WhatsApp before production.
                 </p>
 
-                <div className="pt-3 border-t border-border-light space-y-2">
+                <div className="pt-3 border-t border-vx-divider space-y-2">
                   <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
-                    <span className="text-ash">Closet Status:</span>
+                    <span className="text-vx-muted">Closet Status:</span>
                     <div className="flex gap-1">
                       {(["DRAFT", "COMPLETED"] as const).map((cat) => (
                         <button
@@ -1972,8 +1972,8 @@ export default function CustomizerCanvas({
                           onClick={() => setDesignCategory(cat)}
                           className={`px-2 py-0.5 border ${
                             designCategory === cat
-                              ? "border-obsidian bg-obsidian text-pearl font-bold"
-                              : "border-border-light bg-bone text-ash"
+                              ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                              : "border-vx-divider bg-vx-surface text-vx-muted"
                           }`}
                         >
                           {cat === "DRAFT" ? "Draft" : "Completed"}
@@ -1985,14 +1985,14 @@ export default function CustomizerCanvas({
                     <button
                       type="button"
                       onClick={handleSaveDesign}
-                      className="py-2 border border-border-light bg-bone font-mono text-[10px] uppercase tracking-wider hover:border-obsidian"
+                      className="py-2 border border-vx-divider bg-vx-surface text-vx-heading font-mono text-[10px] uppercase tracking-wider hover:border-vx-input-border"
                     >
                       Save to Closet
                     </button>
                     <button
                       type="button"
                       onClick={handleSaveSnapshotVersion}
-                      className="py-2 border border-border-light bg-bone font-mono text-[10px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
+                      className="py-2 border border-vx-divider bg-vx-surface text-vx-heading font-mono text-[10px] uppercase tracking-wider hover:border-vx-input-border inline-flex items-center justify-center gap-1"
                     >
                       <BookmarkCheck className="w-3.5 h-3.5" /> Save Version
                     </button>
@@ -2001,22 +2001,22 @@ export default function CustomizerCanvas({
                     <button
                       type="button"
                       onClick={handleSharePreview}
-                      className="py-2 border border-border-light bg-white font-mono text-[10px] uppercase tracking-wider hover:border-obsidian inline-flex items-center justify-center gap-1"
+                      className="py-2 border border-vx-divider bg-vx-surface-elevated text-vx-heading font-mono text-[10px] uppercase tracking-wider hover:border-vx-input-border inline-flex items-center justify-center gap-1"
                     >
                       <Share2 className="w-3.5 h-3.5" /> Share Link
                     </button>
                     <button
                       type="button"
                       onClick={handleReviewDesign}
-                      className="py-2 border border-obsidian bg-white font-mono text-[10px] uppercase tracking-wider hover:bg-off-white"
+                      className="py-2 border border-vx-input-border bg-vx-surface-elevated text-vx-heading font-mono text-[10px] uppercase tracking-wider hover:bg-vx-surface"
                     >
                       Review Design
                     </button>
                   </div>
                   {!customerSession && (
-                    <p className="text-[11px] text-ash text-center pt-1">
-                      Guest session active —{" "}
-                      <Link href="/my-closet" className="underline text-obsidian font-semibold">
+                    <p className="text-[11px] text-vx-muted text-center pt-1">
+                      Guest session active:{" "}
+                      <Link href="/my-closet" className="underline text-vx-heading font-semibold">
                         sign in inside My Closet
                       </Link>{" "}
                       to keep saved designs across devices.
@@ -2051,8 +2051,8 @@ export default function CustomizerCanvas({
                       onClick={() => setStudioView(v)}
                       className={`px-3.5 py-1.5 border font-mono text-[11px] uppercase ${
                         studioView === v
-                          ? "border-obsidian bg-obsidian text-pearl font-bold"
-                          : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                          ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                          : "border-vx-divider bg-vx-surface text-vx-heading hover:border-vx-input-border"
                       }`}
                     >
                       {label}
@@ -2061,7 +2061,7 @@ export default function CustomizerCanvas({
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <div className="flex items-center border border-border-light bg-bone p-0.5 mr-1">
+                  <div className="flex items-center border border-vx-divider bg-vx-surface p-0.5 mr-1">
                     {(["black", "white"] as const).map((c) => (
                       <button
                         key={c}
@@ -2070,8 +2070,8 @@ export default function CustomizerCanvas({
                         title={c === "black" ? "Black tee (Ivory stage)" : "White tee (Navy stage)"}
                         className={`px-2 py-1 font-mono text-[10px] uppercase inline-flex items-center gap-1 transition-colors ${
                           colorCode === c
-                            ? "bg-obsidian text-pearl font-bold"
-                            : "text-obsidian hover:bg-white/60"
+                            ? "bg-vx-accent text-vx-accent-ink font-bold"
+                            : "text-vx-heading hover:bg-vx-surface-elevated"
                         }`}
                       >
                         <span
@@ -2089,7 +2089,7 @@ export default function CustomizerCanvas({
                     type="button"
                     onClick={() => setStudioView((v) => (v === "front" ? "back" : "front"))}
                     title="Flip garment 180° between Front and Back"
-                    className="p-1.5 px-2 border border-border-light bg-bone hover:border-obsidian inline-flex items-center gap-1 font-mono text-[10px] uppercase"
+                    className="p-1.5 px-2 border border-vx-divider bg-vx-surface text-vx-heading hover:border-vx-input-border inline-flex items-center gap-1 font-mono text-[10px] uppercase"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> 180°
                   </button>
@@ -2097,7 +2097,7 @@ export default function CustomizerCanvas({
                     type="button"
                     onClick={() => setIsFullscreen((f) => !f)}
                     title={isFullscreen ? "Exit fullscreen studio" : "Expand fullscreen studio"}
-                    className="p-1.5 border border-border-light bg-bone hover:border-obsidian"
+                    className="p-1.5 border border-vx-divider bg-vx-surface text-vx-heading hover:border-vx-input-border"
                   >
                     {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
                   </button>
@@ -2106,7 +2106,7 @@ export default function CustomizerCanvas({
                     onClick={handleUndo}
                     disabled={pastLayers.length === 0}
                     title="Undo"
-                    className="p-1.5 border border-border-light bg-bone disabled:opacity-35"
+                    className="p-1.5 border border-vx-divider bg-vx-surface text-vx-heading disabled:opacity-35"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
                   </button>
@@ -2115,7 +2115,7 @@ export default function CustomizerCanvas({
                     onClick={handleRedo}
                     disabled={futureLayers.length === 0}
                     title="Redo"
-                    className="p-1.5 border border-border-light bg-bone disabled:opacity-35"
+                    className="p-1.5 border border-vx-divider bg-vx-surface text-vx-heading disabled:opacity-35"
                   >
                     <Redo2 className="w-3.5 h-3.5" />
                   </button>
@@ -2331,15 +2331,15 @@ export default function CustomizerCanvas({
               </div>
 
               {/* Quality Checker */}
-              <div className="bg-white border border-border-light p-4 space-y-2 text-xs">
-                <div className="flex justify-between font-mono font-bold uppercase text-obsidian">
+              <div className="bg-vx-surface-elevated border border-vx-divider p-4 space-y-2 text-xs">
+                <div className="flex justify-between font-mono font-bold uppercase text-vx-heading">
                   <span>Print Quality Check ({activeSide})</span>
-                  <span className="text-ash font-normal">
+                  <span className="text-vx-muted font-normal">
                     {surfaceQualityReport.dpi.effectiveDpi} DPI · Roll {prodSettings.dtfRollWidthCm} cm
                   </span>
                 </div>
                 {surfaceQualityReport.hasContent && (
-                  <p className="text-ash">{surfaceQualityReport.dpi.message}</p>
+                  <p className="text-vx-muted">{surfaceQualityReport.dpi.message}</p>
                 )}
                 {boundaryWarning && (
                   <div className="flex items-start gap-2 text-amber-900 bg-amber-50 border border-amber-300 p-2">
@@ -2403,7 +2403,7 @@ export default function CustomizerCanvas({
 
                   {activeTab === "collection" && (
                     <div className="space-y-3">
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#7D5B3E] font-bold">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-vx-accent-secondary font-bold">
                         VYBEX PRE-DESIGNED COLLECTION &amp; UPLOAD ({activeSide})
                       </div>
                       <input
@@ -2416,7 +2416,7 @@ export default function CustomizerCanvas({
                       />
                       <label
                         htmlFor="studio-upload-input"
-                        className="flex items-center justify-center gap-2 border-2 border-dashed border-border-light hover:border-obsidian p-3 cursor-pointer font-mono text-xs"
+                        className="flex items-center justify-center gap-2 border-2 border-dashed border-vx-divider hover:border-vx-input-border text-vx-heading p-3 cursor-pointer font-mono text-xs"
                       >
                         <Upload className="w-4 h-4" />
                         {uploading ? "Inspecting…" : `Upload Artwork (${activeSide})`}
@@ -2427,7 +2427,7 @@ export default function CustomizerCanvas({
                         <select
                           value={collectionCat}
                           onChange={(e) => setCollectionCat(e.target.value)}
-                          className="border border-border-light bg-bone px-2 py-1.5 text-xs flex-1"
+                          className="border border-vx-input-border bg-vx-surface text-vx-text px-2 py-1.5 text-xs flex-1"
                         >
                           {PRE_DESIGNED_CATEGORIES.map((c) => (
                             <option key={c} value={c}>
@@ -2440,29 +2440,29 @@ export default function CustomizerCanvas({
                           value={designFilter}
                           onChange={(e) => setDesignFilter(e.target.value)}
                           placeholder="Search…"
-                          className="border border-border-light bg-bone px-2 py-1.5 text-xs w-28"
+                          className="border border-vx-input-border bg-vx-surface text-vx-text px-2 py-1.5 text-xs w-28"
                         />
                       </div>
 
                       <div className="grid grid-cols-2 gap-2.5 max-h-60 overflow-y-auto">
                         {filteredDesigns.map((d) => (
-                          <div key={d.id} className="border border-border-light bg-bone p-2 space-y-1.5">
+                          <div key={d.id} className="border border-vx-divider bg-vx-surface p-2 space-y-1.5">
                             <div
                               draggable
                               onDragStart={(e) =>
                                 e.dataTransfer.setData("application/x-vybex-design", JSON.stringify(d))
                               }
-                              className="aspect-square bg-obsidian p-2 flex items-center justify-center cursor-grab"
+                              className="aspect-square bg-[#15151C] p-2 flex items-center justify-center cursor-grab"
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={d.filePath} alt={d.title} className="w-full h-full object-contain" />
                             </div>
-                            <div className="font-mono text-[10px] font-bold truncate">{d.title}</div>
-                            <div className="font-mono text-[9px] text-steel">{d.category}</div>
+                            <div className="font-mono text-[10px] font-bold text-vx-heading truncate">{d.title}</div>
+                            <div className="font-mono text-[9px] text-vx-muted">{d.category}</div>
                             <button
                               type="button"
                               onClick={() => handleSelectDesign(d)}
-                              className="w-full py-1.5 bg-obsidian text-pearl font-mono text-[9px] uppercase tracking-wider hover:bg-charcoal"
+                              className="w-full py-1.5 bg-vx-accent text-vx-accent-ink font-mono text-[9px] uppercase tracking-wider hover:opacity-90"
                             >
                               SELECT DESIGN
                             </button>
@@ -2475,14 +2475,14 @@ export default function CustomizerCanvas({
                   {activeTab === "stickers" && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] uppercase tracking-wider font-bold text-obsidian">
+                        <span className="font-mono text-[10px] uppercase tracking-wider font-bold text-vx-heading">
                           Add sticker ({activeSide})
                         </span>
-                        <span className="font-mono text-[10px] text-steel">
+                        <span className="font-mono text-[10px] text-vx-muted">
                           {STUDIO_STICKERS.length} stickers
                         </span>
                       </div>
-                      <p className="text-xs text-[#4B5563]">
+                      <p className="text-xs text-vx-muted">
                         Click or drag any sticker onto the {activeSide} of the shirt. Select a placed sticker to resize, rotate, or delete it.
                       </p>
                       <div className="max-h-[360px] overflow-y-auto overflow-x-hidden pr-1 overscroll-contain">
@@ -2548,7 +2548,7 @@ export default function CustomizerCanvas({
                       <div className="flex items-center justify-between gap-2">
                         <label
                           htmlFor="vybex-text-layer-input"
-                          className="font-mono text-[10px] uppercase tracking-wider font-bold text-obsidian"
+                          className="font-mono text-[10px] uppercase tracking-wider font-bold text-vx-heading"
                         >
                           Add text ({activeSide})
                         </label>
@@ -2587,7 +2587,7 @@ export default function CustomizerCanvas({
                           }}
                           placeholder="Enter text for your shirt…"
                           aria-label="Text layer copy"
-                          className="no-pill flex-1 min-w-0 h-[40px] rounded-[10px] border border-black/15 bg-bone px-3 text-sm text-obsidian placeholder:text-steel focus:border-obsidian focus:bg-white outline-none transition-colors"
+                          className="no-pill flex-1 min-w-0 h-[40px] rounded-[10px] border border-vx-input-border bg-vx-surface px-3 text-sm text-vx-text placeholder:text-vx-muted focus:border-vx-accent focus:bg-vx-surface-elevated outline-none transition-colors"
                         />
 
                         <button
@@ -2600,7 +2600,7 @@ export default function CustomizerCanvas({
                               : "Type text first to enable Add text"
                           }
                           aria-label={`Add text layer (${activeSide === "front" ? "Front" : "Back"})`}
-                          className="no-pill h-[40px] px-4 rounded-[10px] shrink-0 bg-obsidian text-pearl font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 hover:bg-charcoal disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                          className="no-pill h-[40px] px-4 rounded-[10px] shrink-0 bg-vx-accent text-vx-accent-ink font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add text</span>
@@ -2608,7 +2608,7 @@ export default function CustomizerCanvas({
                       </div>
 
                       {!newTextCopy.trim() && (
-                        <p className="text-[11px] text-steel leading-snug -mt-1">
+                        <p className="text-[11px] text-vx-muted leading-snug -mt-1">
                           Type a phrase above, pick a text colour and font, then click Add text.
                         </p>
                       )}
@@ -2623,9 +2623,9 @@ export default function CustomizerCanvas({
                       />
 
                       {/* Row 3: Text colour (portaled flip-up popover) + Thickness control */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-light">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-vx-divider">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-steel shrink-0">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-vx-muted shrink-0">
                             Text colour
                           </span>
                           <button
@@ -2647,12 +2647,12 @@ export default function CustomizerCanvas({
                             <span
                               className={`w-5 h-5 rounded-full shrink-0 border ${
                                 activeTextColor.toLowerCase() === "#ffffff"
-                                  ? "border-black/30"
-                                  : "border-black/25"
+                                  ? "border-vx-input-border"
+                                  : "border-vx-divider"
                               }`}
                               style={{ backgroundColor: activeTextColor }}
                             />
-                            <span className="font-mono text-[10.5px] font-semibold text-obsidian whitespace-nowrap">
+                            <span className="font-mono text-[10.5px] font-semibold text-vx-heading whitespace-nowrap">
                               {activeTextSwatch?.label ?? activeTextColor.toUpperCase()}
                             </span>
                           </button>
@@ -2751,24 +2751,24 @@ export default function CustomizerCanvas({
                   {activeTab === "layers" && (
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] uppercase tracking-wider font-bold text-obsidian">
+                        <span className="font-mono text-[10px] uppercase tracking-wider font-bold text-vx-heading">
                           Layers ({layers.length})
                         </span>
-                        <span className="font-mono text-[10px] text-steel">
+                        <span className="font-mono text-[10px] text-vx-muted">
                           Front: {layers.filter((l) => l.surface === "front").length} · Back:{" "}
                           {layers.filter((l) => l.surface === "back").length}
                         </span>
                       </div>
                       {layers.length >= 2 && (
-                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-border-light font-mono text-[10px]">
-                          <span className="text-ash">
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-vx-divider font-mono text-[10px]">
+                          <span className="text-vx-muted">
                             Tick 2+ layers to group ({checkedLayerIds.length} checked)
                           </span>
                           <button
                             type="button"
                             disabled={checkedLayerIds.length < 2}
                             onClick={groupCheckedLayers}
-                            className="no-pill inline-flex items-center gap-1 px-2.5 py-1 rounded border border-obsidian bg-obsidian text-pearl disabled:opacity-35 uppercase"
+                            className="no-pill inline-flex items-center gap-1 px-2.5 py-1 rounded border border-vx-accent bg-vx-accent text-vx-accent-ink disabled:opacity-35 uppercase"
                           >
                             <Group className="w-3 h-3" /> Group Selected
                           </button>
@@ -2776,11 +2776,11 @@ export default function CustomizerCanvas({
                       )}
                       <div className="space-y-2 max-h-72 overflow-y-auto">
                         {layers.length === 0 ? (
-                          <div className="rounded-lg border border-dashed border-border-light bg-bone/70 p-4 text-center space-y-1">
-                            <p className="font-mono text-[11px] font-bold uppercase text-obsidian">
+                          <div className="rounded-lg border border-dashed border-vx-divider bg-vx-surface/70 p-4 text-center space-y-1">
+                            <p className="font-mono text-[11px] font-bold uppercase text-vx-heading">
                               No layers on this shirt yet
                             </p>
-                            <p className="text-xs text-[#4B5563]">
+                            <p className="text-xs text-vx-muted">
                               Use Collection, Stickers, or Text to place artwork on the front or back.
                             </p>
                           </div>
@@ -2794,8 +2794,8 @@ export default function CustomizerCanvas({
                               }}
                               className={`border p-2.5 text-xs space-y-1.5 cursor-pointer ${
                                 selectedLayerId === l.id
-                                  ? "border-obsidian bg-bone"
-                                  : "border-border-light bg-white"
+                                  ? "border-vx-accent bg-vx-surface"
+                                  : "border-vx-divider bg-vx-surface-elevated"
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
@@ -2811,7 +2811,7 @@ export default function CustomizerCanvas({
                                     )
                                   }
                                   aria-label={`Select ${l.name} for grouping`}
-                                  className="accent-obsidian"
+                                  className="accent-vx-accent"
                                 />
                                 <input
                                   type="text"
@@ -2824,7 +2824,7 @@ export default function CustomizerCanvas({
                                       )
                                     )
                                   }
-                                  className="font-mono font-bold text-xs bg-transparent border-b border-transparent focus:border-obsidian outline-none flex-1 min-w-0"
+                                  className="font-mono font-bold text-xs text-vx-heading bg-transparent border-b border-transparent focus:border-vx-input-border outline-none flex-1 min-w-0"
                                 />
                                 {l.groupId && (
                                   <button
@@ -2839,7 +2839,7 @@ export default function CustomizerCanvas({
                                     <Ungroup className="w-2.5 h-2.5" /> Group
                                   </button>
                                 )}
-                                <span className="font-mono text-[9px] uppercase text-steel shrink-0">
+                                <span className="font-mono text-[9px] uppercase text-vx-muted shrink-0">
                                   {l.surface}
                                 </span>
                               </div>
@@ -2857,7 +2857,7 @@ export default function CustomizerCanvas({
                                     )
                                   }
                                   title="Show/Hide"
-                                  className="p-1 border border-border-light"
+                                  className="p-1 border border-vx-divider text-vx-heading"
                                 >
                                   {l.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
                                 </button>
@@ -2871,7 +2871,7 @@ export default function CustomizerCanvas({
                                     )
                                   }
                                   title="Lock/Unlock"
-                                  className="p-1 border border-border-light"
+                                  className="p-1 border border-vx-divider text-vx-heading"
                                 >
                                   {l.locked ? <Lock className="w-3 h-3 text-amber-600" /> : <Unlock className="w-3 h-3" />}
                                 </button>
@@ -2880,7 +2880,7 @@ export default function CustomizerCanvas({
                                   disabled={idx === layers.length - 1}
                                   onClick={() => moveLayerOrder(l.id, "up")}
                                   title="Bring Forward"
-                                  className="p-1 border border-border-light disabled:opacity-35"
+                                  className="p-1 border border-vx-divider text-vx-heading disabled:opacity-35"
                                 >
                                   <ArrowUp className="w-3 h-3" />
                                 </button>
@@ -2889,7 +2889,7 @@ export default function CustomizerCanvas({
                                   disabled={idx === 0}
                                   onClick={() => moveLayerOrder(l.id, "down")}
                                   title="Send Backward"
-                                  className="p-1 border border-border-light disabled:opacity-35"
+                                  className="p-1 border border-vx-divider text-vx-heading disabled:opacity-35"
                                 >
                                   <ArrowDown className="w-3 h-3" />
                                 </button>
@@ -2897,7 +2897,7 @@ export default function CustomizerCanvas({
                                   type="button"
                                   onClick={() => duplicateLayer(l.id)}
                                   title="Duplicate"
-                                  className="p-1 border border-border-light"
+                                  className="p-1 border border-vx-divider text-vx-heading"
                                 >
                                   <Copy className="w-3 h-3" />
                                 </button>
@@ -2923,7 +2923,7 @@ export default function CustomizerCanvas({
                               setSelectedLayerId(null);
                             }
                           }}
-                          className="w-full py-2 border border-border-light bg-bone text-obsidian font-mono text-[10px] uppercase hover:border-obsidian"
+                          className="w-full py-2 border border-vx-divider bg-vx-surface text-vx-heading font-mono text-[10px] uppercase hover:border-vx-input-border"
                         >
                           Clear All Stickers
                         </button>
@@ -2963,29 +2963,29 @@ export default function CustomizerCanvas({
       {/* Before / After Comparison Modal */}
       {showCompareModal && (
         <div
-          className="fixed inset-0 z-50 bg-obsidian/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4"
           onClick={() => setShowCompareModal(false)}
         >
           <div
-            className="bg-[#F7F7F5] border border-black/15 shadow-elevated rounded-2xl max-w-4xl w-full p-6 space-y-5"
+            className="bg-vx-surface border border-vx-divider shadow-elevated rounded-2xl max-w-4xl w-full p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-black/10 pb-3">
-              <h2 className="font-display text-2xl font-bold text-obsidian">
+            <div className="flex items-center justify-between border-b border-vx-divider pb-3">
+              <h2 className="font-display text-2xl font-bold text-vx-heading">
                 Before &amp; After Studio Comparison
               </h2>
               <button
                 type="button"
                 onClick={() => setShowCompareModal(false)}
-                className="px-3.5 py-1.5 border border-black/15 bg-white hover:border-obsidian font-mono text-xs uppercase text-obsidian transition-colors"
+                className="px-3.5 py-1.5 border border-vx-divider bg-vx-surface-elevated hover:border-vx-input-border font-mono text-xs uppercase text-vx-heading transition-colors"
               >
                 Close
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="border border-black/10 rounded-xl bg-white p-4 shadow-editorial">
-                <div className="font-mono text-xs uppercase text-steel mb-2">
-                  Before — Original {colorCode === "black" ? "BLACK" : "WHITE"} Tee
+              <div className="border border-vx-divider rounded-xl bg-vx-surface-elevated p-4 shadow-editorial">
+                <div className="font-mono text-xs uppercase text-vx-muted mb-2">
+                  Before: Original {colorCode === "black" ? "BLACK" : "WHITE"} Tee
                 </div>
                 <div
                   className={`h-72 rounded-lg border overflow-hidden ${
@@ -3002,9 +3002,9 @@ export default function CustomizerCanvas({
                   />
                 </div>
               </div>
-              <div className="border border-obsidian/80 rounded-xl bg-white p-4 shadow-editorial">
-                <div className="font-mono text-xs uppercase text-obsidian font-bold mb-2">
-                  After — Your Customized VYBEX Design ({activeSide})
+              <div className="border border-vx-accent rounded-xl bg-vx-surface-elevated p-4 shadow-editorial">
+                <div className="font-mono text-xs uppercase text-vx-heading font-bold mb-2">
+                  After: Your Customized VYBEX Design ({activeSide})
                 </div>
                 <div
                   className={`h-72 rounded-lg border overflow-hidden ${

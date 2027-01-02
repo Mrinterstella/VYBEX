@@ -306,3 +306,86 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@layer components {
+  .vx-crop { position: relative; }
+  .vx-crop::before, .vx-crop::after {
+    content: ""; position: absolute; width: 14px; height: 14px;
+    border: 1px solid var(--vx-accent-secondary); pointer-events: none;
+  }
+  .vx-crop::before { top: -7px; left: -7px; border-right: 0; border-bottom: 0; }
+  .vx-crop::after { bottom: -7px; right: -7px; border-left: 0; border-top: 0; }
+
+  .vx-slant { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), 0 100%); padding-bottom: 28px; }
+  .vx-slant-rev { clip-path: polygon(0 28px, 100% 0, 100% 100%, 0 100%); padding-top: 28px; }
+  @media (max-width: 640px) {
+    .vx-slant { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), 0 100%); padding-bottom: 16px; }
+    .vx-slant-rev { clip-path: polygon(0 16px, 100% 0, 100% 100%, 0 100%); padding-top: 16px; }
+  }
+
+  .vx-ruler {
+    background: repeating-linear-gradient(90deg, var(--vx-divider) 0 1px, transparent 1px 8px)
+      left bottom / 100% 6px no-repeat;
+    padding-bottom: 10px;
+  }
+
+  .vx-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    gap: 0.6rem; min-height: 44px; padding: 0 1.4rem;
+    font-family: var(--font-jetbrains-mono), monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+    color: var(--vx-heading); background: transparent;
+    border: 1px solid var(--vx-heading); border-radius: var(--vx-radius-control);
+    transition: transform 140ms var(--vx-ease), box-shadow 140ms var(--vx-ease),
+      background-color 180ms var(--vx-ease), color 180ms var(--vx-ease);
+  }
+  .vx-btn::before {
+    content: ""; position: absolute; inset: -10px; pointer-events: none; opacity: 0;
+    --m: var(--vx-accent-secondary);
+    background:
+      linear-gradient(var(--m), var(--m)) 0 0 / 9px 1px no-repeat,
+      linear-gradient(var(--m), var(--m)) 0 0 / 1px 9px no-repeat,
+      linear-gradient(var(--m), var(--m)) 100% 0 / 9px 1px no-repeat,
+      linear-gradient(var(--m), var(--m)) 100% 0 / 1px 9px no-repeat,
+      linear-gradient(var(--m), var(--m)) 0 100% / 9px 1px no-repeat,
+      linear-gradient(var(--m), var(--m)) 0 100% / 1px 9px no-repeat,
+      linear-gradient(var(--m), var(--m)) 100% 100% / 9px 1px no-repeat,
+      linear-gradient(var(--m), var(--m)) 100% 100% / 1px 9px no-repeat;
+    transition: inset 220ms var(--vx-ease), opacity 160ms var(--vx-ease);
+  }
+  .vx-btn:hover::before, .vx-btn:focus-visible::before { inset: -4px; opacity: 1; }
+  .vx-btn:hover { background-color: var(--vx-surface); }
+
+  .vx-btn-primary {
+    min-height: 52px; color: var(--vx-accent-ink); background: var(--vx-accent);
+    border-color: var(--vx-accent); box-shadow: 4px 4px 0 var(--vx-accent-secondary);
+  }
+  .vx-btn-primary:hover { background: var(--vx-accent); transform: translate(1px, 1px); box-shadow: 3px 3px 0 var(--vx-accent-secondary); }
+  .vx-btn-primary:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--vx-accent-secondary); }
+
+  .vx-btn-ghost {
+    min-height: 32px; padding: 0 2px; border-color: transparent;
+    background: repeating-linear-gradient(90deg, var(--vx-divider) 0 1px, transparent 1px 6px) left bottom / 100% 5px no-repeat;
+  }
+  .vx-btn-ghost::before { display: none; }
+  .vx-btn-ghost:hover {
+    color: var(--vx-accent-secondary);
+    background: repeating-linear-gradient(90deg, var(--vx-accent-secondary) 0 1px, transparent 1px 6px) left bottom / 100% 5px no-repeat;
+  }
+
+  .vx-btn-danger { color: #B42318; border-color: #B42318; }
+  .vx-btn-danger:hover { background: #B42318; color: #fff; }
+
+  /* Shape modifiers. Add to an existing button className. */
+  .vx-shape-notch { clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); }
+  .vx-shape-tab { border-bottom: 0; border-radius: 6px 6px 0 0; }
+  .vx-shape-flag { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%); padding-right: 2rem; }
+  .vx-tilt { transform: rotate(-2deg); transition: transform 160ms var(--vx-ease); }
+  .vx-tilt:hover { transform: rotate(0deg) translateY(-2px); }
+  /* clip-path cuts box-shadow. On clipped primaries use a wrapper with filter: drop-shadow(4px 4px 0 var(--vx-accent-secondary)) instead. */
+
+  .vx-proof-label {
+    font-family: var(--font-jetbrains-mono), monospace; font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--vx-accent-secondary);
+  }
+}

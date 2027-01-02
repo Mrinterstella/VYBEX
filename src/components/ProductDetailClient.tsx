@@ -160,20 +160,20 @@ export function ProductDetailClient({
         <div
           className={`border p-5 sm:p-6 flex flex-col justify-between shadow-pearl transition-colors duration-200 ${
             isDark
-              ? "vx-stage-black border-[#E4E4C7] text-[#111318]"
-              : "vx-stage-white border-[#1E3A6D] text-pearl"
+              ? "vx-stage-black border-[#E4E4C7] text-[#181512]"
+              : "vx-stage-white border-[#1E3A6D] text-[#FAF8F4]"
           }`}
         >
           <div
             className={`flex items-center justify-between font-mono text-[11px] uppercase tracking-widest ${
-              isDark ? "text-steel" : "text-slate-300"
+              isDark ? "text-[#4F4652]" : "text-slate-300"
             }`}
           >
             <span className="flex items-center gap-1.5">
-              <RotateCw className={`w-3.5 h-3.5 ${isDark ? "text-obsidian" : "text-pearl"}`} />
+              <RotateCw className={`w-3.5 h-3.5 ${isDark ? "text-[#181512]" : "text-[#FAF8F4]"}`} />
               Drag to Rotate 3D
             </span>
-            <span className={`font-semibold ${isDark ? "text-obsidian" : "text-white"}`}>
+            <span className={`font-semibold ${isDark ? "text-[#181512]" : "text-white"}`}>
               {selectedVariant?.fit.name || fitCode} · {selectedVariant?.color.name || colorCode}
             </span>
           </div>
@@ -201,10 +201,10 @@ export function ProductDetailClient({
                   className={`px-3 py-1 border uppercase text-[11px] ${
                     previewSide === s
                       ? isDark
-                        ? "border-obsidian bg-obsidian text-pearl"
+                        ? "border-[#181512] bg-[#181512] text-[#FAF8F4]"
                         : "border-white bg-white text-[#0F1E3D] font-bold"
                       : isDark
-                        ? "border-[#D6D6B8] bg-white/80 text-obsidian"
+                        ? "border-[#D6D6B8] bg-white/80 text-[#181512]"
                         : "border-white/30 bg-transparent text-slate-200 hover:border-white/60"
                   }`}
                 >
@@ -212,15 +212,15 @@ export function ProductDetailClient({
                 </button>
               ))}
             </div>
-            <span className={isDark ? "text-ash" : "text-slate-300"}>
+            <span className={isDark ? "text-[#4F4652]" : "text-slate-300"}>
               SKU: {selectedVariant?.sku}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="lg:col-span-6 space-y-6 text-vx-ink">
-        <div className="space-y-2 border-b border-vx-border pb-5">
+      <div className="lg:col-span-6 space-y-6 text-vx-text">
+        <div className="space-y-2 border-b border-vx-divider pb-5">
           <div className="font-mono text-xs uppercase tracking-[0.2em] text-vx-muted">
             VYBEX Garment Architecture
           </div>
@@ -230,9 +230,9 @@ export function ProductDetailClient({
           <p className="text-base text-vx-muted">{product.subtitle}</p>
         </div>
 
-        <p className="text-sm text-vx-ink/90 leading-relaxed">{product.description}</p>
+        <p className="text-sm text-vx-text/90 leading-relaxed">{product.description}</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono bg-vx-surface border border-vx-border rounded-[var(--vx-radius)] p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono bg-vx-surface border border-vx-divider rounded-[var(--vx-radius-card)] p-4">
           <div>
             <span className="text-vx-muted block uppercase">Fabric Weight (GSM)</span>
             <span className="font-semibold text-vx-heading">{product.fabricGsmLabel}</span>
@@ -246,7 +246,7 @@ export function ProductDetailClient({
         {/* Color selector */}
         <div className="space-y-2">
           <label className="block text-xs font-mono uppercase tracking-wider text-vx-muted">
-            1. Garment Colour — <span className="text-vx-heading font-semibold">{selectedVariant?.color.name}</span>
+            1. Garment Colour: <span className="text-vx-heading font-semibold">{selectedVariant?.color.name}</span>
           </label>
           <div className="flex flex-wrap gap-3">
             {colors.map((c) => {
@@ -257,14 +257,14 @@ export function ProductDetailClient({
                   type="button"
                   data-no-star-border="true"
                   onClick={() => setColorCode(c.code)}
-                  className={`flex items-center gap-2.5 px-4 py-2.5 border text-sm font-medium rounded-[var(--vx-radius-sm)] transition-colors ${
+                  className={`flex items-center gap-2.5 px-4 py-2.5 border text-sm font-medium rounded-[var(--vx-radius-control)] transition-colors ${
                     active
                       ? "border-vx-heading bg-vx-heading text-vx-bg font-bold"
-                      : "border-vx-border bg-vx-surface text-vx-ink hover:border-vx-border-strong"
+                      : "border-vx-divider bg-vx-surface text-vx-text hover:border-vx-input-border"
                   }`}
                 >
                   <span
-                    className="w-4 h-4 rounded-full border border-vx-border-strong"
+                    className="w-4 h-4 rounded-full border border-vx-input-border"
                     style={{ backgroundColor: c.hex }}
                   />
                   <span>{c.name}</span>
@@ -288,10 +288,10 @@ export function ProductDetailClient({
                   type="button"
                   data-no-star-border="true"
                   onClick={() => setFitCode(f.code)}
-                  className={`p-3.5 border text-left rounded-[var(--vx-radius)] transition-colors ${
+                  className={`p-3.5 border text-left rounded-[var(--vx-radius-card)] transition-colors ${
                     active
                       ? "border-vx-heading bg-vx-heading text-vx-bg"
-                      : "border-vx-border bg-vx-surface text-vx-ink hover:border-vx-border-strong"
+                      : "border-vx-divider bg-vx-surface text-vx-text hover:border-vx-input-border"
                   }`}
                 >
                   <div className="flex items-center justify-between font-display font-bold text-sm">
@@ -310,7 +310,7 @@ export function ProductDetailClient({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-mono uppercase tracking-wider text-vx-muted">
-              3. Size (S – XXL)
+              3. Size (S to XXL)
             </label>
             <Link
               href="/size-guide"
@@ -328,10 +328,10 @@ export function ProductDetailClient({
                   type="button"
                   data-no-star-border="true"
                   onClick={() => setSizeCode(s.code)}
-                  className={`py-2.5 border font-mono text-sm font-bold rounded-[var(--vx-radius-sm)] transition-colors ${
+                  className={`py-2.5 border font-mono text-sm font-bold rounded-[var(--vx-radius-control)] transition-colors ${
                     active
                       ? "border-vx-accent bg-vx-accent text-vx-accent-ink"
-                      : "border-vx-border bg-vx-surface text-vx-ink hover:border-vx-border-strong"
+                      : "border-vx-divider bg-vx-surface text-vx-text hover:border-vx-input-border"
                   }`}
                 >
                   {s.code}
@@ -341,13 +341,13 @@ export function ProductDetailClient({
           </div>
 
           {activeMeasurement && (
-            <div className="p-3 bg-vx-surface border border-vx-border rounded-[var(--vx-radius-sm)] text-xs font-mono flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
+            <div className="p-3 bg-vx-surface border border-vx-divider rounded-[var(--vx-radius-control)] text-xs font-mono flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
               <span>Chest: {activeMeasurement.chestCm} cm</span>
               <span>Length: {activeMeasurement.lengthCm} cm</span>
               <span>Shoulder: {activeMeasurement.shoulderCm} cm</span>
               <span>Sleeve: {activeMeasurement.sleeveCm} cm</span>
               {activeMeasurement.isPlaceholder && (
-                <span className="text-vx-muted">(Placeholder specs — editable in Admin)</span>
+                <span className="text-vx-muted">(Placeholder specs, editable in Admin)</span>
               )}
             </div>
           )}
@@ -365,7 +365,7 @@ export function ProductDetailClient({
               max={200}
               value={quantity}
               onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-              className="w-24 border border-vx-border-strong bg-vx-surface-2 text-vx-ink rounded-[var(--vx-radius-sm)] px-3 py-2 font-mono text-sm tabular-nums focus:outline-none focus:border-vx-accent"
+              className="w-24 border border-vx-input-border bg-vx-surface-elevated text-vx-text rounded-[var(--vx-radius-control)] px-3 py-2 font-mono text-sm tabular-nums focus:outline-none focus:border-vx-accent"
             />
           </div>
 
@@ -373,7 +373,7 @@ export function ProductDetailClient({
             <button
               type="button"
               onClick={() => router.push(customizerHref)}
-              className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-vx-accent text-vx-accent-ink font-mono text-xs font-bold uppercase tracking-widest rounded-[var(--vx-radius)] hover:opacity-90 transition-opacity"
+              className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-vx-accent text-vx-accent-ink font-mono text-xs font-bold uppercase tracking-widest rounded-[var(--vx-radius-card)] hover:opacity-90 transition-opacity"
             >
               <SlidersHorizontal className="w-4 h-4" />
               Customize Front &amp; Back
@@ -383,7 +383,7 @@ export function ProductDetailClient({
               type="button"
               disabled={adding || isAnimating || !selectedVariant?.inStock}
               onClick={handleAddBlankToCart}
-              className="inline-flex items-center justify-center gap-2 px-6 py-4 border border-vx-border-strong bg-vx-surface text-vx-ink font-mono text-xs uppercase tracking-widest rounded-[var(--vx-radius)] hover:bg-vx-surface-2 disabled:opacity-60 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-4 border border-vx-input-border bg-vx-surface text-vx-text font-mono text-xs uppercase tracking-widest rounded-[var(--vx-radius-card)] hover:bg-vx-surface-elevated disabled:opacity-60 transition-colors"
             >
               <ShoppingBag className="w-4 h-4" />
               {adding ? "Putting in Bag..." : "PUT IT IN THE BAG"}
@@ -391,7 +391,7 @@ export function ProductDetailClient({
           </div>
 
           {feedback && (
-            <div className="p-3 border border-vx-accent bg-vx-accent/15 text-vx-heading text-sm rounded-[var(--vx-radius-sm)] flex items-center justify-between gap-2">
+            <div className="p-3 border border-vx-accent bg-vx-accent/15 text-vx-heading text-sm rounded-[var(--vx-radius-control)] flex items-center justify-between gap-2">
               <span className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-vx-accent" /> {feedback}
               </span>
