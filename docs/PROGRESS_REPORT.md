@@ -373,3 +373,37 @@
 - **Playwright / headless browser testing unavailable:** `~/.cache/ms-playwright/b` is empty (no Chromium binary installed in this container); automated visual/interactive/mobile screenshots were not executed here.
 - **No `.git` / `gh` CLI in container:** Remote synchronization to `Mrinterstella/VYBEX` (`main`) cannot be executed autonomously via CLI here and must be triggered through AI Studio's connected GitHub panel. Remote HEAD remains at Phase 11 commit `e501c759741c56cf6c338e1f880e370ec98c73fc` until pushed and verified.
 - **Acceptance Status:** **PENDING GITHUB CHECKPOINT & CI BUILD — do NOT begin the Final Master Acceptance Audit until Phase 12 is synced to `Mrinterstella/VYBEX` (`main`), the remote commit SHA is verified, and GitHub Actions CI passes.**
+
+## PRESS ROOM Redesign — Phase A Verification & Checkpoint (2027-01-02)
+
+### Completed Changes (All Preserved)
+- **`src/app/globals.css`**: Added Press Room `@layer components` utilities (`.vx-crop`, `.vx-slant`, `.vx-slant-rev`, `.vx-ruler`, `.vx-btn`, `.vx-btn-primary`, `.vx-btn-ghost`, `.vx-btn-danger`, `.vx-shape-notch`, `.vx-shape-tab`, `.vx-shape-flag`, `.vx-tilt`, `.vx-proof-label`).
+- **`tailwind.config.ts`**: Mapped `fontFamily.display` → `var(--vx-font-heading)` and `fontFamily.sans` → `var(--vx-font-body)`; added `"vx-accent-secondary": "var(--vx-accent-secondary)"`.
+- **`src/components/closet/VybexCloset.tsx`**: Replaced `JellyRadio` with folder-tab `role="radio"` buttons, defaulted `colorFilter` to `"all"`, switched rack styling to wood/charcoal + gold hairlines, preserved `#FF0000` heading and `#3B82F6` selection glow, and fixed legacy `vx-*` token aliases. *(Full-screen `2/4/6` grid scheduled for Phase C.)*
+- **`src/components/ProductDetailClient.tsx`**: Migrated legacy palette classes to semantic `--vx-*` tokens while preserving `#FFFFED`/`#E4E4C7` and `#0F1E3D`/`#1E3A6D` stages.
+- **`src/components/CustomizerCanvas.tsx`**: Migrated studio UI chrome (lines 1556–3028) to semantic `--vx-*` tokens, replaced `max-w-7xl` / `max-w-[1600px]` / `max-w-3xl` wrappers with `w-full px-4 sm:px-6 lg:px-10 2xl:px-16`, kept `#15151C` backing for SVG stickers/collection tiles, removed UI em dashes, and preserved all labels, handlers, links, and `aria-label` attributes. *(3-column desktop Customizer layout scheduled for Phase E.)*
+- **`src/app/layout.tsx`**: Fixed inline pre-paint theme initialization `<script>` to read `vybex_theme_mode`, fall back to legacy `vybex_theme`, default to `"light"`, resolve `"system"` via `matchMedia`, and set `data-theme`, `data-theme-mode`, and `.dark` before first paint.
+- **`src/components/ThemeProvider.tsx`**: Added `themeModeRef` so `toggleTheme` and `cycleThemeMode` execute no side effects inside React state updater callbacks (public API and hanging lamp pull-cord cycle preserved).
+- **Protected items untouched:** `public/assets/aistudio/` (`8` files), customer print-text defaults (`src/lib/fonts.ts`, `src/lib/types.ts`, `src/lib/dtf.ts`, `src/lib/studio-layers.ts`), `package.json`, `bun.lock`, `src/components/wardrobe/WoodenWardrobeEntrance.tsx`, `CUSTOM_BULK_MIN_SHIRTS = 10`, and all protected colours.
+
+### Verified Automated & Live Results (2027-01-02)
+- **Container limits diagnosed:** `4` CPUs, `756G` disk (`1%` used), hard `4.0 GiB` cgroup RAM limit (`4294967296` bytes), `0B` swap, `~862 MiB–1.1 GiB` `shared`/tmpfs overhead. Sequential execution with capped Node heap (`NODE_OPTIONS=--max-old-space-size=1024..1280`) prevented OOM.
+- **`bun install --frozen-lockfile`:** **PASSED** (`exit 0`, 500 installs / 610 packages, no changes, `30–32ms`).
+- **Pre-paint theme script matrix + live SSR HTML:** **PASSED** (`11/11` Node `vm` edge cases + verified live inside `GET /` HTML).
+- **TypeScript (`tsc --noEmit`):** **PASSED** (`TSC_EXIT=0`, 0 errors).
+- **ESLint (`next lint`):** **PASSED** (`LINT_EXIT=0`, `✔ No ESLint warnings or errors`).
+- **Unit tests (`vitest run`):** **PASSED** (`14/14` files, `108/108` tests in `4.61s`).
+- **Production build (`compile_applet` / `next build`):** **PASSED** (`Build succeeded - the applet is compiled`, 1m 54s).
+- **Public & login routes (`28/28` verified `HTTP 200`, `err=0`):** `/`, `/shop`, `/customizer`, `/preset-designs`, `/collections`, `/showroom`, `/my-closet`, `/bulk-orders`, `/cart`, `/checkout`, `/track-order`, `/compare`, `/account`, `/support`, `/faq`, `/about`, `/contact`, `/size-guide`, `/privacy-policy`, `/refund-policy`, `/shipping-policy`, `/terms`, `/admin/login`, `/products`, `/products/vybex-custom-studio-tee`, `/my-designs`, `/review-order`, `/share/invalid-test-token` *(API `/api/designs/share/invalid-test-token` returned `404` as expected)*.
+- **Admin security:** `9/9` tested `/admin*` pages redirect `307 -> /admin/login?next=...`; `7/7` tested `/api/admin/*` endpoints return `401`.
+- **Business & API checks:** `GET /api/catalog` (`ok: true`); bulk quote 10-shirt minimum enforced (`9` mixed shirts → `valid: false` on `/calculate`, `HTTP 400` on `/submit`; `10` mixed shirts `BOTH_SIDES` → `HTTP 200`, `valid: true`, `5%` tier discount); live `/api/cart` roundtrip (`POST 201` → `GET 200` → `PATCH 200` → `DELETE 200`).
+- **Protected colours & StarBorder exclusivity:** Verified `#FFFFED`/`#E4E4C7`, `#0F1E3D`/`#1E3A6D`, `#FF0000`, `#3B82F6`; `#FF9FFC` restricted exclusively to `GlobalStarBorderEffect.tsx` and `PresetDesignsClient.tsx` (`color=`/`trailColor=` props).
+- **Hanging lamp mount confirmed:** Public (`src/components/Navbar.tsx:262`) and Admin (`src/app/admin/AdminChrome.tsx:105` via `AnimatedThemeToggler.tsx`).
+
+### Remaining Limitations & Checkpoint Status
+- **Browser / Chromium testing unavailable:** `/home/appuser/.cache/ms-playwright/b` is empty, `/root/.cache/ms-playwright` is permission-denied, and no system Chrome/Chromium binary is installed. Automated `360 / 768 / 1440 / 1920 / 2560px` screenshots, console-error capture, and live hanging-lamp click/refresh tests must be performed manually in a browser.
+- **Unexplained UI error banner (`"1 error running the code"`):** Underlying error details were not exposed in `/tmp`, `.next`, or readable server logs (`/var/log/nginx/error.log` is inaccessible); cause remains unverified until details from that banner are inspected.
+- **Transient `bun install failed: exit status 1` trigger:** Repeatedly verified healthy locally (`bun install --frozen-lockfile` exits `0` in `~30ms`); platform alert appears left over from an earlier container restart.
+- **GitHub sync & CI pending:** No `.git` directory or `gh` CLI exists in this container. Remote synchronization to `Mrinterstella/VYBEX` (`main`), commit SHA verification, and GitHub Actions (`.github/workflows/production-build.yml`) execution must be completed through AI Studio's GitHub panel.
+- **Phase A Status:** **READY FOR USER ACCEPTANCE (pending manual browser checks, GitHub push + remote CI verification, and Phase B go-ahead). Do NOT begin Phase B until instructed.**
+
