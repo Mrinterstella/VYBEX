@@ -325,4 +325,51 @@
   - **Environment Limits:** No `.env`, no live SQLite `prisma/dev.db`, no Playwright Chromium binary, and no hanging-lamp/pull-cord component present in the codebase.
 - **Acceptance Status:** **UNACCEPTED — awaiting remote GitHub push & verified Phase 11 commit SHA on `main`. Phase 12 must NOT begin.**
 
+## Phase 12 — Full Code-Level Redesign, Hanging Lamp Toggle & Verification (2027-01-02)
 
+### Verified Phase 11 Baseline
+- **Repository / Branch:** `Mrinterstella/VYBEX`, `main`.
+- **Accepted Phase 11 Remote Commit:** `e501c759741c56cf6c338e1f880e370ec98c73fc` (29/29 files remotely verified, GitHub Actions run #7 `completed / success`).
+
+### Implemented (Zero Breaking Schema/API Changes, Zero New Dependencies)
+- **Dual-Identity Atelier Theme System & Design Tokens (`src/app/globals.css`, `src/components/ui/StarBorder.jsx`, `src/components/ui/GlobalStarBorderEffect.tsx`):**
+  - **Light — Premium Editorial Atelier:** `#FAF8F4` / `#F0ECE4` / `#FFFFFF` / `#D9D2C5` / `#181512` / `#1F1B18` / `#8C4A32` with `Cormorant Garamond` + `DM Sans`.
+  - **Dark — Cinematic Digital Atelier:** `#0C0C10` / `#15151C` / `#1E1E28` / `#2C2C3A` / `#EFE3C8` / `#D4B475` with `Syne` + `Plus Jakarta Sans`.
+  - Rejected green/Pistachio (`#DDEBB0`) removed; `#FF9FFC` strictly confined to `StarBorder.css`, `StarBorder.jsx`, `GlobalStarBorderEffect.tsx`, and `PresetDesignsClient.tsx` (`color=`/`trailColor=` prop lines only).
+- **Hanging Lamp & Pull-Cord Theme Toggle (`src/components/ThemeProvider.tsx`, `src/components/ui/HangingLampThemeToggle.tsx`, `src/components/ui/AnimatedThemeToggler.tsx`, `src/components/Navbar.tsx`):**
+  - Custom SVG pendant dome lamp, glow cone, wire, finial cap, bulb, and animated braided pull-cord (`motion.svg` pendulum sway + `motion.g` cord pull, honoring `useReducedMotion`).
+  - Cycles `Light -> Dark -> System -> Light` via pull-cord, includes a keyboard-accessible direct-mode popover (`role="menu"`, `menuitemradio`, `aria-checked`, `Escape` focus return, outside-click close), persists in `localStorage` (`vybex_theme_mode` + legacy `vybex_theme`), and tracks OS `prefers-color-scheme` live in `system` mode.
+  - Mounted unconditionally on mobile & desktop in `Navbar.tsx` (zero Sign Up button or `"sign up"` substring) and inside `AdminChrome.tsx` via `AnimatedThemeToggler.tsx`.
+  - Note: SSR renders `data-theme="light"` prior to `useEffect` reading `localStorage`, so a brief light flash can appear on hard refresh when Dark/System is saved.
+- **3D Customizer, Storefront & Admin Console Redesign:**
+  - Upgraded 3D customizer components (`TShirtModel.ts`, `Continuous3DStudioGarment.tsx`, `Continuous3DStudioStage.tsx`, `ThreeTShirtViewer.tsx`, `GlideSelect.jsx`/`GlideSelect.css`, `FontMenu.tsx`, `ThicknessControl.tsx`, `CustomizerCanvas.tsx`).
+  - Redesigned customer storefront pages & components (31 files including `VybexCloset.tsx`, `HomeHero3D.tsx`, `Showroom3DSection.tsx`, `cart`, `bulk-orders`, `shop`, `collections`, `checkout`, `review-order`, `shipping-policy`, `size-guide`, `terms`, `CustomerAccountClient.tsx`, `SharedPreviewClient.tsx`, `RealisticTeeStudio.tsx`, `CompareDesignsClient.tsx`, `VybexDesignGallery.tsx`, `PresetDesignsClient.tsx`, `BulkQuoteCalculator.tsx`, `PersonalClosetWorkbench.tsx`).
+  - Grouped `src/app/admin/AdminChrome.tsx` navigation into `Operations`, `Clients & Insights`, and `Studio & System` (preserving all routes & `<AnimatedThemeToggler />`); migrated legacy admin pages (`login`, `designs`, `orders`, `orders/[id]`, `products`, `settings`) to semantic `vx-*` tokens and replaced `Sparkles` in `src/app/admin/inventory/page.tsx` and `src/lib/navPages.ts` (`SlidersHorizontal`).
+- **Blueprint:** Documented in `docs/PHASE12_BLUEPRINT.md`.
+- **Security Hardening Applied (`src/app/products/[slug]/page.tsx`):** Escaped `<` as `\u003c` in `JSON.stringify(productSchema)` inside the JSON-LD `<script>` tag.
+
+### Recovery & Post-Edit Verification Results (2027-01-02)
+- **Container recovery:** After transient container memory stalls (`4.0 GiB` RAM, `0B` swap, `4` CPUs), dev server restarted cleanly on port `3000` with `~1.8 GiB` available RAM and zero duplicate Next.js processes.
+- **Dependency check (`bun install --frozen-lockfile`):** **PASSED** (`Checked 500 installs across 610 packages (no changes) [35.00ms]`; `--dry-run` `EXIT=0`).
+- **Post-edit sequential checks (executed one at a time):**
+  - `bun run typecheck`: **PASSED (`TYPECHECK_EXIT=0`)**.
+  - `bun run lint`: **PASSED (`LINT_EXIT=0`, `✔ No ESLint warnings or errors`; Next.js 16 `next lint` deprecation notice)**.
+  - `NODE_ENV=test bun run test`: **PASSED (`TEST_EXIT=0`, 14/14 test files, 108/108 tests passed in `4.17s`)**.
+- **Hygiene & protected invariants verified:**
+  - Studio stages preserved in `src/app/globals.css`: Black Tee `#FFFFED`/`#E4E4C7`, White Tee `#0F1E3D`/`#1E3A6D`.
+  - Wooden Closet preserved in `src/components/closet/VybexCloset.tsx`: heading `The Wooden Closet` (`#FF0000`), selection graphic (`#3B82F6`).
+  - `#FF9FFC` confined strictly to `StarBorder.css`, `StarBorder.jsx`, `GlobalStarBorderEffect.tsx`, and `PresetDesignsClient.tsx` (`color=`/`trailColor=` props).
+  - Zero `#DDEBB0`, zero `Sparkles` in `src/app`/`src/components`/`src/lib/navPages.ts`, zero `"sign up"` substring in `src/components/Navbar.tsx`.
+  - `CUSTOM_BULK_MIN_SHIRTS = 10` total and fixed standard T-shirts preserved (validated by regression tests).
+- **Live HTTP & RBAC sweep (`http://127.0.0.1:3000`):**
+  - Storefront & login pages (`HTTP 200`, `next_error=0`): `/`, `/shop`, `/collections`, `/customizer`, `/preset-designs`, `/bulk-orders`, `/cart`, `/checkout`, `/review-order`, `/my-closet`, `/compare`, `/faq`, `/shipping-policy`, `/size-guide`, `/terms`, `/account`, `/about`, `/contact`, `/my-designs`, `/privacy-policy`, `/products`, `/products/vybex-custom-studio-tee`, `/refund-policy`, `/showroom`, `/support`, `/track-order`, `/admin/login`. (`/share/invalid-token` returned `HTTP 200`.)
+  - All 15 tested admin routes redirect `307` → `/admin/login?next=...` when signed out (`/admin`, `/admin/orders`, `/admin/orders/ord-1`, `/admin/inventory`, `/admin/quotes`, `/admin/designs`, `/admin/products`, `/admin/settings`, `/admin/ai-agent`, `/admin/customers`, `/admin/enquiries`, `/admin/production`, `/admin/production/ord-1`, `/admin/reports`, `/admin/website-studio`).
+  - All 29 tested `/api/admin/*` GET/POST endpoints return `HTTP 401` when signed out.
+  - Public/customer API checks: `/api/health` (`200`, healthy), `/api/bulk-quotes/config` (`200`), `/api/customer/auth/me` (`200`, `{authenticated:false,customer:null}`), `/api/customer/dashboard` (`401`), `/api/customer/profile` (`401`), `/api/orders/track` missing params (`400`), `/api/designs/share/invalid-token` (`404`), `/api/uploads/preview/../../etc/passwd` (`404`), `/api/website-studio/assets/bad-id` (`404`).
+- **Security checks verified:** Response headers on `/` (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`; HSTS in production), zero hardcoded secrets, zero `eval`/`new Function`/`child_process`/`shell: true`, zero wildcard authenticated CORS, `path.resolve` + trailing `path.sep` traversal confinement + magic-byte checks + `sanitizeSvgBuffer` in `src/lib/storage.ts`, rate-limited (`10/15min`) Zod-validated `scrypt` + signed JWT + audit-logged admin login with `httpOnly`/`SameSite=Lax`/production-`secure` cookies, and escaped JSON-LD in `src/app/products/[slug]/page.tsx`.
+
+### Outstanding Limitations & Acceptance Blockers
+- **Production build (`next build`) NOT verified in local container:** Earlier isolated build attempts alongside `next-server` timed out inside the `4.0 GiB` RAM / `0B` swap container (`RPC::DEADLINE_EXCEEDED`). Production build evidence must be obtained from **GitHub Actions CI** against the exact pushed Phase 12 commit.
+- **Playwright / headless browser testing unavailable:** `~/.cache/ms-playwright/b` is empty (no Chromium binary installed in this container); automated visual/interactive/mobile screenshots were not executed here.
+- **No `.git` / `gh` CLI in container:** Remote synchronization to `Mrinterstella/VYBEX` (`main`) cannot be executed autonomously via CLI here and must be triggered through AI Studio's connected GitHub panel. Remote HEAD remains at Phase 11 commit `e501c759741c56cf6c338e1f880e370ec98c73fc` until pushed and verified.
+- **Acceptance Status:** **PENDING GITHUB CHECKPOINT & CI BUILD — do NOT begin the Final Master Acceptance Audit until Phase 12 is synced to `Mrinterstella/VYBEX` (`main`), the remote commit SHA is verified, and GitHub Actions CI passes.**
