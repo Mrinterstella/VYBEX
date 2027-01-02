@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
   Camera,
   Check,
   ExternalLink,
@@ -13,7 +14,6 @@ import {
   Palette,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Star,
   Trash2,
   User,
@@ -461,8 +461,8 @@ export function CustomerAccountClient({
                 {data.profile.displayName}
               </h1>
               {data.retention.isReturningCustomer && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-vx-accent text-vx-accent-ink font-mono text-[10px] font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3" /> Returning Member
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-vx-accent text-vx-accent-ink font-mono text-[10px] font-bold uppercase tracking-wider">
+                  <Award className="w-3 h-3" /> Returning Member
                 </span>
               )}
             </div>

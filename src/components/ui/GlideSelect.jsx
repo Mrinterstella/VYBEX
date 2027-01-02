@@ -9,6 +9,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import './GlideSelect.css';
@@ -46,6 +47,7 @@ export default function GlideSelect({
   const uid = useId();
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuPortalRef = useRef(null);
   const listRef = useRef(null);
   const pillRef = useRef(null);
   const optionRefs = useRef([]);
@@ -59,12 +61,18 @@ export default function GlideSelect({
   const [innerValue, setInnerValue] = useState(defaultValue);
   const currentValue = isControlled ? value : innerValue;
 
+  const [portalReady, setPortalReady] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState('bottom');
   const [computedAlign, setComputedAlign] = useState(align);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 200, maxH: 300 });
   const [activeIdx, setActiveIdx] = useState(-1);
   const [swapping, setSwapping] = useState(false);
+
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
 
   const sizeCfg = SIZE_MAP[size] || SIZE_MAP.md;
 
@@ -100,22 +108,34 @@ export default function GlideSelect({
   const updatePlacement = useCallback(() => {
     if (!triggerRef.current || typeof window === 'undefined') return;
     const rect = triggerRef.current.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
+    const pad = 10;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const desiredW =
+      typeof menuWidth === 'number'
+        ? menuWidth
+        : Math.max(rect.width || 176, 176);
+    const width = Math.min(desiredW, Math.max(160, vw - pad * 2));
+
+    const spaceBelow = vh - rect.bottom - pad - 6;
+    const spaceAbove = rect.top - pad - 6;
     const approxMenuH = Math.min(options.length * (sizeCfg.row + 1) + 12, 320);
 
-    if (spaceBelow < Math.min(approxMenuH, 220) && spaceAbove > spaceBelow) {
-      setSide('top');
-    } else {
-      setSide('bottom');
-    }
+    const openUp = spaceBelow < Math.min(approxMenuH, 200) && spaceAbove > spaceBelow;
+    const availH = Math.max(120, openUp ? spaceAbove : spaceBelow);
+    const maxH = Math.min(340, availH);
+    const renderedH = Math.min(approxMenuH, maxH);
 
-    const menuW = typeof menuWidth === 'number' ? menuWidth : rect.width || 176;
-    if (align === 'right' || (rect.left + menuW > window.innerWidth - 8 && rect.right > menuW)) {
-      setComputedAlign('right');
-    } else {
-      setComputedAlign('left');
-    }
+    let left = align === 'right' ? rect.right - width : rect.left;
+    left = Math.max(pad, Math.min(vw - width - pad, left));
+
+    const top = openUp
+      ? Math.max(pad, rect.top - 6 - renderedH)
+      : Math.min(vh - pad - renderedH, rect.bottom + 6);
+
+    setSide(openUp ? 'top' : 'bottom');
+    setComputedAlign(align === 'right' ? 'right' : 'left');
+    setMenuPos({ top, left, width, maxH });
   }, [align, menuWidth, options.length, sizeCfg.row]);
 
   const openMenu = useCallback(() => {
@@ -206,20 +226,27 @@ export default function GlideSelect({
     }
   }, [activeIdx, glideMs, open, sizeCfg.row, options.length]);
 
-  // Outside click & resize handlers
+  // Outside click, scroll & resize handlers
   useEffect(() => {
     if (!open) return;
     const onOutside = (e) => {
-      if (rootRef.current && !rootRef.current.contains(e.target)) {
-        closeMenu(false, false);
+      const target = e.target;
+      if (
+        rootRef.current?.contains(target) ||
+        menuPortalRef.current?.contains(target)
+      ) {
+        return;
       }
+      closeMenu(false, false);
     };
     const onWinChange = () => updatePlacement();
     document.addEventListener('pointerdown', onOutside);
     window.addEventListener('resize', onWinChange);
+    window.addEventListener('scroll', onWinChange, true);
     return () => {
       document.removeEventListener('pointerdown', onOutside);
       window.removeEventListener('resize', onWinChange);
+      window.removeEventListener('scroll', onWinChange, true);
     };
   }, [closeMenu, open, updatePlacement]);
 
@@ -403,88 +430,104 @@ export default function GlideSelect({
         </span>
       </button>
 
-      {mounted && (
-        <div
-          className="glide-select__menu"
-          data-state={open ? 'open' : 'closed'}
-          data-side={side}
-          data-align={computedAlign}
-          style={{
-            minWidth: '100%',
-            ...(menuWidth
-              ? { width: typeof menuWidth === 'number' ? `${menuWidth}px` : menuWidth }
-              : { width: '100%' }),
-          }}
-        >
-          <div
-            ref={listRef}
-            id={`${uid}-list`}
-            role="listbox"
-            tabIndex={-1}
-            aria-label={ariaLabel}
-            aria-activedescendant={
-              activeIdx >= 0 ? `${uid}-opt-${activeIdx}` : undefined
-            }
-            className="glide-select__list no-scrollbar"
-            style={listStyle}
-            onKeyDown={handleListKeyDown}
-            onPointerMove={(e) => {
-              if (e.pointerType === 'touch' && !isPointerDownRef.current) return;
-              const idx = findIndexFromPointerY(e.clientY);
-              if (idx >= 0 && !options[idx]?.disabled) {
-                setActive(idx);
-              }
-            }}
-            onPointerDown={(e) => {
-              if (e.pointerType === 'touch') return;
-              isPointerDownRef.current = true;
-            }}
-            onPointerUp={() => {
-              isPointerDownRef.current = false;
-            }}
-            onPointerLeave={() => {
-              isPointerDownRef.current = false;
-              if (onActiveChange) onActiveChange(null);
-            }}
-          >
-            <div ref={pillRef} className="glide-select__pill" aria-hidden="true" />
-            {options.map((opt, idx) => {
-              const isSelected = idx === selectedIndex;
-              return (
-                <div
-                  key={String(opt.value)}
-                  ref={(el) => {
-                    optionRefs.current[idx] = el;
-                  }}
-                  id={`${uid}-opt-${idx}`}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-disabled={opt.disabled || undefined}
-                  className="glide-select__option"
-                  style={opt.disabled ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
-                  onMouseEnter={() => {
-                    if (!opt.disabled) setActive(idx);
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    commitOption(idx, true);
-                  }}
-                >
-                  <span className="glide-select__name">{opt.label}</span>
-                  {opt.tag ? <span className="glide-select__tag">{opt.tag}</span> : null}
-                  <span
-                    className="glide-select__check"
-                    data-on={isSelected ? '' : undefined}
-                    aria-hidden="true"
-                  >
-                    <HugeiconsIcon icon={StarIcon} size={13} strokeWidth={2} />
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {portalReady && mounted
+        ? createPortal(
+            <div
+              ref={menuPortalRef}
+              className="glide-select__menu"
+              data-state={open ? 'open' : 'closed'}
+              data-side={side}
+              data-align={computedAlign}
+              style={{
+                ...rootStyle,
+                position: 'fixed',
+                top: `${menuPos.top}px`,
+                left: `${menuPos.left}px`,
+                bottom: 'auto',
+                right: 'auto',
+                width: `${menuPos.width}px`,
+                zIndex: 9998,
+              }}
+            >
+              <div
+                ref={listRef}
+                id={`${uid}-list`}
+                role="listbox"
+                tabIndex={-1}
+                aria-label={ariaLabel}
+                aria-activedescendant={
+                  activeIdx >= 0 ? `${uid}-opt-${activeIdx}` : undefined
+                }
+                className="glide-select__list no-scrollbar"
+                style={{
+                  ...listStyle,
+                  maxHeight: maxHeight
+                    ? `min(${typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight}, ${menuPos.maxH}px)`
+                    : `${menuPos.maxH}px`,
+                  overflowY: 'auto',
+                  overscrollBehavior: 'contain',
+                  touchAction: 'pan-y',
+                }}
+                onKeyDown={handleListKeyDown}
+                onPointerMove={(e) => {
+                  if (e.pointerType === 'touch' && !isPointerDownRef.current) return;
+                  const idx = findIndexFromPointerY(e.clientY);
+                  if (idx >= 0 && !options[idx]?.disabled) {
+                    setActive(idx);
+                  }
+                }}
+                onPointerDown={(e) => {
+                  if (e.pointerType === 'touch') return;
+                  isPointerDownRef.current = true;
+                }}
+                onPointerUp={() => {
+                  isPointerDownRef.current = false;
+                }}
+                onPointerLeave={() => {
+                  isPointerDownRef.current = false;
+                  if (onActiveChange) onActiveChange(null);
+                }}
+              >
+                <div ref={pillRef} className="glide-select__pill" aria-hidden="true" />
+                {options.map((opt, idx) => {
+                  const isSelected = idx === selectedIndex;
+                  return (
+                    <div
+                      key={String(opt.value)}
+                      ref={(el) => {
+                        optionRefs.current[idx] = el;
+                      }}
+                      id={`${uid}-opt-${idx}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      aria-disabled={opt.disabled || undefined}
+                      className="glide-select__option"
+                      style={opt.disabled ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+                      onMouseEnter={() => {
+                        if (!opt.disabled) setActive(idx);
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        commitOption(idx, true);
+                      }}
+                    >
+                      <span className="glide-select__name">{opt.label}</span>
+                      {opt.tag ? <span className="glide-select__tag">{opt.tag}</span> : null}
+                      <span
+                        className="glide-select__check"
+                        data-on={isSelected ? '' : undefined}
+                        aria-hidden="true"
+                      >
+                        <HugeiconsIcon icon={StarIcon} size={13} strokeWidth={2} />
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 }

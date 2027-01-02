@@ -13,7 +13,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Sparkles,
   Truck,
 } from "lucide-react";
 import {
@@ -301,7 +300,7 @@ export default function AdminInventoryPage() {
             onClick={handleLoadTemplates}
             className="inline-flex items-center gap-1.5 px-3 py-2 border border-vx-input-border bg-vx-surface-elevated text-vx-heading font-mono text-[11px] uppercase tracking-wider hover:bg-vx-surface transition-colors"
           >
-            <Sparkles className="w-3.5 h-3.5" /> Material Templates
+            <Boxes className="w-3.5 h-3.5" /> Material Templates
           </button>
           <button
             type="button"

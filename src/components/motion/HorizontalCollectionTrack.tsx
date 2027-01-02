@@ -37,10 +37,10 @@ export function HorizontalCollectionTrack({
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-steel mb-1">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-vx-muted mb-1">
             {eyebrow}
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-obsidian">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-vx-heading">
             {title}
           </h2>
         </div>
@@ -48,17 +48,19 @@ export function HorizontalCollectionTrack({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            data-no-star-border="true"
             onClick={() => scrollByCard(-1)}
             aria-label="Scroll collection left"
-            className="p-2.5 border border-border-light bg-white text-obsidian hover:border-obsidian transition-colors"
+            className="no-pill p-2.5 border border-vx-border bg-vx-surface text-vx-ink rounded-[var(--vx-radius-sm)] hover:border-vx-heading transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             type="button"
+            data-no-star-border="true"
             onClick={() => scrollByCard(1)}
             aria-label="Scroll collection right"
-            className="p-2.5 border border-border-light bg-white text-obsidian hover:border-obsidian transition-colors"
+            className="no-pill p-2.5 border border-vx-border bg-vx-surface text-vx-ink rounded-[var(--vx-radius-sm)] hover:border-vx-heading transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -73,9 +75,9 @@ export function HorizontalCollectionTrack({
         {children}
       </div>
 
-      <div className="h-[2px] w-full bg-border-light overflow-hidden">
+      <div className="h-[2px] w-full bg-vx-border overflow-hidden">
         <div
-          className="h-full bg-obsidian transition-all duration-200"
+          className="h-full bg-vx-accent transition-all duration-200"
           style={{ width: `${Math.max(18, progress)}%` }}
         />
       </div>

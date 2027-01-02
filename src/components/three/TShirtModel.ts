@@ -20,7 +20,7 @@ export const MATTE_WHITE_HEX = "#f2f2ef";
 export const MATTE_BLACK_HEX = "#1a1a1c";
 
 export const TEE_FLAT_HALF_Z = 0.25; // depth 0.26 / 2 + bevelThickness 0.12
-export const TEE_PRINT_Z_OFFSET = 0.008;
+export const TEE_PRINT_Z_OFFSET = 0.016;
 
 /** Maps any saved/arbitrary color value strictly to the nearest of Black or White. */
 export function normalizeTeeColorCode(raw?: string | null): "black" | "white" {
@@ -577,7 +577,7 @@ export async function renderSideCanvasTexture(params: {
 
   if (showPrintGuide) {
     ctx.save();
-    ctx.strokeStyle = isDark ? "rgba(200, 255, 0, 0.6)" : "rgba(20, 22, 26, 0.45)";
+    ctx.strokeStyle = isDark ? "rgba(212, 180, 117, 0.82)" : "rgba(31, 27, 24, 0.55)";
     ctx.lineWidth = Math.max(3, Math.round(W * 0.0025));
     ctx.strokeRect(12, 12, W - 24, H - 24);
     ctx.restore();
@@ -714,8 +714,8 @@ export function buildTShirtRig(options: TShirtModelOptions): BuiltTShirtRig {
       depthWrite: false,
       toneMapped: false,
       polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4,
     });
 
   const frontPatchGeo = buildCurvedDecalPatch("front");

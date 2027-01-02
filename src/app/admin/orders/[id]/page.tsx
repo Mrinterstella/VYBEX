@@ -155,15 +155,15 @@ export default function AdminOrderDetailPage() {
 
   if (loading) {
     return (
-      <div className="p-8 font-mono text-xs text-zinc-400">Loading order details…</div>
+      <div className="p-8 font-mono text-xs text-vx-muted">Loading order details…</div>
     );
   }
 
   if (!order) {
     return (
-      <div className="p-8 space-y-3">
-        <p className="text-red-400 text-sm">Order not found.</p>
-        <Link href="/admin/orders" className="font-mono text-xs text-acid-lime underline">
+      <div className="p-8 space-y-3 text-vx-text">
+        <p className="text-red-700 dark:text-red-400 text-sm">Order not found.</p>
+        <Link href="/admin/orders" className="font-mono text-xs text-vx-accent underline">
           ← Back to Orders
         </Link>
       </div>
@@ -173,56 +173,56 @@ export default function AdminOrderDetailPage() {
   const meta = ORDER_STATUS_META[order.status as OrderStatus];
 
   return (
-    <div className="p-6 sm:p-8 space-y-6 max-w-6xl">
+    <div className="p-6 sm:p-8 space-y-6 max-w-6xl text-vx-text">
       <div>
-        <Link href="/admin/orders" className="font-mono text-xs text-zinc-400 hover:text-off-white">
+        <Link href="/admin/orders" className="font-mono text-xs text-vx-muted hover:text-vx-heading">
           ← Orders
         </Link>
         <div className="flex flex-wrap items-center gap-3 mt-2">
-          <h1 className="font-mono text-2xl font-bold text-acid-lime">{order.reference}</h1>
+          <h1 className="font-mono text-2xl font-bold text-vx-heading">{order.reference}</h1>
           <span
             className={`px-2.5 py-0.5 border font-mono text-xs uppercase ${
-              meta?.badgeClass ?? "bg-graphite text-off-white border-border-dark"
+              meta?.badgeClass ?? "bg-vx-surface-elevated text-vx-text border-vx-divider"
             }`}
           >
             {meta?.label ?? order.status}
           </span>
-          <span className="px-2 py-0.5 border border-border-dark font-mono text-xs text-zinc-300">
+          <span className="px-2 py-0.5 border border-vx-divider font-mono text-xs text-vx-muted">
             {order.paymentStatus}
           </span>
           <Link
             href={`/admin/production/${order.id}`}
-            className="px-2.5 py-0.5 border border-acid-lime font-mono text-xs text-acid-lime hover:bg-acid-lime hover:text-obsidian transition-colors"
+            className="px-2.5 py-0.5 border border-vx-accent font-mono text-xs text-vx-accent font-bold hover:bg-vx-accent hover:text-vx-accent-ink transition-colors"
           >
             Production Workflow →
           </Link>
         </div>
-        <p className="font-mono text-xs text-zinc-400 mt-1">
+        <p className="font-mono text-xs text-vx-muted mt-1">
           Submitted {new Date(order.createdAt).toLocaleString("en-IN")}
         </p>
       </div>
 
       {/* Customer + Order Summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-obsidian border border-border-dark p-5 space-y-3">
-          <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+        <div className="bg-vx-surface border border-vx-divider p-5 space-y-3">
+          <h2 className="font-mono text-xs uppercase tracking-wider text-vx-muted">
             Customer &amp; Delivery
           </h2>
           <div className="text-sm space-y-1">
-            <p className="font-semibold text-off-white">{order.customerName}</p>
-            <p className="font-mono text-xs text-zinc-300">{order.customerPhone}</p>
+            <p className="font-semibold text-vx-heading">{order.customerName}</p>
+            <p className="font-mono text-xs text-vx-text">{order.customerPhone}</p>
             {order.customerEmail && (
-              <p className="font-mono text-xs text-zinc-400">{order.customerEmail}</p>
+              <p className="font-mono text-xs text-vx-muted">{order.customerEmail}</p>
             )}
-            <p className="text-xs text-zinc-300 pt-2">
+            <p className="text-xs text-vx-text pt-2">
               {order.shippingAddress}, {order.city}, {order.state} {order.postalCode},{" "}
               {order.country}
             </p>
           </div>
           {order.customerNotes && (
-            <div className="pt-2 border-t border-border-dark">
-              <p className="font-mono text-[10px] uppercase text-zinc-400">Customer Notes</p>
-              <p className="text-xs text-zinc-200 mt-1">{order.customerNotes}</p>
+            <div className="pt-2 border-t border-vx-divider">
+              <p className="font-mono text-[10px] uppercase text-vx-muted">Customer Notes</p>
+              <p className="text-xs text-vx-text mt-1">{order.customerNotes}</p>
             </div>
           )}
           {order.whatsappUrl && (
@@ -231,7 +231,7 @@ export default function AdminOrderDetailPage() {
                 href={order.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block px-3 py-1.5 bg-emerald-600 text-white font-mono text-xs uppercase tracking-wider hover:bg-emerald-500"
+                className="inline-block px-3 py-1.5 bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider hover:bg-emerald-800"
               >
                 Open WhatsApp Enquiry Thread →
               </a>
@@ -239,37 +239,37 @@ export default function AdminOrderDetailPage() {
           )}
         </div>
 
-        <div className="bg-obsidian border border-border-dark p-5 space-y-3">
-          <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+        <div className="bg-vx-surface border border-vx-divider p-5 space-y-3">
+          <h2 className="font-mono text-xs uppercase tracking-wider text-vx-muted">
             Line Items ({order.items.length})
           </h2>
           <div className="space-y-3">
             {order.items.map((item) => (
               <div
                 key={item.id}
-                className="border border-border-dark bg-charcoal p-3 text-xs space-y-1.5"
+                className="border border-vx-divider bg-vx-surface-elevated p-3 text-xs space-y-1.5"
               >
-                <div className="flex justify-between font-semibold">
+                <div className="flex justify-between font-semibold text-vx-heading">
                   <span>
                     {item.quantity}× {item.productName} ({item.colorName} · {item.fitName} ·{" "}
                     {item.sizeCode})
                   </span>
-                  <span className="font-mono">
+                  <span className="font-mono tabular-nums">
                     {formatMoney(item.lineTotalMinor, currencySymbol, order.currencyCode)}
                   </span>
                 </div>
-                <div className="font-mono text-[11px] text-zinc-400">
+                <div className="font-mono text-[11px] text-vx-muted">
                   SKU: {item.sku} · Rights: {item.rightsDeclared ? "Confirmed" : "N/A"}
                 </div>
                 {item.productionJobs.length > 0 && (
-                  <div className="pt-2 space-y-1.5 border-t border-border-dark">
+                  <div className="pt-2 space-y-1.5 border-t border-vx-divider">
                     {item.productionJobs.map((job) => (
                       <div
                         key={job.id}
-                        className="flex flex-wrap items-center justify-between gap-2 bg-obsidian px-2.5 py-2"
+                        className="flex flex-wrap items-center justify-between gap-2 bg-vx-surface px-2.5 py-2 border border-vx-divider"
                       >
-                        <div className="font-mono text-[11px]">
-                          <span className="text-acid-lime font-bold">{job.side}</span> ·{" "}
+                        <div className="font-mono text-[11px] tabular-nums">
+                          <span className="text-vx-accent font-bold">{job.side}</span> ·{" "}
                           {job.physicalWidthCm.toFixed(1)}×{job.physicalHeightCm.toFixed(1)} cm ·{" "}
                           {Math.round(job.effectiveDpi)} DPI ({job.qcStatus})
                         </div>
@@ -279,7 +279,7 @@ export default function AdminOrderDetailPage() {
                               href={`/api/admin/files/upload/${job.artworkUploadId}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-zinc-300 hover:text-acid-lime underline"
+                              className="text-vx-text hover:text-vx-accent underline"
                             >
                               Original
                             </a>
@@ -289,7 +289,7 @@ export default function AdminOrderDetailPage() {
                               href={`/api/admin/files/production/${job.id}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-acid-lime hover:underline"
+                              className="text-vx-accent font-bold hover:underline"
                             >
                               Download DTF PNG
                             </a>
@@ -302,9 +302,9 @@ export default function AdminOrderDetailPage() {
               </div>
             ))}
           </div>
-          <div className="border-t border-border-dark pt-3 flex justify-between font-mono text-sm font-bold">
+          <div className="border-t border-vx-divider pt-3 flex justify-between font-mono text-sm font-bold text-vx-heading tabular-nums">
             <span>Total</span>
-            <span className="text-acid-lime">
+            <span className="text-vx-accent">
               {formatMoney(order.totalMinor, currencySymbol, order.currencyCode)}
             </span>
           </div>
@@ -314,20 +314,20 @@ export default function AdminOrderDetailPage() {
       {/* Update Form */}
       <form
         onSubmit={handleSave}
-        className="bg-obsidian border border-border-dark p-5 space-y-4"
+        className="bg-vx-surface border border-vx-divider p-5 space-y-4"
       >
-        <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+        <h2 className="font-mono text-xs uppercase tracking-wider text-vx-muted">
           Update Order Status &amp; Confirmed Pricing
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block font-mono text-[11px] uppercase text-zinc-400 mb-1">
+            <label className="block font-mono text-[11px] uppercase text-vx-muted mb-1">
               Order Status
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 text-sm"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 text-sm"
             >
               {ORDER_STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -337,13 +337,13 @@ export default function AdminOrderDetailPage() {
             </select>
           </div>
           <div>
-            <label className="block font-mono text-[11px] uppercase text-zinc-400 mb-1">
+            <label className="block font-mono text-[11px] uppercase text-vx-muted mb-1">
               Payment Status
             </label>
             <select
               value={paymentStatus}
               onChange={(e) => setPaymentStatus(e.target.value)}
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 text-sm"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 text-sm"
             >
               {PAYMENT_STATUSES.map((p) => (
                 <option key={p} value={p}>
@@ -353,7 +353,7 @@ export default function AdminOrderDetailPage() {
             </select>
           </div>
           <div>
-            <label className="block font-mono text-[11px] uppercase text-zinc-400 mb-1">
+            <label className="block font-mono text-[11px] uppercase text-vx-muted mb-1">
               Confirmed Subtotal ({currencySymbol})
             </label>
             <input
@@ -362,11 +362,11 @@ export default function AdminOrderDetailPage() {
               min="0"
               value={subtotalMajor}
               onChange={(e) => setSubtotalMajor(e.target.value)}
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 text-sm font-mono"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 text-sm font-mono tabular-nums"
             />
           </div>
           <div>
-            <label className="block font-mono text-[11px] uppercase text-zinc-400 mb-1">
+            <label className="block font-mono text-[11px] uppercase text-vx-muted mb-1">
               Shipping ({currencySymbol})
             </label>
             <input
@@ -375,14 +375,14 @@ export default function AdminOrderDetailPage() {
               min="0"
               value={shippingMajor}
               onChange={(e) => setShippingMajor(e.target.value)}
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 text-sm font-mono"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 text-sm font-mono tabular-nums"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block font-mono text-[11px] uppercase text-zinc-400 mb-1">
+            <label className="block font-mono text-[11px] uppercase text-vx-muted mb-1">
               Status Transition Note (Visible on Order Timeline)
             </label>
             <input
@@ -390,11 +390,11 @@ export default function AdminOrderDetailPage() {
               value={statusNote}
               onChange={(e) => setStatusNote(e.target.value)}
               placeholder="e.g. Artwork confirmed via WhatsApp, queued on roll #4"
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 text-sm"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block font-mono text-[11px] uppercase text-zinc-400 mb-1">
+            <label className="block font-mono text-[11px] uppercase text-vx-muted mb-1">
               Internal Admin Notes
             </label>
             <input
@@ -402,7 +402,7 @@ export default function AdminOrderDetailPage() {
               value={adminNotes}
               onChange={(e) => setAdminNotes(e.target.value)}
               placeholder="Internal notes"
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 text-sm"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 text-sm"
             />
           </div>
         </div>
@@ -411,28 +411,30 @@ export default function AdminOrderDetailPage() {
           <button
             type="submit"
             disabled={saving}
-            className="bg-acid-lime text-obsidian font-mono font-bold px-6 py-2.5 text-xs uppercase tracking-wider hover:bg-acid-lime-dark disabled:opacity-50"
+            className="bg-vx-accent text-vx-accent-ink font-mono font-bold px-6 py-2.5 text-xs uppercase tracking-wider hover:opacity-95 disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save Order Changes"}
           </button>
-          {feedback && <span className="font-mono text-xs text-acid-lime">{feedback}</span>}
+          {feedback && (
+            <span className="font-mono text-xs text-vx-accent font-bold">{feedback}</span>
+          )}
         </div>
       </form>
 
       {/* Status History */}
-      <div className="bg-obsidian border border-border-dark p-5 space-y-3">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+      <div className="bg-vx-surface border border-vx-divider p-5 space-y-3">
+        <h2 className="font-mono text-xs uppercase tracking-wider text-vx-muted">
           Status Timeline
         </h2>
         <div className="space-y-2">
           {order.statusHistory.map((h) => (
-            <div key={h.id} className="flex items-start gap-3 text-xs border-b border-border-dark/60 pb-2 last:border-0">
-              <span className="font-mono font-bold text-acid-lime w-28 shrink-0">
+            <div key={h.id} className="flex items-start gap-3 text-xs border-b border-vx-divider pb-2 last:border-0">
+              <span className="font-mono font-bold text-vx-accent w-28 shrink-0">
                 {h.status}
               </span>
               <div className="flex-1">
-                <p className="text-off-white">{h.note}</p>
-                <p className="font-mono text-[11px] text-zinc-500">
+                <p className="text-vx-text">{h.note}</p>
+                <p className="font-mono text-[11px] text-vx-muted">
                   {h.changedBy} · {new Date(h.createdAt).toLocaleString("en-IN")}
                 </p>
               </div>

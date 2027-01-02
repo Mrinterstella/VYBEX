@@ -23,12 +23,12 @@ import {
   Magnet,
   Maximize2,
   Minimize2,
+  Palette,
   Plus,
   Redo2,
   RotateCcw,
   Share2,
   ShoppingBag,
-  Sparkles,
   Trash2,
   Type,
   Undo2,
@@ -587,16 +587,18 @@ export default function CustomizerCanvas({
   const updateColorPopoverPos = useCallback(() => {
     if (!colorTriggerRef.current || typeof window === "undefined") return;
     const rect = colorTriggerRef.current.getBoundingClientRect();
-    const popW = Math.min(248, window.innerWidth - 20);
-    const popH = 236;
     const pad = 10;
+    const popW = Math.min(256, window.innerWidth - pad * 2);
+    const measuredH = colorPopoverRef.current?.offsetHeight || 256;
+    const popH = Math.min(measuredH, window.innerHeight - pad * 2);
     let left = rect.right - popW;
     if (left < pad) left = Math.max(pad, Math.min(window.innerWidth - popW - pad, rect.left));
     if (left + popW > window.innerWidth - pad) left = window.innerWidth - popW - pad;
     let top = rect.bottom + 8;
     if (top + popH > window.innerHeight - pad && rect.top > popH + 16) {
-      top = Math.max(pad, rect.top - popH - 8);
+      top = rect.top - popH - 8;
     }
+    top = Math.max(pad, Math.min(window.innerHeight - popH - pad, top));
     setColorPopoverPos({ top, left });
   }, []);
 
@@ -1870,8 +1872,8 @@ export default function CustomizerCanvas({
                         onClick={() => setFitCode(f)}
                         className={`py-3 border font-mono text-xs uppercase ${
                           fitCode === f
-                            ? "border-obsidian bg-acid-lime text-obsidian font-bold"
-                            : "border-border-light bg-bone text-obsidian hover:border-obsidian"
+                            ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                            : "border-vx-divider bg-vx-surface text-vx-heading hover:border-vx-accent"
                         }`}
                       >
                         {f === "regular" ? "Regular Fit" : "Oversized Fit"}
@@ -1938,9 +1940,9 @@ export default function CustomizerCanvas({
                     type="button"
                     disabled={addingToCart}
                     onClick={handleUpdateCartItem}
-                    className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
+                    className="w-full py-4 bg-vx-accent text-vx-accent-ink font-mono text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50"
                   >
-                    <ShoppingBag className="w-4 h-4 text-acid-lime" />
+                    <ShoppingBag className="w-4 h-4" />
                     {addingToCart ? "Updating Bag…" : "UPDATE ITEM IN BAG"}
                   </button>
                 ) : (
@@ -1948,9 +1950,9 @@ export default function CustomizerCanvas({
                     type="button"
                     disabled={addingToCart || isAnimating || !selectedVariant?.inStock}
                     onClick={handlePutInBag}
-                    className="w-full py-4 bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:bg-charcoal disabled:opacity-50"
+                    className="w-full py-4 bg-vx-accent text-vx-accent-ink font-mono text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50"
                   >
-                    <ShoppingBag className="w-4 h-4 text-acid-lime" />
+                    <ShoppingBag className="w-4 h-4" />
                     {addingToCart ? "Folding into Bag…" : "ADD TO CART"}
                   </button>
                 )}
@@ -2031,11 +2033,11 @@ export default function CustomizerCanvas({
             <div
               className={
                 isFullscreen
-                  ? "fixed inset-0 z-50 bg-[#F4F5F2] p-4 sm:p-6 flex flex-col gap-3 overflow-auto"
+                  ? "fixed inset-0 z-50 bg-vx-bg p-4 sm:p-6 flex flex-col gap-3 overflow-auto"
                   : "lg:col-span-7 space-y-3 lg:sticky lg:top-20"
               }
             >
-              <div className="bg-white border border-border-light p-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="bg-vx-surface-elevated border border-vx-divider p-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
@@ -2159,7 +2161,7 @@ export default function CustomizerCanvas({
                     ? "border-[#E4E4C7] vx-stage-black text-[#1F1A14]"
                     : "border-[#1E3A6D] vx-stage-white text-[#F1F5F9]"
                 } ${
-                  canvasDropActive ? "ring-2 ring-[#5227FF]" : ""
+                  canvasDropActive ? "ring-2 ring-vx-accent" : ""
                 }`}
               >
                 <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider mb-2">
@@ -2193,9 +2195,9 @@ export default function CustomizerCanvas({
                           })
                         );
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#111827] text-white border border-[#111827] hover:bg-[#1F2937] cursor-grab text-[10px]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-vx-accent text-vx-accent-ink border border-vx-accent hover:opacity-90 cursor-grab text-[10px] font-bold"
                     >
-                      <ShoppingBag className="w-3 h-3 text-[#7FD1C2]" /> Drag Tee to Bag
+                      <ShoppingBag className="w-3 h-3" /> Drag Tee to Bag
                     </div>
                   )}
                 </div>
@@ -2301,7 +2303,7 @@ export default function CustomizerCanvas({
                     }}
                   />
                   {alignmentHint && (
-                    <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded bg-emerald-700/90 text-white font-mono text-[10px] uppercase tracking-wider">
+                    <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-vx-accent text-vx-accent-ink font-mono text-[10px] font-bold uppercase tracking-wider">
                       {alignmentHint}
                     </div>
                   )}
@@ -2309,7 +2311,7 @@ export default function CustomizerCanvas({
                     <div
                       role="status"
                       aria-live="polite"
-                      className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-full border border-white/15 bg-[#0E1117]/95 px-4 py-2 font-mono text-xs text-zinc-100 shadow-2xl"
+                      className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-full border border-vx-divider bg-vx-surface-elevated/95 px-4 py-2 font-mono text-xs text-vx-text shadow-xl"
                     >
                       <span>{undoToast}</span>
                       <button
@@ -2319,7 +2321,7 @@ export default function CustomizerCanvas({
                           setUndoToast(null);
                           if (undoToastTimerRef.current) clearTimeout(undoToastTimerRef.current);
                         }}
-                        className="font-bold text-[#7FD1C2] underline underline-offset-2 hover:text-white"
+                        className="font-bold text-vx-heading underline underline-offset-2 hover:opacity-80"
                       >
                         Undo
                       </button>
@@ -2352,14 +2354,14 @@ export default function CustomizerCanvas({
             <div className="lg:col-span-5 space-y-4 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
 
               {/* Editor Tabs (Collection | Stickers | Text | Layers) */}
-              <div className="bg-white border border-border-light rounded-xl shadow-pearl overflow-visible">
+              <div className="bg-vx-surface-elevated border border-vx-divider overflow-visible">
                 <div
                   role="tablist"
                   aria-label="Design editing tools"
-                  className="grid grid-cols-4 border-b border-border-light bg-[#F4F5F2] rounded-t-xl"
+                  className="grid grid-cols-4 border-b border-vx-divider bg-vx-surface"
                 >
                   {[
-                    { id: "collection", label: "Collection", icon: Sparkles },
+                    { id: "collection", label: "Collection", icon: Palette },
                     { id: "stickers", label: "Stickers", icon: Layers },
                     { id: "text", label: "Text", icon: Type },
                     { id: "layers", label: `Layers (${layers.length})`, icon: Layers },
@@ -2371,19 +2373,18 @@ export default function CustomizerCanvas({
                         key={t.id}
                         type="button"
                         role="tab"
+                        data-no-star-border="true"
                         aria-selected={active}
                         onClick={() => setActiveTab(t.id as typeof activeTab)}
-                        className={`no-pill h-[56px] px-1.5 font-mono text-[10px] uppercase tracking-wider flex flex-col items-center justify-center gap-1 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7FD1C2] ${
-                          idx === 0 ? "rounded-tl-[11px]" : ""
-                        } ${idx === 3 ? "rounded-tr-[11px]" : ""} ${
-                          idx > 0 ? "border-l border-border-light" : ""
+                        className={`no-pill h-[56px] px-1.5 font-mono text-[10px] uppercase tracking-wider flex flex-col items-center justify-center gap-1 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vx-accent ${
+                          idx > 0 ? "border-l border-vx-divider" : ""
                         } ${
                           active
-                            ? "border-b-obsidian bg-obsidian text-pearl font-bold"
-                            : "border-b-transparent bg-transparent text-[#4B5563] hover:bg-white hover:text-obsidian"
+                            ? "border-b-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                            : "border-b-transparent bg-transparent text-vx-muted hover:bg-vx-surface-elevated hover:text-vx-heading"
                         }`}
                       >
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-[#7FD1C2]" : ""}`} />
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate max-w-full leading-none">{t.label}</span>
                       </button>
                     );
@@ -2509,7 +2510,7 @@ export default function CustomizerCanvas({
                                   ghost.style.padding = "6px";
                                   ghost.style.borderRadius = "10px";
                                   ghost.style.background = "#14171D";
-                                  ghost.style.border = "1px solid #7FD1C2";
+                                  ghost.style.border = "1px solid #D4B475";
                                   ghost.style.display = "flex";
                                   ghost.style.alignItems = "center";
                                   ghost.style.justifyContent = "center";
@@ -2523,8 +2524,9 @@ export default function CustomizerCanvas({
                                 }
                               }}
                               onClick={() => handleAddSticker(st)}
-                              className="no-pill group relative aspect-square overflow-hidden box-border rounded-[10px] border border-white/10 bg-[#14171D] p-1.5 flex flex-col items-center justify-between cursor-grab active:cursor-grabbing hover:border-[#7FD1C2] focus:outline-none focus:ring-2 focus:ring-[#7FD1C2]/60 transition-colors"
-                              style={{ borderRadius: "10px" }}
+                              data-no-star-border="true"
+                              className="no-pill group relative aspect-square overflow-hidden box-border rounded-[6px] border border-[#2C2C3A] bg-[#15151C] p-1.5 flex flex-col items-center justify-between cursor-grab active:cursor-grabbing hover:border-[#D4B475] focus:outline-none focus:ring-2 focus:ring-[#D4B475]/60 transition-colors"
+                              style={{ borderRadius: "6px" }}
                             >
                               <div
                                 draggable={false}
@@ -2551,7 +2553,7 @@ export default function CustomizerCanvas({
                           Add text ({activeSide})
                         </label>
                         {selectedLayer?.kind === "text" && (
-                          <span className="font-mono text-[9.5px] uppercase tracking-wider text-emerald-700 font-semibold">
+                          <span className="font-mono text-[9.5px] uppercase tracking-wider text-vx-heading font-semibold">
                             Editing selected text
                           </span>
                         )}
@@ -2640,7 +2642,7 @@ export default function CustomizerCanvas({
                                 return next;
                               });
                             }}
-                            className="no-pill h-[38px] px-2.5 rounded-[10px] border border-black/15 bg-bone hover:border-obsidian inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1C2]"
+                            className="no-pill h-[38px] px-2.5 rounded-[6px] border border-vx-input-border bg-vx-surface hover:border-vx-accent inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent"
                           >
                             <span
                               className={`w-5 h-5 rounded-full shrink-0 border ${
@@ -2677,7 +2679,7 @@ export default function CustomizerCanvas({
                                       <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400">
                                         Text colour
                                       </span>
-                                      <span className="block font-mono text-[11px] font-bold text-[#7FD1C2] truncate">
+                                      <span className="block font-mono text-[11px] font-bold text-[#D4B475] truncate">
                                         {activeTextSwatch?.label ?? "Custom"} · {activeTextColor.toUpperCase()}
                                       </span>
                                     </div>
@@ -2704,6 +2706,7 @@ export default function CustomizerCanvas({
                                         <button
                                           key={sw.hex}
                                           type="button"
+                                          data-no-star-border="true"
                                           title={`${sw.label} (${sw.hex})`}
                                           aria-label={`${sw.label} (${sw.hex})`}
                                           aria-pressed={selected}
@@ -2713,9 +2716,9 @@ export default function CustomizerCanvas({
                                               handleUpdateLayer(selectedLayer.id, { colorHex: sw.hex }, true);
                                             }
                                           }}
-                                          className={`no-pill w-7 h-7 rounded-full border transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1C2] ${
+                                          className={`no-pill w-7 h-7 rounded-full border transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4B475] ${
                                             selected
-                                              ? "border-[#7FD1C2] ring-2 ring-[#7FD1C2] ring-offset-2 ring-offset-[#12141A]"
+                                              ? "border-[#D4B475] ring-2 ring-[#D4B475] ring-offset-2 ring-offset-[#15151C]"
                                               : sw.dark
                                                 ? "border-white/55 ring-1 ring-inset ring-white/25"
                                                 : "border-black/20"
@@ -2727,7 +2730,7 @@ export default function CustomizerCanvas({
                                   </div>
 
                                   <p className="font-mono text-[9.5px] text-zinc-400 leading-snug">
-                                    Distinct swatches: Neon Lime (#C8FF00) vs Dark Green (#14532D).
+                                    Pick a preset print ink or use the custom swatch picker above.
                                   </p>
                                 </div>,
                                 document.body
@@ -2933,9 +2936,9 @@ export default function CustomizerCanvas({
 
 
               {/* Step 1 Primary CTA: Proceed to Colour, Size & Add to Cart */}
-              <div className="bg-white border border-border-light p-4 space-y-2.5">
+              <div className="bg-vx-surface-elevated border border-vx-divider p-4 space-y-2.5">
                 {savedNotice && (
-                  <div className="p-2 bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-mono">
+                  <div className="p-2 bg-emerald-500/10 border border-emerald-600/40 text-vx-text text-xs font-mono">
                     <CheckCircle2 className="w-3.5 h-3.5 inline mr-1" />
                     {savedNotice}
                   </div>
@@ -2943,12 +2946,12 @@ export default function CustomizerCanvas({
                 <button
                   type="button"
                   onClick={() => setEditorStep("setup")}
-                  className="no-pill w-full py-3.5 rounded-xl bg-obsidian text-pearl font-mono text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 hover:bg-charcoal transition-colors"
+                  className="no-pill w-full py-3.5 bg-vx-accent text-vx-accent-ink font-mono text-xs font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                 >
-                  <ShoppingBag className="w-4 h-4 text-[#7FD1C2]" />
-                  Next: shirt colour &amp; size <ArrowRight className="w-4 h-4 text-[#7FD1C2]" />
+                  <ShoppingBag className="w-4 h-4" />
+                  Next: shirt colour &amp; size <ArrowRight className="w-4 h-4" />
                 </button>
-                <p className="text-[11px] font-mono text-steel text-center">
+                <p className="text-[11px] font-mono text-vx-muted text-center">
                   Pick shirt colour, fit &amp; size in the next step before adding to cart.
                 </p>
               </div>

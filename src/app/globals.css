@@ -111,6 +111,15 @@
   h1, h2, h3, h4, .font-display {
     font-family: var(--vx-font-heading);
     letter-spacing: var(--vx-heading-tracking);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [role="tab"] {
+    border-radius: 0;
   }
 
   ::selection {
@@ -123,7 +132,7 @@
     transition: transform 140ms var(--vx-ease), background-color 180ms var(--vx-ease), border-color 180ms var(--vx-ease), color 180ms var(--vx-ease);
   }
 
-  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border):active:not(:disabled) {
+  :where(button, [role="button"], a[class*="px-"][class*="py-"]):not(.jelly-radio__chip):not(.glide-select__trigger):not(.star-border):not([role="tab"]):active:not(:disabled) {
     transform: scale(0.985);
   }
 

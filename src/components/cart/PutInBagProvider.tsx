@@ -127,18 +127,18 @@ export function PutInBagProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-[95] bg-obsidian text-pearl border border-border-dark shadow-elevated px-4 py-3 flex items-center gap-3 animate-fade-up"
+          className="fixed bottom-5 right-5 z-[95] bg-vx-surface text-vx-ink border border-vx-accent rounded-[var(--vx-radius)] shadow-elevated px-4 py-3 flex items-center gap-3 animate-fade-up"
         >
-          <CheckCircle2 className="w-4 h-4 text-acid-lime shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-vx-accent shrink-0" />
           <div className="text-xs">
-            <span className="font-mono uppercase text-acid-lime font-bold block">
+            <span className="font-mono uppercase text-vx-accent font-bold block">
               Added to your bag
             </span>
-            <span className="text-zinc-300">{toastName}</span>
+            <span className="text-vx-ink">{toastName}</span>
           </div>
           <Link
             href="/cart"
-            className="ml-2 px-2.5 py-1 bg-pearl text-obsidian font-mono text-[10px] uppercase font-bold hover:bg-acid-lime"
+            className="ml-2 px-2.5 py-1 bg-vx-accent text-vx-accent-ink font-mono text-[10px] uppercase font-bold rounded-[var(--vx-radius-sm)] hover:opacity-90"
           >
             View Bag
           </Link>
@@ -304,7 +304,7 @@ function FoldingGarmentOverlay({
             </span>
           )}
           {!frontArt && !frontHasText && hasBackPrint && (
-            <span className="font-mono text-[8px] px-1 bg-acid-lime text-obsidian">
+            <span className="font-mono text-[8px] px-1 bg-vx-accent text-vx-accent-ink font-bold">
               BACK PRINT
             </span>
           )}

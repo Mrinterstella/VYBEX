@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
 import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
 import { extractLayersFromConfig } from "@/lib/studio-layers";
@@ -55,7 +55,7 @@ export function SharedPreviewClient({
             href={`/customizer?product=${encodeURIComponent(productSlug)}&color=${isDark ? "black" : "white"}&fit=${normFit}&size=${encodeURIComponent(sizeCode)}`}
             className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-vx-accent text-vx-accent-ink font-mono text-xs uppercase font-bold hover:opacity-95"
           >
-            <Sparkles className="w-4 h-4" />
+            <SlidersHorizontal className="w-4 h-4" />
             Create Your Own in 3D Studio
           </Link>
         </div>
@@ -99,10 +99,10 @@ export function SharedPreviewClient({
                 key={a}
                 type="button"
                 onClick={() => setAngle(a)}
-                className={`px-3 py-1.5 rounded-lg border ${
+                className={`px-3 py-1.5 rounded-lg border transition-colors ${
                   angle === a
-                    ? "bg-obsidian text-pearl border-obsidian"
-                    : "bg-[#F4F5F7] text-obsidian border-border-light"
+                    ? "bg-vx-accent text-vx-accent-ink border-vx-accent font-bold"
+                    : "bg-vx-surface-elevated text-vx-text border-vx-divider hover:border-vx-accent"
                 }`}
               >
                 {lbl}

@@ -28,15 +28,17 @@ export function Cart3DPreview({
   );
   const fallbackThumb = item.thumbnailDataUrl || item.frontPreviewDataUrl || null;
 
+  const isDarkGarment = item.colorCode === "black";
+
   return (
-    <div className="overflow-hidden border border-white/10 bg-gradient-to-b from-[#13161C] to-[#1B1F28] shadow-pearl">
+    <div className="overflow-hidden rounded-[var(--vx-radius)] border border-vx-border shadow-editorial">
       <div
         className={`relative w-full ${
           compact ? "h-[240px]" : "h-[360px] sm:h-[420px]"
-        }`}
+        } ${isDarkGarment ? "vx-stage-black" : "vx-stage-white"}`}
       >
         <Continuous3DStudioStage
-          isDark={item.colorCode === "black"}
+          isDark={isDarkGarment}
           fitCode={item.fitCode === "oversized" ? "oversized" : "regular"}
           visualMode="realistic"
           targetAngle={angle}
@@ -48,15 +50,16 @@ export function Cart3DPreview({
       </div>
 
       {/* EXACTLY 2 controls: Auto-rotate toggle + Front/Back segmented control */}
-      <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#181B22] px-4 py-2.5 font-mono text-[11px]">
+      <div className="flex items-center justify-between gap-3 border-t border-vx-border bg-vx-surface-2 px-4 py-2.5 font-mono text-[11px]">
         <button
           type="button"
+          data-no-star-border="true"
           aria-pressed={autoRotate}
           onClick={() => setAutoRotate((on) => !on)}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 uppercase tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-[#7FD1C2]/60 ${
+          className={`inline-flex items-center gap-1.5 rounded-[var(--vx-radius-sm)] border px-3 py-1.5 uppercase tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-vx-accent ${
             autoRotate
-              ? "border-[#7FD1C2] bg-[#7FD1C2] text-[#0C0F14] font-bold"
-              : "border-white/20 bg-transparent text-zinc-200 hover:border-white/40"
+              ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+              : "border-vx-border-strong bg-vx-surface text-vx-ink hover:border-vx-heading"
           }`}
         >
           <RotateCw className={`h-3.5 w-3.5 ${autoRotate ? "animate-spin" : ""}`} style={autoRotate ? { animationDuration: "12s" } : undefined} />
@@ -66,7 +69,7 @@ export function Cart3DPreview({
         <div
           role="group"
           aria-label="Preview side"
-          className="inline-flex rounded-full border border-white/20 bg-[#101319] p-0.5"
+          className="inline-flex rounded-[var(--vx-radius-sm)] border border-vx-border-strong bg-vx-surface p-0.5"
         >
           {(
             [
@@ -77,15 +80,16 @@ export function Cart3DPreview({
             <button
               key={val}
               type="button"
+              data-no-star-border="true"
               aria-pressed={angle === val}
               onClick={() => {
                 setAutoRotate(false);
                 setAngle(val);
               }}
-              className={`rounded-full px-3.5 py-1 uppercase tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-[#7FD1C2]/60 ${
+              className={`rounded-[var(--vx-radius-sm)] px-3.5 py-1 uppercase tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-vx-accent ${
                 angle === val
-                  ? "bg-white text-[#0C0F14] font-bold"
-                  : "text-zinc-300 hover:text-white"
+                  ? "bg-vx-heading text-vx-bg font-bold"
+                  : "text-vx-muted hover:text-vx-heading"
               }`}
             >
               {label}
@@ -114,14 +118,14 @@ export function Cart3DCarousel({
   return (
     <section
       aria-label="Interactive 3D garment preview"
-      className="mb-8 border border-border-light bg-white p-4 sm:p-5 shadow-chrome"
+      className="mb-8 border border-vx-border bg-vx-surface rounded-[var(--vx-radius)] p-4 sm:p-5 shadow-editorial"
     >
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <div className="min-w-0">
-          <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel">
+          <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-vx-muted">
             360° Preview · {activeItem.colorCode === "black" ? "BLACK" : "WHITE"} · {activeItem.fitName} · {activeItem.sizeCode}
           </div>
-          <h2 className="truncate font-display text-lg font-bold text-obsidian">
+          <h2 className="truncate font-display text-lg font-bold text-vx-heading">
             {activeItem.productName}
           </h2>
         </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Shield, Sparkles, Truck, Zap } from "lucide-react";
+import { Shield, SlidersHorizontal, Truck, Zap } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { ProductCard } from "@/components/ProductCard";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
@@ -27,12 +27,12 @@ export default async function CollectionsPage() {
   const code = business?.currencyCode ?? "INR";
 
   return (
-    <div className="text-[#111318] min-h-screen">
+    <div className="text-vx-ink min-h-screen">
       <h1 className="sr-only">
         VYBEX Streetwear Collections &amp; DTF Printing Process
       </h1>
       {/* Horizontal Collection Showcase */}
-      <section className="py-16 vx-bg-home-top border-b border-[#E1E3E6]">
+      <section className="py-16 vx-bg-home-top border-b border-vx-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <HorizontalCollectionTrack
@@ -65,15 +65,15 @@ export default async function CollectionsPage() {
       </section>
 
       {/* DTF Studio Process Strip */}
-      <section className="py-20 vx-bg-home-steps border-b border-border-light">
+      <section className="py-20 vx-bg-home-steps border-b border-vx-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-steel mb-2">
+                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-vx-muted mb-2">
                   02. Roll-Based DTF Engineering
                 </div>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-obsidian">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-vx-heading">
                   Precision From 3D Preview to Film Roll
                 </h2>
               </div>
@@ -82,7 +82,7 @@ export default async function CollectionsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
               {[
                 {
-                  icon: Sparkles,
+                  icon: SlidersHorizontal,
                   step: "01",
                   title: "3D Front & Back Studio",
                   desc: "Upload artwork or pick studio graphics, add text, and inspect placement in real-time 3D.",
@@ -110,16 +110,16 @@ export default async function CollectionsPage() {
                 return (
                   <div
                     key={item.step}
-                    className="border border-border-light bg-white p-6 space-y-3 hover:border-obsidian transition-colors shadow-editorial"
+                    className="border border-vx-border bg-vx-surface rounded-[var(--vx-radius)] p-6 space-y-3 hover:border-vx-border-strong transition-colors shadow-editorial"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-steel">{item.step}</span>
-                      <Icon className="w-4 h-4 text-obsidian" />
+                      <span className="font-mono text-xs text-vx-muted">{item.step}</span>
+                      <Icon className="w-4 h-4 text-vx-accent" />
                     </div>
-                    <h3 className="font-display text-lg font-bold text-obsidian">
+                    <h3 className="font-display text-lg font-bold text-vx-heading">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-ash leading-relaxed">{item.desc}</p>
+                    <p className="text-xs text-vx-muted leading-relaxed">{item.desc}</p>
                   </div>
                 );
               })}

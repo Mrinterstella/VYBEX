@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Pause, Play, ShoppingBag, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { usePutInBag } from "@/components/cart/PutInBagProvider";
 import { createDefaultCustomConfig } from "@/lib/types";
@@ -118,7 +118,7 @@ export function VybexDesignGallery({
       cfg.front.text = {
         enabled: true,
         text: "VYBEX // FORM 01",
-        fontFamily: "Space Grotesk",
+        fontFamily: "DM Sans",
         fontWeight: 700,
         colorHex: colorCode === "black" ? "#FFFFFF" : "#0A0A0A",
         fontSizeCm: 3.4,
@@ -159,19 +159,19 @@ export function VybexDesignGallery({
   return (
     <section
       aria-label="VYBEX Design Gallery"
-      className="py-16 vx-bg-lookbook border-y border-border-light"
+      className="py-16 vx-bg-lookbook border-y border-vx-divider"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-steel mb-1.5">
+            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-vx-muted mb-1.5">
               02. Curated Twin Colourways &amp; Ready-Made Graphics
             </div>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold text-obsidian">
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-vx-heading">
               VYBEX DESIGN GALLERY
             </h2>
-            <p className="text-sm text-ash mt-2 max-w-2xl">
+            <p className="text-sm text-vx-muted mt-2 max-w-2xl">
               Explore our signature dual-colourway release — identical editorial typography
               and proportions on BLACK and WHITE garments — plus ready-made collections.
             </p>
@@ -183,10 +183,10 @@ export function VybexDesignGallery({
                 key={s}
                 type="button"
                 onClick={() => setSideView(s)}
-                className={`px-3 py-1.5 border uppercase ${
+                className={`px-3 py-1.5 border uppercase transition-colors ${
                   sideView === s
-                    ? "border-obsidian bg-obsidian text-pearl font-bold"
-                    : "border-border-light bg-white text-obsidian"
+                    ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                    : "border-vx-divider bg-vx-surface text-vx-text hover:border-vx-accent"
                 }`}
               >
                 {s} View
@@ -196,13 +196,13 @@ export function VybexDesignGallery({
         </div>
 
         {/* CENTRAL FEATURED DISPLAY: IDENTICAL MATCHING PAIR (BLACK + White Text | WHITE + Black Text) */}
-        <div className="bg-white border border-border-light shadow-pearl p-6 sm:p-10 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-light pb-4">
+        <div className="bg-vx-surface border border-vx-divider shadow-pearl p-6 sm:p-10 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-vx-divider pb-4">
             <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-steel">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-vx-muted">
                 Featured Matching Pair
               </span>
-              <h3 className="font-display text-2xl font-bold text-obsidian">
+              <h3 className="font-display text-2xl font-bold text-vx-heading">
                 VYBEX STUDIO // FORM 01 — Twin Colour Edition
               </h3>
             </div>
@@ -232,13 +232,13 @@ export function VybexDesignGallery({
                 key={edition.code}
                 onClick={() => setPairColorSelected(edition.code)}
                 className={`p-5 border transition-all cursor-pointer flex flex-col items-center ${
-                  edition.code === "black" ? "vx-stage-black" : "bg-[#F4F5F7]"
+                  edition.code === "black" ? "vx-stage-black" : "vx-stage-white"
                 } ${
                   pairColorSelected === edition.code
-                    ? "border-obsidian shadow-editorial"
+                    ? "border-vx-accent shadow-editorial"
                     : edition.code === "black"
-                      ? "border-[#E4E4C7] hover:border-obsidian/60"
-                      : "border-border-light hover:border-obsidian/60"
+                      ? "border-[#E4E4C7] hover:border-vx-accent/70"
+                      : "border-[#1E3A6D] hover:border-vx-accent/70"
                 }`}
               >
                 <div className="w-64 h-72 relative flex items-center justify-center">
@@ -326,7 +326,11 @@ export function VybexDesignGallery({
                 </div>
 
                 <div className="mt-3 text-center space-y-2 w-full">
-                  <div className="font-mono text-xs font-bold uppercase text-obsidian">
+                  <div
+                    className={`font-mono text-xs font-bold uppercase ${
+                      edition.code === "black" ? "text-[#181512]" : "text-[#F4F5F7]"
+                    }`}
+                  >
                     {edition.label}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -340,7 +344,7 @@ export function VybexDesignGallery({
                           )}&color=${edition.code}&fit=regular`
                         );
                       }}
-                      className="py-2 border border-obsidian bg-white text-obsidian font-mono text-[10px] uppercase hover:bg-off-white"
+                      className="py-2 border border-vx-input-border bg-vx-surface text-vx-heading font-mono text-[10px] uppercase hover:border-vx-accent"
                     >
                       CUSTOMIZE
                     </button>
@@ -351,7 +355,7 @@ export function VybexDesignGallery({
                         e.stopPropagation();
                         handleAddGalleryDesignToBag(edition.code);
                       }}
-                      className="py-2 bg-obsidian text-pearl font-mono text-[10px] uppercase hover:bg-charcoal disabled:opacity-50"
+                      className="py-2 bg-vx-accent text-vx-accent-ink font-mono text-[10px] uppercase font-bold hover:opacity-95 disabled:opacity-50"
                     >
                       PUT IN BAG
                     </button>
@@ -366,14 +370,14 @@ export function VybexDesignGallery({
         {designs.length > 0 && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="font-mono text-xs uppercase tracking-[0.2em] text-obsidian font-bold">
+              <div className="font-mono text-xs uppercase tracking-[0.2em] text-vx-heading font-bold">
                 Ready-Made Collection Carousel ({designs.length} Graphics)
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setAutoPlay((a) => !a)}
-                  className="px-3 py-1.5 border border-border-light bg-white font-mono text-[10px] uppercase inline-flex items-center gap-1"
+                  className="px-3 py-1.5 border border-vx-divider bg-vx-surface text-vx-text font-mono text-[10px] uppercase inline-flex items-center gap-1 hover:border-vx-accent"
                 >
                   {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                   {autoPlay ? "Pause" : "Auto"}
@@ -385,7 +389,7 @@ export function VybexDesignGallery({
                     setActiveIndex((i) => (i - 1 + designs.length) % designs.length);
                   }}
                   aria-label="Previous design"
-                  className="p-2 border border-border-light bg-white hover:border-obsidian"
+                  className="p-2 border border-vx-divider bg-vx-surface text-vx-text hover:border-vx-accent"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -396,7 +400,7 @@ export function VybexDesignGallery({
                     setActiveIndex((i) => (i + 1) % designs.length);
                   }}
                   aria-label="Next design"
-                  className="p-2 border border-border-light bg-white hover:border-obsidian"
+                  className="p-2 border border-vx-divider bg-vx-surface text-vx-text hover:border-vx-accent"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -405,7 +409,7 @@ export function VybexDesignGallery({
 
             <div
               ref={carouselRef}
-              className="relative h-80 flex items-center justify-center overflow-hidden bg-white border border-border-light"
+              className="relative h-80 flex items-center justify-center overflow-hidden bg-vx-surface border border-vx-divider"
               style={{ perspective: "1200px" }}
             >
               {designs.map((d, idx) => {
@@ -431,8 +435,8 @@ export function VybexDesignGallery({
                         setActiveIndex(idx);
                       }
                     }}
-                    className={`absolute w-60 bg-[#F4F5F7] border p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isCenter ? "border-obsidian shadow-pearl" : "border-border-light cursor-pointer"
+                    className={`absolute w-60 bg-vx-surface-elevated border p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isCenter ? "border-vx-accent shadow-pearl" : "border-vx-divider cursor-pointer"
                     }`}
                     style={{
                       zIndex: isCenter ? 30 : 20 - Math.abs(offset),
@@ -440,12 +444,12 @@ export function VybexDesignGallery({
                       transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
                     }}
                   >
-                    <div className="h-36 bg-obsidian flex items-center justify-center p-3 mb-3">
+                    <div className="h-36 bg-[#181512] flex items-center justify-center p-3 mb-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={d.filePath} alt={d.title} className="max-w-full max-h-full object-contain" />
                     </div>
-                    <div className="font-mono text-[10px] uppercase text-steel">{d.category}</div>
-                    <div className="font-display font-bold text-sm text-obsidian truncate mb-3">
+                    <div className="font-mono text-[10px] uppercase text-vx-muted">{d.category}</div>
+                    <div className="font-display font-bold text-sm text-vx-heading truncate mb-3">
                       {d.title}
                     </div>
                     {isCenter && (
@@ -459,16 +463,16 @@ export function VybexDesignGallery({
                               )}&design=${encodeURIComponent(d.slug)}`
                             )
                           }
-                          className="py-1.5 border border-obsidian bg-white text-obsidian uppercase inline-flex items-center justify-center gap-1"
+                          className="py-1.5 border border-vx-input-border bg-vx-surface text-vx-heading uppercase inline-flex items-center justify-center gap-1 hover:border-vx-accent"
                         >
-                          <Sparkles className="w-3 h-3" /> Edit
+                          <SlidersHorizontal className="w-3 h-3" /> Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleAddGalleryDesignToBag("black", d)}
-                          className="py-1.5 bg-obsidian text-pearl uppercase inline-flex items-center justify-center gap-1"
+                          className="py-1.5 bg-vx-accent text-vx-accent-ink uppercase font-bold inline-flex items-center justify-center gap-1 hover:opacity-95"
                         >
-                          <ShoppingBag className="w-3 h-3 text-acid-lime" /> Bag
+                          <ShoppingBag className="w-3 h-3" /> Bag
                         </button>
                       </div>
                     )}

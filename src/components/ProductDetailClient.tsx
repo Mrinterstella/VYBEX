@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, RotateCw, Ruler, ShoppingBag, Sparkles } from "lucide-react";
+import { Check, RotateCw, Ruler, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { usePutInBag } from "@/components/cart/PutInBagProvider";
 import { createDefaultCustomConfig, type PrintSide } from "@/lib/types";
@@ -219,34 +219,34 @@ export function ProductDetailClient({
         </div>
       </div>
 
-      <div className="lg:col-span-6 space-y-6">
-        <div className="space-y-2 border-b border-border-light pb-5">
-          <div className="font-mono text-xs uppercase tracking-[0.2em] text-ash">
+      <div className="lg:col-span-6 space-y-6 text-vx-ink">
+        <div className="space-y-2 border-b border-vx-border pb-5">
+          <div className="font-mono text-xs uppercase tracking-[0.2em] text-vx-muted">
             VYBEX Garment Architecture
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-obsidian">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-vx-heading">
             {product.name}
           </h1>
-          <p className="text-base text-ash">{product.subtitle}</p>
+          <p className="text-base text-vx-muted">{product.subtitle}</p>
         </div>
 
-        <p className="text-sm text-obsidian/80 leading-relaxed">{product.description}</p>
+        <p className="text-sm text-vx-ink/90 leading-relaxed">{product.description}</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono bg-white border border-border-light p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono bg-vx-surface border border-vx-border rounded-[var(--vx-radius)] p-4">
           <div>
-            <span className="text-ash block uppercase">Fabric Weight (GSM)</span>
-            <span className="font-semibold text-obsidian">{product.fabricGsmLabel}</span>
+            <span className="text-vx-muted block uppercase">Fabric Weight (GSM)</span>
+            <span className="font-semibold text-vx-heading">{product.fabricGsmLabel}</span>
           </div>
           <div>
-            <span className="text-ash block uppercase">Composition</span>
-            <span className="font-semibold text-obsidian">{product.cottonCompositionLabel}</span>
+            <span className="text-vx-muted block uppercase">Composition</span>
+            <span className="font-semibold text-vx-heading">{product.cottonCompositionLabel}</span>
           </div>
         </div>
 
         {/* Color selector */}
         <div className="space-y-2">
-          <label className="block text-xs font-mono uppercase tracking-wider text-ash">
-            1. Garment Colour — <span className="text-obsidian font-semibold">{selectedVariant?.color.name}</span>
+          <label className="block text-xs font-mono uppercase tracking-wider text-vx-muted">
+            1. Garment Colour — <span className="text-vx-heading font-semibold">{selectedVariant?.color.name}</span>
           </label>
           <div className="flex flex-wrap gap-3">
             {colors.map((c) => {
@@ -255,15 +255,16 @@ export function ProductDetailClient({
                 <button
                   key={c.id}
                   type="button"
+                  data-no-star-border="true"
                   onClick={() => setColorCode(c.code)}
-                  className={`flex items-center gap-2.5 px-4 py-2.5 border text-sm font-medium transition-all ${
+                  className={`flex items-center gap-2.5 px-4 py-2.5 border text-sm font-medium rounded-[var(--vx-radius-sm)] transition-colors ${
                     active
-                      ? "border-obsidian bg-obsidian text-off-white"
-                      : "border-border-light bg-white text-obsidian hover:border-obsidian"
+                      ? "border-vx-heading bg-vx-heading text-vx-bg font-bold"
+                      : "border-vx-border bg-vx-surface text-vx-ink hover:border-vx-border-strong"
                   }`}
                 >
                   <span
-                    className="w-4 h-4 rounded-full border border-zinc-400"
+                    className="w-4 h-4 rounded-full border border-vx-border-strong"
                     style={{ backgroundColor: c.hex }}
                   />
                   <span>{c.name}</span>
@@ -275,7 +276,7 @@ export function ProductDetailClient({
 
         {/* Fit selector */}
         <div className="space-y-2">
-          <label className="block text-xs font-mono uppercase tracking-wider text-ash">
+          <label className="block text-xs font-mono uppercase tracking-wider text-vx-muted">
             2. Fit Silhouette
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -285,17 +286,18 @@ export function ProductDetailClient({
                 <button
                   key={f.id}
                   type="button"
+                  data-no-star-border="true"
                   onClick={() => setFitCode(f.code)}
-                  className={`p-3.5 border text-left transition-all ${
+                  className={`p-3.5 border text-left rounded-[var(--vx-radius)] transition-colors ${
                     active
-                      ? "border-obsidian bg-obsidian text-off-white"
-                      : "border-border-light bg-white text-obsidian hover:border-obsidian"
+                      ? "border-vx-heading bg-vx-heading text-vx-bg"
+                      : "border-vx-border bg-vx-surface text-vx-ink hover:border-vx-border-strong"
                   }`}
                 >
                   <div className="flex items-center justify-between font-display font-bold text-sm">
                     <span>{f.name}</span>
                   </div>
-                  <p className={`text-xs mt-1 ${active ? "text-zinc-300" : "text-ash"}`}>
+                  <p className={`text-xs mt-1 ${active ? "opacity-80" : "text-vx-muted"}`}>
                     {f.description}
                   </p>
                 </button>
@@ -307,12 +309,12 @@ export function ProductDetailClient({
         {/* Size selector */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-mono uppercase tracking-wider text-ash">
+            <label className="text-xs font-mono uppercase tracking-wider text-vx-muted">
               3. Size (S – XXL)
             </label>
             <Link
               href="/size-guide"
-              className="inline-flex items-center gap-1 text-xs font-mono underline text-obsidian hover:text-ash"
+              className="inline-flex items-center gap-1 text-xs font-mono underline text-vx-heading hover:text-vx-accent"
             >
               <Ruler className="w-3.5 h-3.5" /> Full Size Guide
             </Link>
@@ -324,11 +326,12 @@ export function ProductDetailClient({
                 <button
                   key={s.id}
                   type="button"
+                  data-no-star-border="true"
                   onClick={() => setSizeCode(s.code)}
-                  className={`py-2.5 border font-mono text-sm font-bold transition-colors ${
+                  className={`py-2.5 border font-mono text-sm font-bold rounded-[var(--vx-radius-sm)] transition-colors ${
                     active
-                      ? "border-obsidian bg-acid-lime text-obsidian"
-                      : "border-border-light bg-white text-obsidian hover:border-obsidian"
+                      ? "border-vx-accent bg-vx-accent text-vx-accent-ink"
+                      : "border-vx-border bg-vx-surface text-vx-ink hover:border-vx-border-strong"
                   }`}
                 >
                   {s.code}
@@ -338,13 +341,13 @@ export function ProductDetailClient({
           </div>
 
           {activeMeasurement && (
-            <div className="p-3 bg-white border border-border-light text-xs font-mono flex flex-wrap gap-x-5 gap-y-1">
+            <div className="p-3 bg-vx-surface border border-vx-border rounded-[var(--vx-radius-sm)] text-xs font-mono flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
               <span>Chest: {activeMeasurement.chestCm} cm</span>
               <span>Length: {activeMeasurement.lengthCm} cm</span>
               <span>Shoulder: {activeMeasurement.shoulderCm} cm</span>
               <span>Sleeve: {activeMeasurement.sleeveCm} cm</span>
               {activeMeasurement.isPlaceholder && (
-                <span className="text-ash">(Placeholder specs — editable in Admin)</span>
+                <span className="text-vx-muted">(Placeholder specs — editable in Admin)</span>
               )}
             </div>
           )}
@@ -353,7 +356,7 @@ export function ProductDetailClient({
         {/* Qty + CTAs */}
         <div className="pt-2 space-y-3">
           <div className="flex items-center gap-4">
-            <label className="text-xs font-mono uppercase tracking-wider text-ash">
+            <label className="text-xs font-mono uppercase tracking-wider text-vx-muted">
               Quantity
             </label>
             <input
@@ -362,7 +365,7 @@ export function ProductDetailClient({
               max={200}
               value={quantity}
               onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-              className="w-24 border border-obsidian bg-white px-3 py-2 font-mono text-sm"
+              className="w-24 border border-vx-border-strong bg-vx-surface-2 text-vx-ink rounded-[var(--vx-radius-sm)] px-3 py-2 font-mono text-sm tabular-nums focus:outline-none focus:border-vx-accent"
             />
           </div>
 
@@ -370,17 +373,17 @@ export function ProductDetailClient({
             <button
               type="button"
               onClick={() => router.push(customizerHref)}
-              className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-obsidian text-acid-lime font-mono text-xs uppercase tracking-widest hover:bg-charcoal"
+              className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-vx-accent text-vx-accent-ink font-mono text-xs font-bold uppercase tracking-widest rounded-[var(--vx-radius)] hover:opacity-90 transition-opacity"
             >
-              <Sparkles className="w-4 h-4" />
-              Customize Front & Back
+              <SlidersHorizontal className="w-4 h-4" />
+              Customize Front &amp; Back
             </button>
 
             <button
               type="button"
               disabled={adding || isAnimating || !selectedVariant?.inStock}
               onClick={handleAddBlankToCart}
-              className="inline-flex items-center justify-center gap-2 px-6 py-4 border border-obsidian bg-white text-obsidian font-mono text-xs uppercase tracking-widest hover:bg-off-white disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-6 py-4 border border-vx-border-strong bg-vx-surface text-vx-ink font-mono text-xs uppercase tracking-widest rounded-[var(--vx-radius)] hover:bg-vx-surface-2 disabled:opacity-60 transition-colors"
             >
               <ShoppingBag className="w-4 h-4" />
               {adding ? "Putting in Bag..." : "PUT IT IN THE BAG"}
@@ -388,12 +391,12 @@ export function ProductDetailClient({
           </div>
 
           {feedback && (
-            <div className="p-3 border border-obsidian bg-acid-lime/30 text-sm flex items-center justify-between gap-2">
+            <div className="p-3 border border-vx-accent bg-vx-accent/15 text-vx-heading text-sm rounded-[var(--vx-radius-sm)] flex items-center justify-between gap-2">
               <span className="flex items-center gap-2">
-                <Check className="w-4 h-4" /> {feedback}
+                <Check className="w-4 h-4 text-vx-accent" /> {feedback}
               </span>
               <Link href="/cart" className="font-mono text-xs underline font-bold shrink-0">
-                View Cart
+                View Bag
               </Link>
             </div>
           )}

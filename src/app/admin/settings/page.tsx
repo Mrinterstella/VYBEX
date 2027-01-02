@@ -93,46 +93,46 @@ export default function AdminSettingsPage() {
 
   if (loading || !business || !production) {
     return (
-      <div className="p-8 font-mono text-xs text-zinc-400">
+      <div className="p-8 font-mono text-xs text-vx-muted">
         {loading ? "Loading settings…" : "Settings record not initialized."}
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSave} className="p-6 sm:p-8 space-y-6 max-w-5xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <form onSubmit={handleSave} className="p-6 sm:p-8 space-y-6 max-w-5xl text-vx-text">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-vx-divider pb-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-vx-heading">
             Business &amp; DTF Production Settings
           </h1>
-          <p className="font-mono text-xs text-zinc-400 mt-1">
+          <p className="font-mono text-xs text-vx-muted mt-1">
             Configure WhatsApp enquiry phone, shipping rates, tax/legal identity, DTF roll width, and print zones.
           </p>
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="bg-acid-lime text-obsidian font-mono font-bold px-6 py-2.5 text-xs uppercase tracking-wider hover:bg-acid-lime-dark disabled:opacity-50"
+          className="bg-vx-accent text-vx-accent-ink font-mono font-bold px-6 py-2.5 text-xs uppercase tracking-wider hover:opacity-95 disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save All Settings"}
         </button>
       </div>
 
       {message && (
-        <div className="bg-obsidian border border-acid-lime text-acid-lime px-4 py-2.5 font-mono text-xs">
+        <div className="bg-vx-surface-elevated border border-vx-accent text-vx-heading px-4 py-2.5 font-mono text-xs font-bold">
           {message}
         </div>
       )}
       {error && (
-        <div className="bg-red-950/70 border border-red-700 text-red-200 px-4 py-2.5 text-xs">
+        <div className="bg-red-500/10 border border-red-500/60 text-red-700 dark:text-red-300 px-4 py-2.5 text-xs">
           {error}
         </div>
       )}
 
       {/* Business & Contact */}
-      <div className="bg-obsidian border border-border-dark p-6 space-y-4">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-acid-lime font-bold">
+      <div className="bg-vx-surface border border-vx-divider p-6 space-y-4">
+        <h2 className="font-mono text-xs uppercase tracking-wider text-vx-accent font-bold">
           1. Business Identity, WhatsApp &amp; Pricing
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -157,13 +157,13 @@ export default function AdminSettingsPage() {
           <Field label="Business Address" value={business.businessAddress} onChange={(v) => setBusiness({ ...business, businessAddress: v })} />
           <Field label="Checkout Enquiry Disclaimer" value={business.enquiryDisclaimer} onChange={(v) => setBusiness({ ...business, enquiryDisclaimer: v })} />
         </div>
-        <div className="flex flex-wrap gap-6 text-xs font-mono pt-2">
+        <div className="flex flex-wrap gap-6 text-xs font-mono pt-2 text-vx-text">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={business.shippingIsPlaceholder}
               onChange={(e) => setBusiness({ ...business, shippingIsPlaceholder: e.target.checked })}
-              className="accent-acid-lime"
+              className="accent-vx-accent"
             />
             Shipping Charges Are Placeholder
           </label>
@@ -172,7 +172,7 @@ export default function AdminSettingsPage() {
               type="checkbox"
               checked={business.paymentGatewayEnabled}
               onChange={(e) => setBusiness({ ...business, paymentGatewayEnabled: e.target.checked })}
-              className="accent-acid-lime"
+              className="accent-vx-accent"
             />
             Online Payment Gateway Enabled (Future Phase)
           </label>
@@ -180,8 +180,8 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* DTF Roll Production */}
-      <div className="bg-obsidian border border-border-dark p-6 space-y-4">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-acid-lime font-bold">
+      <div className="bg-vx-surface border border-vx-divider p-6 space-y-4">
+        <h2 className="font-mono text-xs uppercase tracking-wider text-vx-accent font-bold">
           2. Roll-Based DTF Production &amp; Cost Parameters
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
@@ -200,24 +200,24 @@ export default function AdminSettingsPage() {
         </div>
 
         <div className="text-xs">
-          <label className="block font-mono text-zinc-400 mb-1">
+          <label className="block font-mono text-vx-muted mb-1">
             Heat Press / Film Supplier Notes (Do not invent unverified parameters)
           </label>
           <textarea
             rows={2}
             value={production.heatPressNotes}
             onChange={(e) => setProduction({ ...production, heatPressNotes: e.target.value })}
-            className="w-full bg-charcoal border border-border-dark px-3 py-2 text-off-white resize-none"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-vx-text resize-none"
           />
         </div>
 
-        <div className="flex flex-wrap gap-6 text-xs font-mono pt-2">
+        <div className="flex flex-wrap gap-6 text-xs font-mono pt-2 text-vx-text">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={production.mirrorOutputForFilm}
               onChange={(e) => setProduction({ ...production, mirrorOutputForFilm: e.target.checked })}
-              className="accent-acid-lime"
+              className="accent-vx-accent"
             />
             Mirror DTF PNG Output Horizontally for Transfer Film
           </label>
@@ -226,7 +226,7 @@ export default function AdminSettingsPage() {
               type="checkbox"
               checked={production.settingsArePlaceholder}
               onChange={(e) => setProduction({ ...production, settingsArePlaceholder: e.target.checked })}
-              className="accent-acid-lime"
+              className="accent-vx-accent"
             />
             Production Settings Are Placeholder
           </label>
@@ -247,12 +247,12 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block font-mono text-zinc-400 mb-1">{label}</label>
+      <label className="block font-mono text-vx-muted mb-1">{label}</label>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-charcoal border border-border-dark px-3 py-2 text-off-white"
+        className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-vx-text focus:outline-none focus:border-vx-accent"
       />
     </div>
   );
@@ -271,7 +271,7 @@ function NumField({
 }) {
   return (
     <div>
-      <label className="block font-mono text-zinc-400 mb-1">{label}</label>
+      <label className="block font-mono text-vx-muted mb-1">{label}</label>
       <input
         type="number"
         step={integer ? "1" : "0.1"}
@@ -282,7 +282,7 @@ function NumField({
             : parseFloat(e.target.value || "0");
           onChange(Number.isFinite(parsed) ? parsed : 0);
         }}
-        className="w-full bg-charcoal border border-border-dark px-3 py-2 text-off-white font-mono"
+        className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-vx-text font-mono tabular-nums focus:outline-none focus:border-vx-accent"
       />
     </div>
   );

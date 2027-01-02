@@ -12,7 +12,7 @@ import {
   RotateCcw,
   Ruler,
   Send,
-  Sparkles,
+  TrendingUp,
 } from "lucide-react";
 import {
   BULK_COLORS,
@@ -82,10 +82,10 @@ const FALLBACK_CONFIG: PublicBulkConfig = {
 };
 
 const ROW_COMBOS: Array<{ color: BulkColor; fit: BulkFit; label: string; swatch: string }> = [
-  { color: "black", fit: "regular", label: "Black · Regular", swatch: "bg-obsidian border-obsidian" },
-  { color: "black", fit: "oversized", label: "Black · Oversized", swatch: "bg-obsidian border-obsidian" },
-  { color: "white", fit: "regular", label: "White · Regular", swatch: "bg-white border-ash" },
-  { color: "white", fit: "oversized", label: "White · Oversized", swatch: "bg-white border-ash" },
+  { color: "black", fit: "regular", label: "Black · Regular", swatch: "bg-[#151519] border-[#151519]" },
+  { color: "black", fit: "oversized", label: "Black · Oversized", swatch: "bg-[#151519] border-[#151519]" },
+  { color: "white", fit: "regular", label: "White · Regular", swatch: "bg-[#FAF8F4] border-vx-input-border" },
+  { color: "white", fit: "oversized", label: "White · Oversized", swatch: "bg-[#FAF8F4] border-vx-input-border" },
 ];
 
 const PRINT_SIDE_LABELS: Record<BulkPrintSides, string> = {
@@ -337,16 +337,16 @@ export function BulkQuoteCalculator() {
   return (
     <section
       aria-label="Smart Bulk Quote Calculator"
-      className="border border-obsidian bg-white"
+      className="border border-vx-divider bg-vx-surface"
     >
       {/* Header strip */}
-      <div className="bg-obsidian text-off-white px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-obsidian">
+      <div className="bg-vx-surface-elevated text-vx-heading px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-vx-divider">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-acid-lime">
+          <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-vx-accent">
             <Calculator className="w-3.5 h-3.5" />
             Smart Bulk Quote Calculator
           </div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-vx-heading">
             Instant Estimate — Mix Colours, Fits &amp; Sizes
           </h2>
         </div>
@@ -357,7 +357,7 @@ export function BulkQuoteCalculator() {
               setMatrix(buildStarterMatrix());
               setSubmitted(null);
             }}
-            className="px-3 py-1.5 border border-white/25 font-mono text-[10px] uppercase tracking-wider text-off-white hover:border-acid-lime hover:text-acid-lime transition-colors"
+            className="px-3 py-1.5 border border-vx-input-border bg-vx-surface font-mono text-[10px] uppercase tracking-wider text-vx-heading hover:border-vx-accent hover:text-vx-accent transition-colors"
           >
             Starter Mix (10)
           </button>
@@ -367,7 +367,7 @@ export function BulkQuoteCalculator() {
               setMatrix(buildCrew25Matrix());
               setSubmitted(null);
             }}
-            className="px-3 py-1.5 border border-white/25 font-mono text-[10px] uppercase tracking-wider text-off-white hover:border-acid-lime hover:text-acid-lime transition-colors"
+            className="px-3 py-1.5 border border-vx-input-border bg-vx-surface font-mono text-[10px] uppercase tracking-wider text-vx-heading hover:border-vx-accent hover:text-vx-accent transition-colors"
           >
             Crew Run (25)
           </button>
@@ -377,7 +377,7 @@ export function BulkQuoteCalculator() {
               setMatrix({});
               setSubmitted(null);
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 border border-white/25 font-mono text-[10px] uppercase tracking-wider text-white/75 hover:text-off-white hover:border-white/60 transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 border border-vx-divider bg-vx-surface font-mono text-[10px] uppercase tracking-wider text-vx-muted hover:text-vx-heading hover:border-vx-input-border transition-colors"
           >
             <RotateCcw className="w-3 h-3" /> Clear
           </button>
@@ -385,9 +385,9 @@ export function BulkQuoteCalculator() {
       </div>
 
       {/* Volume tiers banner */}
-      <div className="border-b border-border-light bg-bone px-6 py-3 overflow-x-auto">
+      <div className="border-b border-vx-divider bg-vx-surface-elevated/60 px-6 py-3 overflow-x-auto">
         <div className="flex items-center gap-3 min-w-max">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ash shrink-0">
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-vx-muted shrink-0">
             Volume Tiers
           </span>
           {config.tiers.map((tier) => {
@@ -398,10 +398,10 @@ export function BulkQuoteCalculator() {
             return (
               <div
                 key={`${tier.minQty}-${tier.maxQty ?? "plus"}`}
-                className={`px-2.5 py-1 border font-mono text-[10px] uppercase tracking-wider whitespace-nowrap transition-colors ${
+                className={`px-2.5 py-1 border font-mono text-[10px] uppercase tracking-wider whitespace-nowrap transition-colors tabular-nums ${
                   isActive
-                    ? "bg-obsidian text-acid-lime border-obsidian font-bold"
-                    : "bg-white text-ash border-border-light"
+                    ? "bg-vx-accent text-vx-accent-ink border-vx-accent font-bold"
+                    : "bg-vx-surface text-vx-muted border-vx-divider"
                 }`}
               >
                 {tier.minQty}
@@ -410,26 +410,26 @@ export function BulkQuoteCalculator() {
             );
           })}
           {loadingConfig && (
-            <span className="font-mono text-[10px] text-ash">Syncing live studio rates…</span>
+            <span className="font-mono text-[10px] text-vx-muted">Syncing live studio rates…</span>
           )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12">
         {/* Left: Matrix & Options */}
-        <div className="xl:col-span-7 p-6 space-y-8 border-b xl:border-b-0 xl:border-r border-border-light">
+        <div className="xl:col-span-7 p-6 space-y-8 border-b xl:border-b-0 xl:border-r border-vx-divider">
           {/* Quantity Matrix */}
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
               <div>
-                <h3 className="font-display text-lg font-bold text-obsidian">
+                <h3 className="font-display text-lg font-bold text-vx-heading">
                   1. Garment Quantity Matrix
                 </h3>
-                <p className="text-xs text-ash">
-                  Minimum <span className="font-semibold text-obsidian">{CUSTOM_BULK_MIN_SHIRTS} shirts total</span> combined across any colours, fits, and sizes.
+                <p className="text-xs text-vx-muted">
+                  Minimum <span className="font-semibold text-vx-heading">{CUSTOM_BULK_MIN_SHIRTS} shirts total</span> combined across any colours, fits, and sizes.
                 </p>
               </div>
-              <div className="font-mono text-xs uppercase tracking-wider text-obsidian">
+              <div className="font-mono text-xs uppercase tracking-wider text-vx-heading tabular-nums">
                 Total:{" "}
                 <span className={breakdown.valid ? "font-bold text-emerald-700" : "font-bold text-red-700"}>
                   {breakdown.totalShirts}
@@ -440,10 +440,10 @@ export function BulkQuoteCalculator() {
 
             {/* Minimum progress bar */}
             <div className="space-y-1.5">
-              <div className="h-2 w-full bg-bone border border-border-light overflow-hidden">
+              <div className="h-2 w-full bg-vx-surface-elevated border border-vx-divider overflow-hidden">
                 <div
                   className={`h-full transition-all duration-300 ${
-                    breakdown.valid ? "bg-obsidian" : "bg-amber-500"
+                    breakdown.valid ? "bg-vx-accent" : "bg-amber-500"
                   }`}
                   style={{ width: `${minProgressPct}%` }}
                 />
@@ -464,8 +464,8 @@ export function BulkQuoteCalculator() {
               ) : (
                 breakdown.nextTier &&
                 breakdown.shirtsToNextTier !== null && (
-                  <div className="flex items-center gap-2 text-xs text-obsidian bg-bone border border-border-light px-3 py-2">
-                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-vx-heading bg-vx-surface-elevated border border-vx-divider px-3 py-2">
+                    <TrendingUp className="w-3.5 h-3.5 shrink-0 text-vx-accent" />
                     <span>
                       Add <strong>{breakdown.shirtsToNextTier} more shirt{breakdown.shirtsToNextTier === 1 ? "" : "s"}</strong>{" "}
                       to unlock <strong>{breakdown.nextTier.label} ({breakdown.nextTier.discountPercent}% off)</strong>.
@@ -475,45 +475,45 @@ export function BulkQuoteCalculator() {
               )}
             </div>
 
-            <div className="overflow-x-auto border border-border-light">
+            <div className="overflow-x-auto border border-vx-divider">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-bone border-b border-border-light">
-                    <th className="px-3 py-2.5 font-mono text-[10px] uppercase tracking-wider text-ash">
+                  <tr className="bg-vx-surface-elevated border-b border-vx-divider">
+                    <th className="px-3 py-2.5 font-mono text-[10px] uppercase tracking-wider text-vx-muted">
                       Colour · Fit
                     </th>
                     {BULK_SIZES.map((size) => (
                       <th
                         key={size}
-                        className="px-2 py-2.5 font-mono text-[10px] uppercase tracking-wider text-ash text-center"
+                        className="px-2 py-2.5 font-mono text-[10px] uppercase tracking-wider text-vx-muted text-center"
                       >
                         {size}
                       </th>
                     ))}
-                    <th className="px-3 py-2.5 font-mono text-[10px] uppercase tracking-wider text-ash text-right">
+                    <th className="px-3 py-2.5 font-mono text-[10px] uppercase tracking-wider text-vx-muted text-right">
                       Row
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-light">
+                <tbody className="divide-y divide-vx-divider">
                   {ROW_COMBOS.map((row) => {
                     const rowSum = BULK_SIZES.reduce(
                       (sum, size) => sum + (matrix[makeCellKey(row.color, row.fit, size)] ?? 0),
                       0
                     );
                     return (
-                      <tr key={`${row.color}-${row.fit}`} className="hover:bg-bone/50">
+                      <tr key={`${row.color}-${row.fit}`} className="hover:bg-vx-surface-elevated/40">
                         <td className="px-3 py-2.5 whitespace-nowrap">
                           <div className="flex items-center gap-2">
                             <span
                               className={`w-3.5 h-3.5 border shrink-0 ${row.swatch}`}
                               aria-hidden="true"
                             />
-                            <span className="text-xs font-medium text-obsidian">
+                            <span className="text-xs font-medium text-vx-heading">
                               {row.label}
                             </span>
                             {row.fit === "oversized" && config.oversizedDeltaMinor > 0 && (
-                              <span className="font-mono text-[9px] text-ash">
+                              <span className="font-mono text-[9px] text-vx-muted tabular-nums">
                                 (+{money(config.oversizedDeltaMinor)})
                               </span>
                             )}
@@ -532,12 +532,12 @@ export function BulkQuoteCalculator() {
                                 value={val === 0 ? "" : val}
                                 placeholder="0"
                                 onChange={(e) => setCell(row.color, row.fit, size, e.target.value)}
-                                className="w-14 border border-border-light bg-white px-2 py-1.5 text-center font-mono text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                                className="w-14 border border-vx-input-border bg-vx-surface px-2 py-1.5 text-center font-mono text-xs text-vx-text tabular-nums focus:outline-none focus:border-vx-accent"
                               />
                             </td>
                           );
                         })}
-                        <td className="px-3 py-2.5 text-right font-mono text-xs font-semibold text-obsidian">
+                        <td className="px-3 py-2.5 text-right font-mono text-xs font-semibold text-vx-heading tabular-nums">
                           {rowSum}
                         </td>
                       </tr>
@@ -551,7 +551,7 @@ export function BulkQuoteCalculator() {
           {/* Print Sides & Production Method */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2.5">
-              <h3 className="font-display text-base font-bold text-obsidian">
+              <h3 className="font-display text-base font-bold text-vx-heading">
                 2. Print Placement
               </h3>
               <div className="grid grid-cols-1 gap-2">
@@ -564,15 +564,15 @@ export function BulkQuoteCalculator() {
                       onClick={() => setPrintSides(side)}
                       className={`flex items-center justify-between px-3.5 py-2.5 border text-left text-xs transition-colors ${
                         active
-                          ? "bg-obsidian text-off-white border-obsidian"
-                          : "bg-white text-obsidian border-border-light hover:border-obsidian"
+                          ? "bg-vx-accent text-vx-accent-ink border-vx-accent font-bold"
+                          : "bg-vx-surface text-vx-text border-vx-divider hover:border-vx-accent"
                       }`}
                     >
                       <span className="font-medium">{PRINT_SIDE_LABELS[side]}</span>
                       {side === "BOTH_SIDES" && (
                         <span
-                          className={`font-mono text-[10px] ${
-                            active ? "text-acid-lime" : "text-ash"
+                          className={`font-mono text-[10px] tabular-nums ${
+                            active ? "text-vx-accent-ink/90" : "text-vx-muted"
                           }`}
                         >
                           +{money(config.dualSidePrintFeeMinor)}/pc
@@ -585,7 +585,7 @@ export function BulkQuoteCalculator() {
             </div>
 
             <div className="space-y-2.5">
-              <h3 className="font-display text-base font-bold text-obsidian">
+              <h3 className="font-display text-base font-bold text-vx-heading">
                 3. Production Method
               </h3>
               <div className="grid grid-cols-1 gap-2">
@@ -604,14 +604,14 @@ export function BulkQuoteCalculator() {
                       onClick={() => setProductionMethod(m.code)}
                       className={`flex items-center justify-between px-3.5 py-2.5 border text-left text-xs transition-colors ${
                         active
-                          ? "bg-obsidian text-off-white border-obsidian"
-                          : "bg-white text-obsidian border-border-light hover:border-obsidian"
+                          ? "bg-vx-accent text-vx-accent-ink border-vx-accent font-bold"
+                          : "bg-vx-surface text-vx-text border-vx-divider hover:border-vx-accent"
                       }`}
                     >
                       <span className="font-medium">{m.label}</span>
                       <span
-                        className={`font-mono text-[10px] ${
-                          active ? "text-acid-lime" : "text-ash"
+                        className={`font-mono text-[10px] tabular-nums ${
+                          active ? "text-vx-accent-ink/90" : "text-vx-muted"
                         }`}
                       >
                         {deltaLabel}
@@ -624,33 +624,33 @@ export function BulkQuoteCalculator() {
           </div>
 
           {/* Optional Print Dimensions & Notes */}
-          <div className="space-y-4 pt-2 border-t border-border-light">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-ash">
+          <div className="space-y-4 pt-2 border-t border-vx-divider">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-vx-muted">
               <Ruler className="w-3.5 h-3.5" /> Optional Artwork Dimensions (cm)
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {(printSides === "FRONT_ONLY" || printSides === "BOTH_SIDES") && (
                 <>
                   <label className="space-y-1">
-                    <span className="block font-mono text-[10px] uppercase text-ash">Front W</span>
+                    <span className="block font-mono text-[10px] uppercase text-vx-muted">Front W</span>
                     <input
                       type="number"
                       min={2}
                       max={60}
                       value={frontWidthCm}
                       onChange={(e) => setFrontWidthCm(e.target.value)}
-                      className="w-full border border-border-light bg-bone px-2.5 py-1.5 font-mono text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                      className="w-full border border-vx-input-border bg-vx-surface-elevated px-2.5 py-1.5 font-mono text-xs text-vx-text tabular-nums focus:outline-none focus:border-vx-accent"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="block font-mono text-[10px] uppercase text-ash">Front H</span>
+                    <span className="block font-mono text-[10px] uppercase text-vx-muted">Front H</span>
                     <input
                       type="number"
                       min={2}
                       max={80}
                       value={frontHeightCm}
                       onChange={(e) => setFrontHeightCm(e.target.value)}
-                      className="w-full border border-border-light bg-bone px-2.5 py-1.5 font-mono text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                      className="w-full border border-vx-input-border bg-vx-surface-elevated px-2.5 py-1.5 font-mono text-xs text-vx-text tabular-nums focus:outline-none focus:border-vx-accent"
                     />
                   </label>
                 </>
@@ -658,25 +658,25 @@ export function BulkQuoteCalculator() {
               {(printSides === "BACK_ONLY" || printSides === "BOTH_SIDES") && (
                 <>
                   <label className="space-y-1">
-                    <span className="block font-mono text-[10px] uppercase text-ash">Back W</span>
+                    <span className="block font-mono text-[10px] uppercase text-vx-muted">Back W</span>
                     <input
                       type="number"
                       min={2}
                       max={60}
                       value={backWidthCm}
                       onChange={(e) => setBackWidthCm(e.target.value)}
-                      className="w-full border border-border-light bg-bone px-2.5 py-1.5 font-mono text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                      className="w-full border border-vx-input-border bg-vx-surface-elevated px-2.5 py-1.5 font-mono text-xs text-vx-text tabular-nums focus:outline-none focus:border-vx-accent"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="block font-mono text-[10px] uppercase text-ash">Back H</span>
+                    <span className="block font-mono text-[10px] uppercase text-vx-muted">Back H</span>
                     <input
                       type="number"
                       min={2}
                       max={80}
                       value={backHeightCm}
                       onChange={(e) => setBackHeightCm(e.target.value)}
-                      className="w-full border border-border-light bg-bone px-2.5 py-1.5 font-mono text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                      className="w-full border border-vx-input-border bg-vx-surface-elevated px-2.5 py-1.5 font-mono text-xs text-vx-text tabular-nums focus:outline-none focus:border-vx-accent"
                     />
                   </label>
                 </>
@@ -685,7 +685,7 @@ export function BulkQuoteCalculator() {
             <div>
               <label
                 htmlFor="bulk-quote-notes"
-                className="block font-mono text-[10px] uppercase tracking-wider text-ash mb-1"
+                className="block font-mono text-[10px] uppercase tracking-wider text-vx-muted mb-1"
               >
                 Artwork / Deadline Notes (Optional)
               </label>
@@ -695,24 +695,24 @@ export function BulkQuoteCalculator() {
                 value={customerNotes}
                 onChange={(e) => setCustomerNotes(e.target.value)}
                 placeholder="Target event date, Pantone references, individual name numbering, etc."
-                className="w-full border border-border-light bg-bone px-3 py-2 text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                className="w-full border border-vx-input-border bg-vx-surface-elevated px-3 py-2 text-xs text-vx-text focus:outline-none focus:border-vx-accent"
               />
             </div>
           </div>
         </div>
 
         {/* Right: Live Quote Breakdown + Submit */}
-        <div className="xl:col-span-5 bg-bone/60 p-6 flex flex-col justify-between gap-6">
+        <div className="xl:col-span-5 bg-vx-surface-elevated/50 p-6 flex flex-col justify-between gap-6">
           <div className="space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ash">
+                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-vx-muted">
                   Live Estimate
                 </div>
-                <div className="font-display text-3xl font-bold text-obsidian mt-0.5">
+                <div className="font-display text-3xl font-bold text-vx-heading mt-0.5 tabular-nums">
                   {money(breakdown.estimatedTotalMinor)}
                 </div>
-                <div className="font-mono text-[11px] text-ash mt-0.5">
+                <div className="font-mono text-[11px] text-vx-muted mt-0.5 tabular-nums">
                   {breakdown.totalShirts > 0
                     ? `${money(breakdown.averageUnitPriceMinor)} avg / shirt · ${breakdown.totalShirts} pcs`
                     : "Enter quantities to calculate"}
@@ -721,7 +721,7 @@ export function BulkQuoteCalculator() {
               <button
                 type="button"
                 onClick={handleCopySummary}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-obsidian bg-white font-mono text-[10px] uppercase tracking-wider text-obsidian hover:bg-obsidian hover:text-acid-lime transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-vx-input-border bg-vx-surface font-mono text-[10px] uppercase tracking-wider text-vx-heading hover:bg-vx-accent hover:text-vx-accent-ink hover:border-vx-accent transition-colors shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? "Copied" : "Copy Quote"}
@@ -729,67 +729,67 @@ export function BulkQuoteCalculator() {
             </div>
 
             {config.pricingIsPlaceholder && (
-              <div className="text-[11px] font-mono bg-white border border-border-light px-3 py-2 text-ash">
+              <div className="text-[11px] font-mono bg-vx-surface border border-vx-divider px-3 py-2 text-vx-muted">
                 Studio rate card is currently indicative. Final pricing is confirmed personally on WhatsApp after artwork review.
               </div>
             )}
 
             {/* Split chips */}
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="bg-white border border-border-light p-3">
-                <div className="font-mono text-[10px] uppercase text-ash">Colour Split</div>
-                <div className="font-mono font-semibold text-obsidian mt-1">
+              <div className="bg-vx-surface border border-vx-divider p-3">
+                <div className="font-mono text-[10px] uppercase text-vx-muted">Colour Split</div>
+                <div className="font-mono font-semibold text-vx-heading mt-1 tabular-nums">
                   Blk {breakdown.colorSplit.black} · Wht {breakdown.colorSplit.white}
                 </div>
               </div>
-              <div className="bg-white border border-border-light p-3">
-                <div className="font-mono text-[10px] uppercase text-ash">Fit Split</div>
-                <div className="font-mono font-semibold text-obsidian mt-1">
+              <div className="bg-vx-surface border border-vx-divider p-3">
+                <div className="font-mono text-[10px] uppercase text-vx-muted">Fit Split</div>
+                <div className="font-mono font-semibold text-vx-heading mt-1 tabular-nums">
                   Reg {breakdown.fitSplit.regular} · Ovs {breakdown.fitSplit.oversized}
                 </div>
               </div>
             </div>
 
             {/* Itemized ledger */}
-            <dl className="bg-white border border-border-light divide-y divide-border-light text-xs">
+            <dl className="bg-vx-surface border border-vx-divider divide-y divide-vx-divider text-xs">
               <div className="flex justify-between px-3.5 py-2">
-                <dt className="text-ash">Blanks ({breakdown.totalShirts} × {money(config.baseBlankPriceMinor)})</dt>
-                <dd className="font-mono text-obsidian">{money(breakdown.blanksSubtotalMinor)}</dd>
+                <dt className="text-vx-muted">Blanks ({breakdown.totalShirts} × {money(config.baseBlankPriceMinor)})</dt>
+                <dd className="font-mono text-vx-heading tabular-nums">{money(breakdown.blanksSubtotalMinor)}</dd>
               </div>
               {breakdown.fitSurchargeMinor > 0 && (
                 <div className="flex justify-between px-3.5 py-2">
-                  <dt className="text-ash">Oversized fit surcharge ({breakdown.fitSplit.oversized} pcs)</dt>
-                  <dd className="font-mono text-obsidian">{money(breakdown.fitSurchargeMinor)}</dd>
+                  <dt className="text-vx-muted">Oversized fit surcharge ({breakdown.fitSplit.oversized} pcs)</dt>
+                  <dd className="font-mono text-vx-heading tabular-nums">{money(breakdown.fitSurchargeMinor)}</dd>
                 </div>
               )}
               {breakdown.printFeeSubtotalMinor > 0 && (
                 <div className="flex justify-between px-3.5 py-2">
-                  <dt className="text-ash">Second-side print ({breakdown.totalShirts} pcs)</dt>
-                  <dd className="font-mono text-obsidian">{money(breakdown.printFeeSubtotalMinor)}</dd>
+                  <dt className="text-vx-muted">Second-side print ({breakdown.totalShirts} pcs)</dt>
+                  <dd className="font-mono text-vx-heading tabular-nums">{money(breakdown.printFeeSubtotalMinor)}</dd>
                 </div>
               )}
               {breakdown.methodAdjustmentMinor !== 0 && (
                 <div className="flex justify-between px-3.5 py-2">
-                  <dt className="text-ash">{PRODUCTION_METHOD_LABELS[productionMethod]} adjustment</dt>
-                  <dd className="font-mono text-obsidian">
+                  <dt className="text-vx-muted">{PRODUCTION_METHOD_LABELS[productionMethod]} adjustment</dt>
+                  <dd className="font-mono text-vx-heading tabular-nums">
                     {breakdown.methodAdjustmentMinor > 0 ? "+" : ""}
                     {money(breakdown.methodAdjustmentMinor)}
                   </dd>
                 </div>
               )}
               {breakdown.discountMinor > 0 && (
-                <div className="flex justify-between px-3.5 py-2 bg-acid-lime/25">
-                  <dt className="font-medium text-obsidian">
+                <div className="flex justify-between px-3.5 py-2 bg-vx-accent/15">
+                  <dt className="font-medium text-vx-heading">
                     Volume discount ({breakdown.discountPercent}% · {breakdown.activeTier?.label})
                   </dt>
-                  <dd className="font-mono font-bold text-obsidian">
+                  <dd className="font-mono font-bold text-vx-heading tabular-nums">
                     −{money(breakdown.discountMinor)}
                   </dd>
                 </div>
               )}
               <div className="flex justify-between px-3.5 py-2">
-                <dt className="text-ash">Estimated shipping</dt>
-                <dd className="font-mono text-obsidian">
+                <dt className="text-vx-muted">Estimated shipping</dt>
+                <dd className="font-mono text-vx-heading tabular-nums">
                   {breakdown.totalShirts === 0
                     ? money(0)
                     : breakdown.estimatedShippingMinor === 0
@@ -797,13 +797,13 @@ export function BulkQuoteCalculator() {
                       : money(breakdown.estimatedShippingMinor)}
                 </dd>
               </div>
-              <div className="flex justify-between px-3.5 py-2.5 bg-obsidian text-off-white font-semibold">
+              <div className="flex justify-between px-3.5 py-2.5 bg-vx-accent text-vx-accent-ink font-semibold">
                 <dt>Estimated Total</dt>
-                <dd className="font-mono text-acid-lime">{money(breakdown.estimatedTotalMinor)}</dd>
+                <dd className="font-mono tabular-nums">{money(breakdown.estimatedTotalMinor)}</dd>
               </div>
             </dl>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-mono text-ash">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-mono text-vx-muted">
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5" />
                 Est. {breakdown.estimatedTurnaroundDays.min}–{breakdown.estimatedTurnaroundDays.max} business days
@@ -819,23 +819,23 @@ export function BulkQuoteCalculator() {
             </div>
 
             {/* Live Stock Readiness Check (does NOT reserve stock) */}
-            <div className="bg-white border border-border-light p-3.5 space-y-2">
+            <div className="bg-vx-surface border border-vx-divider p-3.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-obsidian font-semibold">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-vx-heading font-semibold">
                   Stock Readiness
                 </span>
                 <button
                   type="button"
                   disabled={!breakdown.valid || checkingStock}
                   onClick={handleCheckAvailability}
-                  className="px-2.5 py-1 border border-obsidian font-mono text-[10px] uppercase tracking-wider text-obsidian hover:bg-obsidian hover:text-acid-lime disabled:opacity-40 transition-colors"
+                  className="px-2.5 py-1 border border-vx-input-border font-mono text-[10px] uppercase tracking-wider text-vx-heading hover:bg-vx-accent hover:text-vx-accent-ink hover:border-vx-accent disabled:opacity-40 transition-colors"
                 >
                   {checkingStock ? "Checking…" : "Check Availability"}
                 </button>
               </div>
               {availability ? (
                 <div className="space-y-1 text-[11px]">
-                  <div className="font-mono font-bold text-obsidian">
+                  <div className="font-mono font-bold text-vx-heading">
                     Status:{" "}
                     {availability.overallStatus === "READY"
                       ? "READY — Mixed run appears available"
@@ -843,10 +843,10 @@ export function BulkQuoteCalculator() {
                         ? "LOW STOCK — Confirm soon"
                         : "STUDIO CHECK REQUIRED"}
                   </div>
-                  <p className="text-ash">{availability.note}</p>
+                  <p className="text-vx-muted">{availability.note}</p>
                 </div>
               ) : (
-                <p className="text-[11px] text-ash">
+                <p className="text-[11px] text-vx-muted">
                   Quotes do not reserve stock. Check readiness before submitting, and stock is allocated upon WhatsApp confirmation.
                 </p>
               )}
@@ -855,16 +855,16 @@ export function BulkQuoteCalculator() {
 
           {/* Submit Quote Box */}
           {submitted ? (
-            <div className="border border-obsidian bg-white p-5 space-y-3">
-              <div className="inline-flex items-center gap-2 bg-acid-lime text-obsidian px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider">
+            <div className="border border-vx-accent bg-vx-surface p-5 space-y-3">
+              <div className="inline-flex items-center gap-2 bg-vx-accent text-vx-accent-ink px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Quote Logged
               </div>
-              <div className="font-display text-lg font-bold text-obsidian">
+              <div className="font-display text-lg font-bold text-vx-heading">
                 Reference: <span className="font-mono">{submitted.reference}</span>
               </div>
-              <p className="text-xs text-ash">
+              <p className="text-xs text-vx-muted">
                 Your itemized estimate for{" "}
-                <strong className="text-obsidian">{submitted.breakdown.totalShirts} shirts</strong> (
+                <strong className="text-vx-heading">{submitted.breakdown.totalShirts} shirts</strong> (
                 {money(submitted.breakdown.estimatedTotalMinor)}) is saved for our studio team.
                 {submitted.breakdown.estimatedRollMeters !== null && (
                   <> Estimated DTF roll: {submitted.breakdown.estimatedRollMeters.toFixed(2)} m.</>
@@ -876,7 +876,7 @@ export function BulkQuoteCalculator() {
                     href={submitted.whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-obsidian text-acid-lime font-mono text-[10px] uppercase tracking-wider hover:bg-charcoal"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-vx-accent text-vx-accent-ink font-mono text-[10px] uppercase tracking-wider font-bold hover:opacity-95"
                   >
                     <MessageCircle className="w-3.5 h-3.5" /> Send on WhatsApp
                   </a>
@@ -884,7 +884,7 @@ export function BulkQuoteCalculator() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(null)}
-                  className="px-4 py-2 border border-obsidian font-mono text-[10px] uppercase tracking-wider text-obsidian hover:bg-obsidian hover:text-off-white"
+                  className="px-4 py-2 border border-vx-input-border font-mono text-[10px] uppercase tracking-wider text-vx-heading hover:bg-vx-surface-elevated"
                 >
                   Create Another Quote
                 </button>
@@ -893,9 +893,9 @@ export function BulkQuoteCalculator() {
           ) : (
             <form
               onSubmit={handleSubmitQuote}
-              className="border border-border-light bg-white p-4 space-y-3"
+              className="border border-vx-divider bg-vx-surface p-4 space-y-3"
             >
-              <div className="font-display text-base font-bold text-obsidian">
+              <div className="font-display text-base font-bold text-vx-heading">
                 Save Quote &amp; Confirm on WhatsApp
               </div>
               {submitError && (
@@ -911,7 +911,7 @@ export function BulkQuoteCalculator() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Full name *"
                   aria-label="Full name"
-                  className="border border-border-light bg-bone px-3 py-2 text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                  className="border border-vx-input-border bg-vx-surface-elevated px-3 py-2 text-xs text-vx-text focus:outline-none focus:border-vx-accent"
                 />
                 <input
                   type="tel"
@@ -920,7 +920,7 @@ export function BulkQuoteCalculator() {
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Phone / WhatsApp *"
                   aria-label="Phone or WhatsApp"
-                  className="border border-border-light bg-bone px-3 py-2 text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                  className="border border-vx-input-border bg-vx-surface-elevated px-3 py-2 text-xs text-vx-text focus:outline-none focus:border-vx-accent"
                 />
                 <input
                   type="email"
@@ -929,7 +929,7 @@ export function BulkQuoteCalculator() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address *"
                   aria-label="Email address"
-                  className="border border-border-light bg-bone px-3 py-2 text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                  className="border border-vx-input-border bg-vx-surface-elevated px-3 py-2 text-xs text-vx-text focus:outline-none focus:border-vx-accent"
                 />
                 <input
                   type="text"
@@ -937,13 +937,13 @@ export function BulkQuoteCalculator() {
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="Brand / Team (optional)"
                   aria-label="Brand or team name"
-                  className="border border-border-light bg-bone px-3 py-2 text-xs text-obsidian focus:outline-none focus:border-obsidian"
+                  className="border border-vx-input-border bg-vx-surface-elevated px-3 py-2 text-xs text-vx-text focus:outline-none focus:border-vx-accent"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting || !breakdown.valid}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-obsidian text-acid-lime font-mono text-xs uppercase tracking-widest hover:bg-charcoal disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-vx-accent text-vx-accent-ink font-mono text-xs uppercase tracking-widest font-bold hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <Send className="w-3.5 h-3.5" />
                 {submitting

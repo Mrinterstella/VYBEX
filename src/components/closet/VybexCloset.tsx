@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCw, Sparkles, X } from "lucide-react";
+import { RotateCw, SlidersHorizontal, X } from "lucide-react";
 import { Continuous3DStudioStage } from "@/components/three/Continuous3DStudioStage";
 import type { GarmentAnglePreset } from "@/components/three/Continuous3DStudioGarment";
 import TechText from "@/components/ui/TechText";
@@ -260,10 +260,11 @@ export function VybexCloset({
                   <button
                     key={slot.key}
                     type="button"
+                    data-no-star-border="true"
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onClick={() => openGarmentPopup(slot)}
                     aria-label={`Inspect ${slot.product.name} in ${slot.colorName} ${slot.fitName}`}
-                    className="group relative w-full flex flex-col items-center focus:outline-none transition-transform duration-150 ease-out"
+                    className="no-pill group relative w-full flex flex-col items-center focus:outline-none transition-transform duration-150 ease-out"
                     style={{
                       zIndex: isHovered || isActive ? 30 : 10 + (idx % 2),
                       transform: isHovered
@@ -275,10 +276,12 @@ export function VybexCloset({
                   >
                     <svg
                       viewBox="0 0 180 280"
-                      className={`w-full max-w-44 sm:max-w-48 h-64 sm:h-72 ${
-                        isHovered
-                          ? "drop-shadow-[0_24px_26px_rgba(18,10,4,0.42)]"
-                          : "drop-shadow-[0_10px_14px_rgba(18,10,4,0.24)]"
+                      className={`w-full max-w-44 sm:max-w-48 h-64 sm:h-72 transition-[filter] duration-150 ${
+                        isActive
+                          ? "drop-shadow-[0_0_12px_rgba(59,130,246,0.75)]"
+                          : isHovered
+                            ? "drop-shadow-[0_0_10px_rgba(59,130,246,0.6)] drop-shadow-[0_20px_22px_rgba(18,10,4,0.38)]"
+                            : "drop-shadow-[0_10px_14px_rgba(18,10,4,0.24)]"
                       }`}
                     >
                       {/* Chrome Hook + Teal Hanger */}
@@ -339,14 +342,14 @@ export function VybexCloset({
       {/* Pop-Out 3D Product Modal */}
       {activeSlot && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/65"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
           onClick={() => setActiveSlot(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={activeSlot.product.name}
-            className="bg-pearl border border-[#12343B] shadow-elevated max-w-4xl w-full max-h-[92vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2"
+            className="bg-vx-surface border border-vx-border-strong shadow-elevated rounded-[var(--vx-radius)] max-w-4xl w-full max-h-[92vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Interactive 3D Front & Back Preview inside Popup */}
@@ -375,12 +378,13 @@ export function VybexCloset({
                     <button
                       key={ang}
                       type="button"
+                      data-no-star-border="true"
                       onClick={() => setModalAngle(ang)}
-                      className={`px-2.5 py-0.5 border ${
+                      className={`px-2.5 py-0.5 border transition-colors ${
                         modalAngle === ang
-                          ? "border-acid-lime bg-acid-lime text-obsidian font-bold"
+                          ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
                           : modalColor === "black"
-                            ? "border-[#D6D6B8] bg-white/80 text-obsidian hover:border-obsidian"
+                            ? "border-[#D6D6B8] bg-white/85 text-[#181512] hover:border-[#181512]"
                             : "border-white/30 bg-white/10 text-slate-100 hover:border-white/60"
                       }`}
                     >
@@ -415,32 +419,32 @@ export function VybexCloset({
             </div>
 
             {/* Product Details */}
-            <div className="p-6 sm:p-8 flex flex-col justify-between space-y-5 bg-white">
+            <div className="p-6 sm:p-8 flex flex-col justify-between space-y-5 bg-vx-surface text-vx-ink">
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#1F6A6C]">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-vx-accent">
                       {activeSlot.product.category}
                     </div>
-                    <h3 className="font-display text-2xl font-bold text-obsidian mt-0.5">
+                    <h3 className="font-display text-2xl font-bold text-vx-heading mt-0.5">
                       {activeSlot.product.name}
                     </h3>
                   </div>
                   <button
                     type="button"
+                    data-no-star-border="true"
                     onClick={() => setActiveSlot(null)}
                     aria-label="Close popup"
-                    className="p-2 border border-border-light hover:border-obsidian text-obsidian"
+                    className="no-pill p-2 border border-vx-border hover:border-vx-heading text-vx-ink transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-
-                <p className="text-xs text-ash leading-relaxed">{activeSlot.product.subtitle}</p>
+                <p className="text-xs text-vx-muted leading-relaxed">{activeSlot.product.subtitle}</p>
 
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-steel mb-1.5">
+                  <div className="font-mono text-[10px] uppercase text-vx-muted mb-1.5">
                     Colour
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -448,11 +452,12 @@ export function VybexCloset({
                       <button
                         key={c}
                         type="button"
+                        data-no-star-border="true"
                         onClick={() => setModalColor(c)}
-                        className={`py-2 border font-mono text-xs uppercase ${
+                        className={`py-2 border font-mono text-xs uppercase transition-colors ${
                           modalColor === c
-                            ? "border-obsidian bg-obsidian text-pearl font-bold"
-                            : "border-border-light bg-bone text-obsidian"
+                            ? "border-vx-heading bg-vx-heading text-vx-bg font-bold"
+                            : "border-vx-border bg-vx-surface-2 text-vx-ink hover:border-vx-border-strong"
                         }`}
                       >
                         {c === "white" ? "WHITE" : "BLACK"}
@@ -462,17 +467,18 @@ export function VybexCloset({
                 </div>
 
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-steel mb-1.5">Fit</div>
+                  <div className="font-mono text-[10px] uppercase text-vx-muted mb-1.5">Fit</div>
                   <div className="grid grid-cols-2 gap-2">
                     {(["regular", "oversized"] as const).map((f) => (
                       <button
                         key={f}
                         type="button"
+                        data-no-star-border="true"
                         onClick={() => setModalFit(f)}
-                        className={`py-2 border font-mono text-xs uppercase ${
+                        className={`py-2 border font-mono text-xs uppercase transition-colors ${
                           modalFit === f
-                            ? "border-obsidian bg-acid-lime text-obsidian font-bold"
-                            : "border-border-light bg-bone text-obsidian"
+                            ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                            : "border-vx-border bg-vx-surface-2 text-vx-ink hover:border-vx-border-strong"
                         }`}
                       >
                         {f === "regular" ? "Regular" : "Oversized"}
@@ -482,7 +488,7 @@ export function VybexCloset({
                 </div>
 
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-steel mb-1.5">
+                  <div className="font-mono text-[10px] uppercase text-vx-muted mb-1.5">
                     Available Sizes
                   </div>
                   <div className="grid grid-cols-5 gap-1.5">
@@ -490,11 +496,12 @@ export function VybexCloset({
                       <button
                         key={s}
                         type="button"
+                        data-no-star-border="true"
                         onClick={() => setModalSize(s)}
-                        className={`py-2 border font-mono text-xs font-bold ${
+                        className={`py-2 border font-mono text-xs font-bold transition-colors ${
                           modalSize === s
-                            ? "border-obsidian bg-obsidian text-pearl"
-                            : "border-border-light bg-bone text-obsidian"
+                            ? "border-vx-heading bg-vx-heading text-vx-bg"
+                            : "border-vx-border bg-vx-surface-2 text-vx-ink hover:border-vx-border-strong"
                         }`}
                       >
                         {s}
@@ -508,16 +515,16 @@ export function VybexCloset({
                 <button
                   type="button"
                   onClick={() => setActiveSlot(null)}
-                  className="py-3.5 border border-obsidian font-mono text-xs uppercase tracking-wider text-obsidian hover:bg-off-white"
+                  className="py-3.5 border border-vx-border-strong font-mono text-xs uppercase tracking-wider text-vx-ink hover:bg-vx-surface-2 transition-colors"
                 >
                   CLOSE
                 </button>
                 <button
                   type="button"
                   onClick={handleCustomize}
-                  className="py-3.5 bg-obsidian text-pearl font-mono text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-charcoal"
+                  className="py-3.5 bg-vx-accent text-vx-accent-ink font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                 >
-                  <Sparkles className="w-4 h-4 text-acid-lime" />
+                  <SlidersHorizontal className="w-4 h-4" />
                   CUSTOMIZE
                 </button>
               </div>

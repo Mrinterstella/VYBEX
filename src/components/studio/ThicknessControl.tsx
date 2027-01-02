@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import { SlidersHorizontal } from "lucide-react";
 import JellyRadio from "@/components/ui/JellyRadio";
+import { useVybexTheme } from "@/components/ThemeProvider";
 import {
   THICKNESS_STEPS,
   isSingleWeightFont,
@@ -38,6 +39,9 @@ export default function ThicknessControl({
     setMounted(true);
   }, []);
 
+  const { theme } = useVybexTheme();
+  const isLight = theme === "light";
+
   const currentStep = Math.max(0, Math.min(4, Math.round(value)));
   const singleWeight = isSingleWeightFont(fontFamily);
   const resolved = resolveFontThickness(fontFamily, currentStep);
@@ -46,13 +50,13 @@ export default function ThicknessControl({
     if (!triggerRef.current || typeof window === "undefined") return;
     const rect = triggerRef.current.getBoundingClientRect();
     const popW = Math.min(340, window.innerWidth - 20);
-    const popH = 112;
+    const measuredH = popoverRef.current?.offsetHeight || 118;
     const pad = 10;
     let left = rect.right - popW;
     if (left < pad) left = Math.max(pad, Math.min(window.innerWidth - popW - pad, rect.left));
     let top = rect.bottom + 10;
-    if (top + popH > window.innerHeight - pad) {
-      top = Math.max(pad, rect.top - popH - 10);
+    if (top + measuredH > window.innerHeight - pad) {
+      top = Math.max(pad, rect.top - measuredH - 10);
     }
     setPos({ top, left });
   }, []);
@@ -133,17 +137,18 @@ export default function ThicknessControl({
             return next;
           });
         }}
-        className={`no-pill flex h-[38px] items-center justify-between gap-2 rounded-[10px] border px-3 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1C2] ${
+        data-no-star-border="true"
+        className={`no-pill flex h-[38px] items-center justify-between gap-2 rounded-[var(--vx-radius)] border px-3 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent ${
           open
-            ? "border-[#111318] bg-[#111318] text-white"
-            : "border-white/15 bg-[#16161b] text-[#f5f5f5] hover:border-white/35 hover:bg-[#222229]"
+            ? "border-vx-accent bg-vx-accent text-vx-accent-ink"
+            : "border-vx-border-strong bg-vx-surface text-vx-ink hover:border-vx-heading hover:bg-vx-surface-2"
         }`}
       >
         <span className="inline-flex items-center gap-1.5">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-[#7FD1C2]" />
+          <SlidersHorizontal className={`h-3.5 w-3.5 ${open ? "text-vx-accent-ink" : "text-vx-accent"}`} />
           <span className="uppercase tracking-wider">Thickness</span>
         </span>
-        <span className={open ? "text-[#7FD1C2] font-bold" : "text-zinc-300 font-semibold"}>
+        <span className={open ? "font-bold text-vx-accent-ink" : "font-semibold text-vx-muted"}>
           {resolved.label}
         </span>
       </button>
@@ -151,7 +156,7 @@ export default function ThicknessControl({
       {hoverTip && !open && (
         <span
           role="tooltip"
-          className="pointer-events-none absolute bottom-[calc(100%+6px)] right-0 z-50 whitespace-nowrap rounded-md border border-white/15 bg-[#0C0F14] px-2 py-1 font-mono text-[10px] text-zinc-100 shadow-lg"
+          className="pointer-events-none absolute bottom-[calc(100%+6px)] right-0 z-50 whitespace-nowrap rounded-[var(--vx-radius-sm)] border border-vx-border-strong bg-vx-surface px-2 py-1 font-mono text-[10px] text-vx-ink shadow-md"
         >
           Adjust text stroke weight ({resolved.label})
         </span>
@@ -170,13 +175,13 @@ export default function ThicknessControl({
                 zIndex: 9999,
                 overflow: "visible",
               }}
-              className="max-w-[calc(100vw-20px)] rounded-2xl border border-white/15 bg-[#141419]/98 p-3 text-[#f5f5f5] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+              className="max-w-[calc(100vw-20px)] rounded-[var(--vx-radius)] border border-vx-border-strong bg-vx-surface p-3 text-vx-ink shadow-xl"
             >
               <div className="mb-2 flex items-center justify-between gap-4 px-1">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-vx-muted">
                   Thickness
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#7FD1C2]">
+                <span className="font-mono text-[10px] font-bold text-vx-accent">
                   {resolved.label}
                 </span>
               </div>
@@ -188,24 +193,24 @@ export default function ThicknessControl({
                   onChange={handleSelect}
                   ariaLabel="Font thickness"
                   size="sm"
-                  chipColor="#222229"
-                  activeColor="#f5f5f5"
-                  textColor="#f5f5f5"
-                  activeTextColor="#18181b"
+                  chipColor={isLight ? "#F0ECE4" : "#242432"}
+                  activeColor={isLight ? "#8C4A32" : "#D4B475"}
+                  textColor={isLight ? "#181512" : "#EFE3C8"}
+                  activeTextColor={isLight ? "#FAF8F4" : "#0C0C10"}
                   gap={6}
-                  radius={15}
-                  swell={0.18}
-                  barge={5}
-                  shrink={0.05}
-                  jelly={1}
-                  bounce={0.25}
-                  stagger={18}
+                  radius={isLight ? 4 : 12}
+                  swell={0.14}
+                  barge={4}
+                  shrink={0.04}
+                  jelly={0.85}
+                  bounce={0.2}
+                  stagger={16}
                   stiffness={580}
                 />
               </div>
 
               {singleWeight && (
-                <p className="mt-2 px-1 font-mono text-[9.5px] leading-snug text-zinc-400">
+                <p className="mt-2 px-1 font-mono text-[9.5px] leading-snug text-vx-muted">
                   Thin &amp; Light unavailable for this single-weight font.
                 </p>
               )}

@@ -142,18 +142,20 @@ export default function AdminDesignsPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <h1 className="font-display text-2xl font-bold">Designs &amp; Customer Closets</h1>
-          <div className="flex border border-border-dark font-mono text-xs uppercase">
+    <div className="p-6 sm:p-8 space-y-6 text-vx-text">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-vx-divider pb-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-vx-heading">
+            Designs &amp; Customer Closets
+          </h1>
+          <div className="flex border border-vx-divider font-mono text-xs uppercase">
             <button
               type="button"
               onClick={() => setViewTab("library")}
-              className={`px-3 py-1.5 ${
+              className={`px-3 py-1.5 transition-colors ${
                 viewTab === "library"
-                  ? "bg-acid-lime text-obsidian font-bold"
-                  : "bg-obsidian text-zinc-400"
+                  ? "bg-vx-accent text-vx-accent-ink font-bold"
+                  : "bg-vx-surface text-vx-muted hover:text-vx-text"
               }`}
             >
               Studio Library ({designs.length})
@@ -161,23 +163,25 @@ export default function AdminDesignsPage() {
             <button
               type="button"
               onClick={() => setViewTab("customerSaved")}
-              className={`px-3 py-1.5 ${
+              className={`px-3 py-1.5 transition-colors ${
                 viewTab === "customerSaved"
-                  ? "bg-acid-lime text-obsidian font-bold"
-                  : "bg-obsidian text-zinc-400"
+                  ? "bg-vx-accent text-vx-accent-ink font-bold"
+                  : "bg-vx-surface text-vx-muted hover:text-vx-text"
               }`}
             >
               Customer Saved ({savedDesigns.length})
             </button>
           </div>
         </div>
-        {message && <span className="font-mono text-xs text-acid-lime">{message}</span>}
+        {message && (
+          <span className="font-mono text-xs text-vx-accent font-bold">{message}</span>
+        )}
       </div>
 
       {viewTab === "customerSaved" ? (
-        <div className="bg-obsidian border border-border-dark overflow-x-auto">
+        <div className="bg-vx-surface border border-vx-divider overflow-x-auto">
           <table className="w-full text-left font-mono text-xs">
-            <thead className="border-b border-border-dark text-zinc-400 uppercase text-[10px]">
+            <thead className="bg-vx-surface-elevated border-b border-vx-divider text-vx-muted uppercase text-[10px]">
               <tr>
                 <th className="p-3">Design Name</th>
                 <th className="p-3">Owner</th>
@@ -188,18 +192,18 @@ export default function AdminDesignsPage() {
                 <th className="p-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-dark">
+            <tbody className="divide-y divide-vx-divider">
               {savedDesigns.map((row) => (
-                <tr key={row.id} className="hover:bg-charcoal/50">
-                  <td className="p-3 font-bold text-off-white">{row.name}</td>
-                  <td className="p-3 text-zinc-300">
+                <tr key={row.id} className="hover:bg-vx-surface-elevated/50">
+                  <td className="p-3 font-bold text-vx-heading">{row.name}</td>
+                  <td className="p-3 text-vx-text">
                     {row.customer ? `${row.customer.name} (${row.customer.email})` : "Guest Session"}
                   </td>
-                  <td className="p-3 text-zinc-400">
+                  <td className="p-3 text-vx-muted">
                     {row.colorCode} · {row.fitCode} · {row.sizeCode}
                   </td>
-                  <td className="p-3 text-acid-lime">{row.category}</td>
-                  <td className="p-3">
+                  <td className="p-3 text-vx-accent font-bold">{row.category}</td>
+                  <td className="p-3 tabular-nums">
                     v{row.activeVersionNum} ({row._count.versions} total)
                   </td>
                   <td className="p-3">
@@ -208,26 +212,26 @@ export default function AdminDesignsPage() {
                         href={`/share/${row.shareToken}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="underline text-emerald-400"
+                        className="underline text-emerald-700 dark:text-emerald-400"
                       >
                         Public (/share/{row.shareToken.slice(0, 6)}…)
                       </a>
                     ) : (
-                      <span className="text-zinc-500">Private</span>
+                      <span className="text-vx-muted">Private</span>
                     )}
                   </td>
                   <td className="p-3 text-right space-x-3">
                     <button
                       type="button"
                       onClick={() => toggleSavedShare(row)}
-                      className="underline text-zinc-300 hover:text-acid-lime"
+                      className="underline text-vx-text hover:text-vx-accent"
                     >
                       {row.shareEnabled ? "Revoke Share" : "Allow Share"}
                     </button>
                     <button
                       type="button"
                       onClick={() => deleteSavedDesign(row.id)}
-                      className="underline text-red-400 hover:text-red-300"
+                      className="underline text-red-700 dark:text-red-400 hover:opacity-80"
                     >
                       Delete
                     </button>
@@ -236,7 +240,7 @@ export default function AdminDesignsPage() {
               ))}
               {savedDesigns.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="p-6 text-center text-zinc-500">
+                  <td colSpan={7} className="p-6 text-center text-vx-muted">
                     No customer designs saved yet.
                   </td>
                 </tr>
@@ -250,34 +254,34 @@ export default function AdminDesignsPage() {
       {/* Upload Form */}
       <form
         onSubmit={handleUpload}
-        className="bg-obsidian border border-border-dark p-5 space-y-4"
+        className="bg-vx-surface border border-vx-divider p-5 space-y-4"
       >
-        <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+        <h2 className="font-mono text-xs uppercase tracking-wider text-vx-muted">
           Upload New Studio Graphic
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div>
-            <label className="block font-mono text-zinc-400 mb-1">Design Title *</label>
+            <label className="block font-mono text-vx-muted mb-1">Design Title *</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. VYBEX Cyber Seal"
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 focus:outline-none focus:border-vx-accent"
             />
           </div>
           <div>
-            <label className="block font-mono text-zinc-400 mb-1">Category</label>
+            <label className="block font-mono text-vx-muted mb-1">Category</label>
             <input
               type="text"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               placeholder="Typography, Geometric, Emblem"
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 focus:outline-none focus:border-vx-accent"
             />
           </div>
           <div>
-            <label className="block font-mono text-zinc-400 mb-1">
+            <label className="block font-mono text-vx-muted mb-1">
               Tags (comma-separated)
             </label>
             <input
@@ -285,37 +289,37 @@ export default function AdminDesignsPage() {
               value={tags}
               onChange={(e) => setTags(e.target.value)}
               placeholder="streetwear, back-print"
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 focus:outline-none focus:border-vx-accent"
             />
           </div>
           <div>
-            <label className="block font-mono text-zinc-400 mb-1">Default Width (cm)</label>
+            <label className="block font-mono text-vx-muted mb-1">Default Width (cm)</label>
             <input
               type="number"
               step="0.5"
               value={defaultWidthCm}
               onChange={(e) => setDefaultWidthCm(e.target.value)}
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 font-mono"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 font-mono tabular-nums focus:outline-none focus:border-vx-accent"
             />
           </div>
           <div>
-            <label className="block font-mono text-zinc-400 mb-1">Default Height (cm)</label>
+            <label className="block font-mono text-vx-muted mb-1">Default Height (cm)</label>
             <input
               type="number"
               step="0.5"
               value={defaultHeightCm}
               onChange={(e) => setDefaultHeightCm(e.target.value)}
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2 font-mono"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 font-mono tabular-nums focus:outline-none focus:border-vx-accent"
             />
           </div>
           <div>
-            <label className="block font-mono text-zinc-400 mb-1">Best Garment Contrast</label>
+            <label className="block font-mono text-vx-muted mb-1">Best Garment Contrast</label>
             <select
               value={recommendedOn}
               onChange={(e) =>
                 setRecommendedOn(e.target.value as "both" | "black" | "white")
               }
-              className="w-full bg-charcoal border border-border-dark text-off-white px-3 py-2"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2 focus:outline-none focus:border-vx-accent"
             >
               <option value="both">Both Black &amp; White</option>
               <option value="black">Black Tee</option>
@@ -325,23 +329,23 @@ export default function AdminDesignsPage() {
         </div>
 
         <div>
-          <label className="block font-mono text-xs text-zinc-400 mb-1">
+          <label className="block font-mono text-xs text-vx-muted mb-1">
             Artwork File (SVG, PNG, WebP, or JPEG) *
           </label>
           <input
             ref={fileRef}
             type="file"
             accept=".svg,.png,.webp,.jpg,.jpeg"
-            className="text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:border file:border-border-dark file:bg-charcoal file:text-off-white"
+            className="text-xs text-vx-text file:mr-3 file:py-1.5 file:px-3 file:border file:border-vx-input-border file:bg-vx-surface-elevated file:text-vx-heading"
           />
         </div>
 
-        {uploadError && <p className="text-xs text-red-400">{uploadError}</p>}
+        {uploadError && <p className="text-xs text-red-700 dark:text-red-400">{uploadError}</p>}
 
         <button
           type="submit"
           disabled={uploading}
-          className="bg-acid-lime text-obsidian font-mono font-bold px-5 py-2 text-xs uppercase tracking-wider hover:bg-acid-lime-dark disabled:opacity-50"
+          className="bg-vx-accent text-vx-accent-ink font-mono font-bold px-5 py-2 text-xs uppercase tracking-wider hover:opacity-95 disabled:opacity-50"
         >
           {uploading ? "Uploading…" : "Upload Design"}
         </button>
@@ -349,18 +353,18 @@ export default function AdminDesignsPage() {
 
       {/* Grid */}
       {loading ? (
-        <div className="font-mono text-xs text-zinc-400">Loading designs…</div>
+        <div className="font-mono text-xs text-vx-muted">Loading designs…</div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {designs.map((design) => (
             <div
               key={design.id}
-              className={`bg-obsidian border p-3 flex flex-col justify-between gap-2 ${
-                design.active ? "border-border-dark" : "border-red-900 opacity-60"
+              className={`bg-vx-surface border p-3 flex flex-col justify-between gap-2 ${
+                design.active ? "border-vx-divider" : "border-red-600/50 opacity-60"
               }`}
             >
               <div>
-                <div className="aspect-square bg-charcoal flex items-center justify-center p-3 mb-2">
+                <div className="aspect-square bg-[#181512] flex items-center justify-center p-3 mb-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={design.filePath}
@@ -368,15 +372,17 @@ export default function AdminDesignsPage() {
                     className="w-full h-full object-contain"
                   />
                 </div>
-                <p className="font-display font-bold text-sm truncate">{design.title}</p>
-                <p className="font-mono text-[10px] text-zinc-400 truncate">
+                <p className="font-display font-bold text-sm text-vx-heading truncate">
+                  {design.title}
+                </p>
+                <p className="font-mono text-[10px] text-vx-muted truncate tabular-nums">
                   {design.category} · {design.defaultWidthCm}×{design.defaultHeightCm} cm
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => toggleActive(design)}
-                className="font-mono text-[11px] text-left text-zinc-300 hover:text-acid-lime underline"
+                className="font-mono text-[11px] text-left text-vx-text hover:text-vx-accent underline"
               >
                 {design.active ? "Archive" : "Restore"}
               </button>

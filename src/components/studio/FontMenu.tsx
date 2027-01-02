@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import GlideSelect from "@/components/ui/GlideSelect";
+import { useVybexTheme } from "@/components/ThemeProvider";
 import {
   FONT_CATEGORIES,
   findCategoryForFont,
@@ -27,6 +28,12 @@ export default function FontMenu({
   onPreviewFont,
   className = "",
 }: FontMenuProps) {
+  const { theme } = useVybexTheme();
+  const isDark = theme === "dark";
+  const surfaceColor = isDark ? "#15151C" : "#FFFFFF";
+  const highlightColor = isDark ? "#242432" : "#F0ECE4";
+  const textColor = isDark ? "#EFE3C8" : "#181512";
+  const accentColor = isDark ? "#D4B475" : "#8C4A32";
   const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isTouch, setIsTouch] = useState(false);
 
@@ -150,7 +157,7 @@ export default function FontMenu({
     <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2 w-full min-w-0 ${className}`}>
       {/* Style GlideSelect (20 styles, Dripping / horror first with Featured tag) */}
       <div className="min-w-0 space-y-1">
-        <span className="block font-mono text-[10px] uppercase tracking-wider text-steel">
+        <span className="block font-mono text-[10px] uppercase tracking-wider text-vx-muted">
           Style
         </span>
         <GlideSelect
@@ -160,10 +167,10 @@ export default function FontMenu({
           ariaLabel="Font style"
           options={styleOptions}
           value={activeCategory}
-          surfaceColor="#16161b"
-          highlightColor="#2c2c35"
-          textColor="#f5f5f5"
-          accentColor="#7FD1C2"
+          surfaceColor={surfaceColor}
+          highlightColor={highlightColor}
+          textColor={textColor}
+          accentColor={accentColor}
           className="w-full"
           onOpenChange={(open) => {
             if (open) loadCategoryPreviewHeads();
@@ -185,7 +192,7 @@ export default function FontMenu({
 
       {/* Font GlideSelect (5 fonts in chosen style, rendered in own typeface, Star on selected) */}
       <div className="min-w-0 space-y-1">
-        <span className="block font-mono text-[10px] uppercase tracking-wider text-steel">
+        <span className="block font-mono text-[10px] uppercase tracking-wider text-vx-muted">
           Font
         </span>
         <GlideSelect
@@ -200,10 +207,10 @@ export default function FontMenu({
               ? selectedFont
               : currentCategoryData?.fonts[0]
           }
-          surfaceColor="#16161b"
-          highlightColor="#2c2c35"
-          textColor="#f5f5f5"
-          accentColor="#7FD1C2"
+          surfaceColor={surfaceColor}
+          highlightColor={highlightColor}
+          textColor={textColor}
+          accentColor={accentColor}
           className="w-full"
           onOpenChange={(open) => {
             if (open) loadCategoryFonts(activeCategory);

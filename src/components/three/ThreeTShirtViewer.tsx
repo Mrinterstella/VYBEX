@@ -58,7 +58,7 @@ function Fallback2DTee({
           width="76"
           height="96"
           fill="none"
-          stroke={isDark ? "#C8FF00" : "#0A0A0C"}
+          stroke={isDark ? "#D4B475" : "#1F1B18"}
           strokeDasharray="5 3"
           strokeWidth="1.5"
         />
@@ -66,7 +66,7 @@ function Fallback2DTee({
           x="130"
           y="128"
           textAnchor="middle"
-          fill={isDark ? "#C8FF00" : "#0A0A0C"}
+          fill={isDark ? "#D4B475" : "#1F1B18"}
           fontSize="10"
           fontFamily="monospace"
         >

@@ -8,7 +8,7 @@ import { useCart } from "@/components/CartProvider";
 import { CartBagDrawer } from "@/components/CartBagDrawer";
 import { usePutInBag } from "@/components/cart/PutInBagProvider";
 import { useVybexTheme } from "@/components/ThemeProvider";
-import { AnimatedThemeToggler } from "@/components/ui/AnimatedThemeToggler";
+import { HangingLampThemeToggle } from "@/components/ui/HangingLampThemeToggle";
 import {
   getLikedPresets,
   subscribeClosetStore,
@@ -259,7 +259,7 @@ export function Navbar() {
               isDark ? "" : "min-[840px]:flex-1 min-[840px]:justify-end"
             }`}
           >
-            <AnimatedThemeToggler />
+            <HangingLampThemeToggle />
 
             <Link
               href="/my-closet?tab=liked"

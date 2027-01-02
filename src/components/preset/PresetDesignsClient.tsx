@@ -12,7 +12,7 @@ import {
   Mail,
   MessageCircle,
   Share2,
-  Sparkles,
+  SlidersHorizontal,
   Upload,
 } from "lucide-react";
 import ClickSpark from "@/components/ui/ClickSpark";
@@ -130,18 +130,18 @@ function SharePopover({
       aria-label={`Share ${title}`}
       style={posStyle}
       onClick={(e) => e.stopPropagation()}
-      className="rounded-2xl border border-white/15 bg-[#12121a]/98 p-2.5 text-[#f5f5f5] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] space-y-1"
+      className="rounded-2xl border border-vx-divider bg-vx-surface p-2.5 text-vx-text shadow-[0_24px_60px_-14px_rgba(0,0,0,0.45)] space-y-1"
     >
-      <div className="px-2 pb-1.5 mb-1 border-b border-white/10 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+      <div className="px-2 pb-1.5 mb-1 border-b border-vx-divider font-mono text-[10px] uppercase tracking-[0.16em] text-vx-muted">
         Share Design
       </div>
 
       <button
         type="button"
         onClick={handleCopy}
-        className="no-pill w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+        className="no-pill w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-vx-text hover:bg-vx-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent"
       >
-        <Copy className="w-3.5 h-3.5 text-[#C8FF00]" />
+        <Copy className="w-3.5 h-3.5 text-vx-accent" />
         <span>Copy link</span>
       </button>
 
@@ -150,9 +150,9 @@ function SharePopover({
         target="_blank"
         rel="noopener noreferrer"
         onClick={onClose}
-        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-vx-text hover:bg-vx-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent"
       >
-        <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+        <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
         <span>WhatsApp</span>
       </a>
 
@@ -161,24 +161,24 @@ function SharePopover({
         target="_blank"
         rel="noopener noreferrer"
         onClick={onClose}
-        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-vx-text hover:bg-vx-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent"
       >
-        <Share2 className="w-3.5 h-3.5 text-sky-400" />
+        <Share2 className="w-3.5 h-3.5 text-sky-600" />
         <span>X</span>
       </a>
 
       <a
         href={`mailto:?subject=${encodedText}&body=${encodedBody}`}
         onClick={onClose}
-        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-[#f5f5f5] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF00]"
+        className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-vx-text hover:bg-vx-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent"
       >
-        <Mail className="w-3.5 h-3.5 text-violet-300" />
+        <Mail className="w-3.5 h-3.5 text-vx-muted" />
         <span>Email</span>
       </a>
 
       {copyFailed && (
         <div className="pt-2 px-1 space-y-1">
-          <p className="font-mono text-[10px] text-amber-300">
+          <p className="font-mono text-[10px] text-amber-600">
             Copy unavailable — press Ctrl/Cmd+C:
           </p>
           <input
@@ -188,7 +188,7 @@ function SharePopover({
             value={shareUrl}
             aria-label="Shareable design link"
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full rounded-lg border border-white/20 bg-black/40 px-2 py-1.5 font-mono text-[10px] text-white outline-none focus:ring-2 focus:ring-[#C8FF00]"
+            className="w-full rounded-lg border border-vx-input-border bg-vx-surface-elevated px-2 py-1.5 font-mono text-[10px] text-vx-text outline-none focus:ring-2 focus:ring-vx-accent"
           />
         </div>
       )}
@@ -407,7 +407,7 @@ export function PresetDesignsClient({
     <ClickSpark
       ref={sparkRef}
       style={{ height: "auto", minHeight: "100%" }}
-      sparkColor={["#C8FF00", "#7FD1C2", "#FFFFFF"]}
+      sparkColor={["#D4B475", "#8C4A32", "#EFE3C8"]}
       shape="star"
       sparkCount={10}
       sparkRadius={34}
@@ -421,20 +421,20 @@ export function PresetDesignsClient({
     >
       <div
         data-click-spark-root="true"
-        className="min-h-screen vx-bg-lookbook text-[#111318] py-10 px-4 sm:px-6 lg:px-8"
+        className="min-h-screen vx-bg-lookbook text-vx-text py-10 px-4 sm:px-6 lg:px-8"
       >
         <div className="max-w-7xl mx-auto space-y-8">
           {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-black/10 pb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-vx-divider pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#374151] mb-2">
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-vx-muted mb-2">
                 <Layers className="w-3.5 h-3.5" />
                 VYBEX Studio Collections · {designs.length} Ready-Made Tees
               </div>
-              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#111318]">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-vx-heading">
                 Preset Designs
               </h1>
-              <p className="text-sm text-[#4B5563] max-w-2xl mt-2">
+              <p className="text-sm text-vx-muted max-w-2xl mt-2">
                 Browse 50 streetwear T-shirts across BLACK and WHITE editions. Heart your favourites, save to your wardrobe, share, or open straight in Custom.
               </p>
             </div>
@@ -445,10 +445,10 @@ export function PresetDesignsClient({
                   key={fit}
                   type="button"
                   onClick={() => setSelectedFit(fit)}
-                  className={`no-pill px-4 py-2 rounded-lg border uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] ${
+                  className={`no-pill px-4 py-2 rounded-lg border uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent ${
                     selectedFit === fit
-                      ? "bg-[#111318] text-white border-[#111318] font-bold"
-                      : "bg-white text-[#1F2937] border-black/10 hover:border-[#111318]"
+                      ? "bg-vx-accent text-vx-accent-ink border-vx-accent font-bold"
+                      : "bg-vx-surface text-vx-text border-vx-divider hover:border-vx-accent"
                   }`}
                 >
                   {fit} Fit
@@ -472,7 +472,7 @@ export function PresetDesignsClient({
                   clickPulse
                   className="!px-4 !min-h-[38px] font-mono text-xs uppercase tracking-wider"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-current" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-current" />
                   <span>Open Custom</span>
                 </StarBorder>
               )}
@@ -496,10 +496,10 @@ export function PresetDesignsClient({
                     setActiveColorTab(tab);
                     setVisibleCount(PAGE_SIZE);
                   }}
-                  className={`no-pill px-4 py-2 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] ${
+                  className={`no-pill px-4 py-2 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent ${
                     activeColorTab === tab
-                      ? "bg-[#111318] text-white border-[#111318] font-bold"
-                      : "bg-white text-[#1F2937] border-black/10 hover:border-[#111318]"
+                      ? "bg-vx-accent text-vx-accent-ink border-vx-accent font-bold"
+                      : "bg-vx-surface text-vx-text border-vx-divider hover:border-vx-accent"
                   }`}
                 >
                   {label}
@@ -509,7 +509,7 @@ export function PresetDesignsClient({
 
             <Link
               href="/admin/designs"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#4B5563] hover:text-[#111318] underline"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-vx-muted hover:text-vx-heading underline"
             >
               <Upload className="w-3.5 h-3.5" /> Manage Artwork in Admin
             </Link>
@@ -530,10 +530,10 @@ export function PresetDesignsClient({
                     if (node) cardRefs.current.set(d.id, node);
                     else cardRefs.current.delete(d.id);
                   }}
-                  className={`rounded-2xl border p-4 bg-white transition-all duration-150 flex flex-col justify-between gap-3 shadow-editorial ${
+                  className={`rounded-2xl border p-4 bg-vx-surface transition-all duration-150 flex flex-col justify-between gap-3 shadow-editorial ${
                     isHighlighted
-                      ? "border-[#5227FF] ring-2 ring-[#5227FF]/60 shadow-[0_0_28px_rgba(82,39,255,0.28)]"
-                      : "border-black/10 hover:border-[#111318]/40 hover:shadow-[0_14px_34px_-18px_rgba(17,19,24,0.2)]"
+                      ? "border-vx-accent ring-2 ring-vx-accent/50 shadow-[0_0_24px_rgba(212,180,117,0.28)]"
+                      : "border-vx-divider hover:border-vx-accent/60 hover:shadow-[0_14px_34px_-18px_rgba(0,0,0,0.22)]"
                   }`}
                 >
                   <div>
@@ -632,10 +632,10 @@ export function PresetDesignsClient({
                           }
                           className={`no-pill absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full font-mono text-[9.5px] font-bold uppercase tracking-wider border transition-colors ${
                             flippedIds.has(d.id)
-                              ? "bg-[#111318] text-[#C8FF00] border-[#111318]"
+                              ? "bg-[#181512] text-[#D4B475] border-[#181512]"
                               : isWhiteTee
                                 ? "bg-[#1A315E] text-[#E2E8F0] border-[#314E87] hover:bg-[#111318]"
-                                : "bg-[#F2F2D8] text-[#1F1A14] border-[#D8D8B4] hover:bg-[#111318] hover:text-white"
+                                : "bg-[#F2F2D8] text-[#1F1A14] border-[#D8D8B4] hover:bg-[#181512] hover:text-white"
                           }`}
                         >
                           {flippedIds.has(d.id) ? "Back · Flip" : "Front · Flip"}
@@ -643,17 +643,17 @@ export function PresetDesignsClient({
                       )}
                     </div>
 
-                    <div className="font-mono text-[10px] uppercase tracking-wide text-[#4B5563]">
+                    <div className="font-mono text-[10px] uppercase tracking-wide text-vx-muted">
                       {d.category} · {d.defaultWidthCm}×{d.defaultHeightCm} cm
                     </div>
-                    <h3 className="font-display font-bold text-lg text-[#111318] mt-0.5 truncate">
+                    <h3 className="font-display font-bold text-lg text-vx-heading mt-0.5 truncate">
                       {d.title}
                     </h3>
                   </div>
 
                   {/* Single non-wrapping row: [Main StarBorder] [Save] [Share] */}
                   <div
-                    className="flex items-center gap-2 flex-nowrap pt-2 border-t border-black/10"
+                    className="flex items-center gap-2 flex-nowrap pt-2 border-t border-vx-divider"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <StarBorder
@@ -684,13 +684,13 @@ export function PresetDesignsClient({
                       aria-label={isSaved ? "Saved. Click to remove" : "Save to My Closet"}
                       aria-pressed={isSaved}
                       title={isSaved ? "Saved. Click to remove" : "Save to My Closet"}
-                      className={`no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border flex items-center justify-center transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] ${
+                      className={`no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border flex items-center justify-center transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent ${
                         isSaved
-                          ? "border-[#111318] bg-[#111318] text-white"
-                          : "border-black/15 bg-[#F4F5F2] text-[#111318] hover:border-[#111318] hover:bg-[#ECEEE9]"
+                          ? "border-vx-accent bg-vx-accent text-vx-accent-ink"
+                          : "border-vx-divider bg-vx-surface-elevated text-vx-text hover:border-vx-accent"
                       }`}
                     >
-                      <Bookmark className={`w-4 h-4 ${isSaved ? "fill-white" : ""}`} />
+                      <Bookmark className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} />
                     </button>
 
                     {/* Plain round SHARE button */}
@@ -699,7 +699,7 @@ export function PresetDesignsClient({
                       onClick={(e) => void handleShareClick(d, e.currentTarget)}
                       aria-label={`Share ${d.title}`}
                       title="Share"
-                      className="no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border border-black/15 bg-[#F4F5F2] text-[#111318] flex items-center justify-center hover:border-[#111318] hover:bg-[#ECEEE9] hover:scale-110 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111318]"
+                      className="no-pill w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full border border-vx-divider bg-vx-surface-elevated text-vx-text flex items-center justify-center hover:border-vx-accent hover:scale-110 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vx-accent"
                     >
                       <Share2 className="w-4 h-4" />
                     </button>
@@ -711,13 +711,13 @@ export function PresetDesignsClient({
 
           {remainingCount > 0 && (
             <div className="flex flex-col items-center gap-2 pt-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#4B5563]">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-vx-muted">
                 Showing {paginatedDesigns.length} of {visibleDesigns.length} designs
               </p>
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                className="px-6 py-3 border border-[#111318] bg-white text-[#111318] font-mono text-xs uppercase tracking-wider font-bold hover:bg-[#111318] hover:text-white transition-colors"
+                className="px-6 py-3 border border-vx-input-border bg-vx-surface text-vx-heading font-mono text-xs uppercase tracking-wider font-bold hover:bg-vx-accent hover:text-vx-accent-ink transition-colors"
               >
                 Load More Designs ({remainingCount} remaining)
               </button>
@@ -743,14 +743,14 @@ export function PresetDesignsClient({
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] flex items-center gap-3 rounded-full border border-white/20 bg-[#14141d]/98 px-4 py-2.5 text-xs font-mono text-[#f5f5f5] shadow-[0_18px_50px_-10px_rgba(0,0,0,0.85)]"
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] flex items-center gap-3 rounded-full border border-vx-divider bg-vx-surface px-4 py-2.5 text-xs font-mono text-vx-text shadow-[0_18px_50px_-10px_rgba(0,0,0,0.45)]"
           >
-            <Check className="w-3.5 h-3.5 text-[#C8FF00] shrink-0" />
+            <Check className="w-3.5 h-3.5 text-vx-accent shrink-0" />
             <span>{toast.message}</span>
             {toast.showViewLink && (
               <Link
                 href="/my-closet?tab=saved"
-                className="font-bold text-[#C8FF00] underline underline-offset-2 hover:text-white"
+                className="font-bold text-vx-accent underline underline-offset-2 hover:opacity-80"
               >
                 View
               </Link>

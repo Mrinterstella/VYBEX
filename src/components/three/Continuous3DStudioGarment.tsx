@@ -334,7 +334,7 @@ function paintSurfaceBufferSync(params: {
   // Thin flat print-area outline ONLY when "Print Areas" toggle is active
   if (visualMode === "print-area") {
     ctx.save();
-    ctx.strokeStyle = isDark ? "rgba(200, 255, 0, 0.78)" : "rgba(20, 22, 26, 0.55)";
+    ctx.strokeStyle = isDark ? "rgba(212, 180, 117, 0.85)" : "rgba(31, 27, 24, 0.55)";
     ctx.lineWidth = Math.max(4, Math.round(W * 0.004));
     ctx.strokeRect(6, 6, W - 12, H - 12);
     ctx.restore();
@@ -367,7 +367,7 @@ function paintSurfaceBufferSync(params: {
 
     if (layer.kind === "text" && layer.text?.trim()) {
       const px = Math.max(20, Math.round(((layer.fontSizeCm ?? 3.2) / zoneHeightCm) * H));
-      const requestedFont = layer.fontFamily || "Space Grotesk";
+      const requestedFont = layer.fontFamily || "DM Sans";
       const resolved = resolveFontThickness(requestedFont, layer.thickness ?? 2);
       const fontKey = `${requestedFont}::${resolved.fontWeight}`;
       const isReady = fontReadyCache.get(fontKey);
@@ -429,7 +429,7 @@ function paintSurfaceBufferSync(params: {
     const gw = Math.min(W * 0.94, Math.max(48, (activeGuide.widthCm / zoneWidthCm) * W));
     const gh = Math.min(H * 0.94, Math.max(48, (activeGuide.heightCm / zoneHeightCm) * H));
     ctx.save();
-    ctx.strokeStyle = activeGuide.valid ? "#7FD1C2" : "#F87171";
+    ctx.strokeStyle = activeGuide.valid ? "#D4B475" : "#F87171";
     ctx.lineWidth = Math.max(4, Math.round(W * 0.004));
     ctx.setLineDash([14, 10]);
     ctx.strokeRect(cx - gw / 2, cy - gh / 2, gw, gh);
@@ -920,8 +920,8 @@ export function Continuous3DStudioGarment({
         depthWrite: false,
         toneMapped: false,
         polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -4,
       });
 
     const frontPatchGeo = buildCurvedDecalPatch("front");
@@ -1817,24 +1817,25 @@ export function Continuous3DStudioGarment({
             }}
             className="pointer-events-none absolute z-20"
           >
-            <div className="relative w-full h-full rounded-[4px] border-2 border-dashed border-[#7FD1C2] shadow-[0_0_0_1px_rgba(12,15,20,0.65)]">
+            <div className="relative w-full h-full rounded-[4px] border border-dashed border-[#D4B475]">
               {!activeGizmoLayer.locked && !isDraggingSticker && (
                 <>
                   {/* Top free-rotate handle */}
                   <button
                     type="button"
                     data-gizmo-ui="true"
+                    data-no-star-border="true"
                     title="Drag to rotate (Shift snaps 15°)"
                     aria-label="Free rotate sticker"
                     onPointerDown={startStickerRotate}
-                    className="pointer-events-auto absolute -top-9 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-[#7FD1C2] text-[#0C0F14] border-2 border-[#14161A] shadow-lg flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-110 transition-transform"
+                    className="no-pill pointer-events-auto absolute -top-9 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-[#D4B475] text-[#0C0C10] border-2 border-[#181512] shadow-lg flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-110 transition-transform"
                   >
                     <RotateCw className="w-3 h-3" />
                   </button>
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-0.5 h-3 bg-[#7FD1C2]" />
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-0.5 h-3 bg-[#D4B475]" />
 
                   {liveRotateDeg !== null && (
-                    <span className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 rounded bg-[#0C0F14] border border-white/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#7FD1C2] shadow whitespace-nowrap">
+                    <span className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 rounded bg-[#0C0C10] border border-[#2C2C3A] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#EFE3C8] shadow whitespace-nowrap tabular-nums">
                       {liveRotateDeg}°
                     </span>
                   )}
@@ -1905,9 +1906,9 @@ export function Continuous3DStudioGarment({
               gizmoHoverRef.current = false;
             }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="pointer-events-auto absolute z-30 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0E1117]/95 px-2.5 py-1.5 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85)]"
+            className="pointer-events-auto absolute z-30 flex items-center gap-1.5 rounded-full border border-[#2C2C3A] bg-[#0C0C10]/95 px-2.5 py-1.5 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85)]"
           >
-            <span className="px-2 font-mono text-[11px] font-bold text-[#7FD1C2] whitespace-nowrap select-none">
+            <span className="px-2 font-mono text-[11px] font-bold text-[#D4B475] whitespace-nowrap select-none tabular-nums">
               {activeGizmoLayer.widthCm}×{activeGizmoLayer.heightCm} CM
             </span>
 

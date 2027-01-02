@@ -209,11 +209,19 @@ const StarBorder = ({
 
     let resizePending = false;
     const applyMeasure = () => {
-      state.width = root.clientWidth;
-      state.height = root.clientHeight;
+      const rect = root.getBoundingClientRect();
+      const cs = window.getComputedStyle(root);
+      const bl = parseFloat(cs.borderLeftWidth) || 0;
+      const br = parseFloat(cs.borderRightWidth) || 0;
+      const bt = parseFloat(cs.borderTopWidth) || 0;
+      const bb = parseFloat(cs.borderBottomWidth) || 0;
+      state.width = Math.max(0, rect.width - bl - br);
+      state.height = Math.max(0, rect.height - bt - bb);
       state.dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(state.width * state.dpr));
       canvas.height = Math.max(1, Math.round(state.height * state.dpr));
+      canvas.style.width = `${state.width}px`;
+      canvas.style.height = `${state.height}px`;
     };
 
     const measure = () => {

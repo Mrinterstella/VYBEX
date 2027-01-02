@@ -126,35 +126,35 @@ export default function AdminProductsPage() {
   }
 
   if (loading) {
-    return <div className="p-8 font-mono text-xs text-zinc-400">Loading catalog matrix…</div>;
+    return <div className="p-8 font-mono text-xs text-vx-muted">Loading catalog matrix…</div>;
   }
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="p-6 sm:p-8 space-y-6 text-vx-text">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-vx-divider pb-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-vx-heading">
             Products, Variants, Fits &amp; Garment Measurements
           </h1>
-          <p className="font-mono text-xs text-zinc-400 mt-1">
+          <p className="font-mono text-xs text-vx-muted mt-1">
             Configure GSM labels, cotton composition, base prices, stock, fits, sizes, and exact garment cm specs.
           </p>
         </div>
         {message && (
-          <span className="font-mono text-xs bg-acid-lime text-obsidian px-3 py-1 font-bold">
+          <span className="font-mono text-xs bg-vx-accent text-vx-accent-ink px-3 py-1 font-bold">
             {message}
           </span>
         )}
       </div>
 
       {error && (
-        <div className="bg-red-950/70 border border-red-700 text-red-200 px-4 py-2 text-xs">
+        <div className="bg-red-500/10 border border-red-500/60 text-red-700 dark:text-red-300 px-4 py-2 text-xs">
           {error}
         </div>
       )}
 
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-2 border-b border-border-dark pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-vx-divider pb-3">
         {[
           { id: "products", label: `Products (${products.length})` },
           { id: "variants", label: "Variant Stock & Override Pricing" },
@@ -165,10 +165,10 @@ export default function AdminProductsPage() {
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id as typeof activeTab)}
-            className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border ${
+            className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border transition-colors ${
               activeTab === tab.id
-                ? "border-acid-lime bg-acid-lime text-obsidian font-bold"
-                : "border-border-dark bg-obsidian text-zinc-300 hover:border-zinc-500"
+                ? "border-vx-accent bg-vx-accent text-vx-accent-ink font-bold"
+                : "border-vx-divider bg-vx-surface text-vx-text hover:border-vx-accent"
             }`}
           >
             {tab.label}
@@ -194,17 +194,17 @@ export default function AdminProductsPage() {
       {activeTab === "variants" && (
         <div className="space-y-6">
           {products.map((product) => (
-            <div key={product.id} className="bg-obsidian border border-border-dark overflow-hidden">
-              <div className="px-4 py-3 border-b border-border-dark flex items-center justify-between">
-                <h2 className="font-display font-bold">{product.name}</h2>
-                <span className="font-mono text-xs text-zinc-400">
+            <div key={product.id} className="bg-vx-surface border border-vx-divider overflow-hidden">
+              <div className="px-4 py-3 border-b border-vx-divider bg-vx-surface-elevated flex items-center justify-between">
+                <h2 className="font-display font-bold text-vx-heading">{product.name}</h2>
+                <span className="font-mono text-xs text-vx-muted tabular-nums">
                   {product.variants.length} SKUs
                 </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-border-dark text-zinc-400 font-mono uppercase">
+                    <tr className="border-b border-vx-divider text-vx-muted font-mono uppercase">
                       <th className="text-left px-4 py-2">SKU</th>
                       <th className="text-left px-4 py-2">Colour / Fit / Size</th>
                       <th className="text-left px-4 py-2">Price Override ({currencySymbol})</th>
@@ -231,20 +231,20 @@ export default function AdminProductsPage() {
       {/* Colors / Fits / Sizes */}
       {activeTab === "fits" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="bg-obsidian border border-border-dark p-4 space-y-3">
-            <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+          <div className="bg-vx-surface border border-vx-divider p-4 space-y-3">
+            <h2 className="font-mono text-xs uppercase tracking-wider text-vx-muted">
               Garment Colours
             </h2>
             {colors.map((c) => (
-              <div key={c.id} className="border border-border-dark bg-charcoal p-3 space-y-2 text-xs">
+              <div key={c.id} className="border border-vx-divider bg-vx-surface-elevated p-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span
-                      className="w-4 h-4 rounded-full border border-zinc-500"
+                      className="w-4 h-4 rounded-full border border-vx-input-border"
                       style={{ backgroundColor: c.hex }}
                     />
-                    <span className="font-bold">{c.name}</span>
-                    <span className="font-mono text-zinc-400">({c.code})</span>
+                    <span className="font-bold text-vx-heading">{c.name}</span>
+                    <span className="font-mono text-vx-muted">({c.code})</span>
                   </div>
                   <button
                     type="button"
@@ -262,7 +262,7 @@ export default function AdminProductsPage() {
                       )
                     }
                     className={`font-mono px-2 py-0.5 border ${
-                      c.active ? "border-acid-lime text-acid-lime" : "border-zinc-600 text-zinc-400"
+                      c.active ? "border-vx-accent text-vx-accent font-bold" : "border-vx-divider text-vx-muted"
                     }`}
                   >
                     {c.active ? "Active" : "Disabled"}
@@ -272,14 +272,14 @@ export default function AdminProductsPage() {
             ))}
           </div>
 
-          <div className="bg-obsidian border border-border-dark p-4 space-y-3">
-            <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+          <div className="bg-vx-surface border border-vx-divider p-4 space-y-3">
+            <h2 className="font-mono text-xs uppercase tracking-wider text-vx-muted">
               Fit Types &amp; Price Delta ({currencySymbol})
             </h2>
             {fits.map((f) => (
-              <div key={f.id} className="border border-border-dark bg-charcoal p-3 space-y-2 text-xs">
+              <div key={f.id} className="border border-vx-divider bg-vx-surface-elevated p-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold">{f.name}</span>
+                  <span className="font-bold text-vx-heading">{f.name}</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -296,14 +296,14 @@ export default function AdminProductsPage() {
                       )
                     }
                     className={`font-mono px-2 py-0.5 border ${
-                      f.active ? "border-acid-lime text-acid-lime" : "border-zinc-600 text-zinc-400"
+                      f.active ? "border-vx-accent text-vx-accent font-bold" : "border-vx-divider text-vx-muted"
                     }`}
                   >
                     {f.active ? "Active" : "Disabled"}
                   </button>
                 </div>
-                <p className="text-zinc-400">{f.description}</p>
-                <div className="font-mono text-zinc-300">
+                <p className="text-vx-muted">{f.description}</p>
+                <div className="font-mono text-vx-text tabular-nums">
                   Delta: {currencySymbol}
                   {(f.priceDeltaMinor / 100).toFixed(0)}
                 </div>
@@ -311,15 +311,15 @@ export default function AdminProductsPage() {
             ))}
           </div>
 
-          <div className="bg-obsidian border border-border-dark p-4 space-y-3">
-            <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+          <div className="bg-vx-surface border border-vx-divider p-4 space-y-3">
+            <h2 className="font-mono text-xs uppercase tracking-wider text-vx-muted">
               Sizes &amp; Price Delta ({currencySymbol})
             </h2>
             {sizes.map((s) => (
-              <div key={s.id} className="border border-border-dark bg-charcoal p-3 flex items-center justify-between text-xs">
+              <div key={s.id} className="border border-vx-divider bg-vx-surface-elevated p-3 flex items-center justify-between text-xs">
                 <div>
-                  <span className="font-mono font-bold text-sm mr-2">{s.code}</span>
-                  <span className="text-zinc-400">
+                  <span className="font-mono font-bold text-sm text-vx-heading mr-2">{s.code}</span>
+                  <span className="text-vx-muted tabular-nums">
                     (+{currencySymbol}
                     {(s.priceDeltaMinor / 100).toFixed(0)})
                   </span>
@@ -339,7 +339,7 @@ export default function AdminProductsPage() {
                     )
                   }
                   className={`font-mono px-2 py-0.5 border ${
-                    s.active ? "border-acid-lime text-acid-lime" : "border-zinc-600 text-zinc-400"
+                    s.active ? "border-vx-accent text-vx-accent font-bold" : "border-vx-divider text-vx-muted"
                   }`}
                 >
                   {s.active ? "Active" : "Disabled"}
@@ -352,10 +352,10 @@ export default function AdminProductsPage() {
 
       {/* Measurements */}
       {activeTab === "measurements" && (
-        <div className="bg-obsidian border border-border-dark overflow-x-auto">
+        <div className="bg-vx-surface border border-vx-divider overflow-x-auto">
           <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border-dark text-zinc-400 font-mono uppercase">
+            <thead className="bg-vx-surface-elevated">
+              <tr className="border-b border-vx-divider text-vx-muted font-mono uppercase">
                 <th className="text-left px-4 py-3">Fit</th>
                 <th className="text-left px-4 py-3">Size</th>
                 <th className="text-left px-4 py-3">Chest (cm)</th>
@@ -436,20 +436,20 @@ function ProductEditorCard({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-obsidian border border-border-dark p-5 space-y-4"
+      className="bg-vx-surface border border-vx-divider p-5 space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-dark pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-vx-divider pb-3">
         <div>
-          <span className="font-mono text-xs text-acid-lime">{product.slug}</span>
-          <h2 className="font-display font-bold text-lg">{product.name}</h2>
+          <span className="font-mono text-xs text-vx-accent font-bold">{product.slug}</span>
+          <h2 className="font-display font-bold text-lg text-vx-heading">{product.name}</h2>
         </div>
-        <div className="flex items-center gap-4 text-xs font-mono">
+        <div className="flex items-center gap-4 text-xs font-mono text-vx-text">
           <label className="flex items-center gap-1.5 cursor-pointer">
             <input
               type="checkbox"
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
-              className="accent-acid-lime"
+              className="accent-vx-accent"
             />
             Active
           </label>
@@ -458,7 +458,7 @@ function ProductEditorCard({
               type="checkbox"
               checked={featured}
               onChange={(e) => setFeatured(e.target.checked)}
-              className="accent-acid-lime"
+              className="accent-vx-accent"
             />
             Featured
           </label>
@@ -467,45 +467,45 @@ function ProductEditorCard({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div>
-          <label className="block font-mono text-zinc-400 mb-1">Product Name</label>
+          <label className="block font-mono text-vx-muted mb-1">Product Name</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-charcoal border border-border-dark px-3 py-2 text-off-white"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-vx-text"
           />
         </div>
         <div>
-          <label className="block font-mono text-zinc-400 mb-1">Subtitle</label>
+          <label className="block font-mono text-vx-muted mb-1">Subtitle</label>
           <input
             type="text"
             value={subtitle}
             onChange={(e) => setSubtitle(e.target.value)}
-            className="w-full bg-charcoal border border-border-dark px-3 py-2 text-off-white"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-vx-text"
           />
         </div>
         <div>
-          <label className="block font-mono text-zinc-400 mb-1">Fabric GSM Label</label>
+          <label className="block font-mono text-vx-muted mb-1">Fabric GSM Label</label>
           <input
             type="text"
             value={fabricGsmLabel}
             onChange={(e) => setFabricGsmLabel(e.target.value)}
-            className="w-full bg-charcoal border border-border-dark px-3 py-2 text-off-white"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-vx-text"
           />
         </div>
         <div>
-          <label className="block font-mono text-zinc-400 mb-1">
+          <label className="block font-mono text-vx-muted mb-1">
             Cotton Composition Label
           </label>
           <input
             type="text"
             value={cottonCompositionLabel}
             onChange={(e) => setCottonCompositionLabel(e.target.value)}
-            className="w-full bg-charcoal border border-border-dark px-3 py-2 text-off-white"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-vx-text"
           />
         </div>
         <div>
-          <label className="block font-mono text-zinc-400 mb-1">
+          <label className="block font-mono text-vx-muted mb-1">
             Base Price ({currencySymbol})
           </label>
           <input
@@ -513,16 +513,16 @@ function ProductEditorCard({
             min="0"
             value={basePriceMajor}
             onChange={(e) => setBasePriceMajor(e.target.value)}
-            className="w-full bg-charcoal border border-border-dark px-3 py-2 text-off-white font-mono"
+            className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-vx-text font-mono tabular-nums"
           />
         </div>
-        <div className="flex items-end gap-5 pb-2 font-mono">
+        <div className="flex items-end gap-5 pb-2 font-mono text-vx-text">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={fabricIsPlaceholder}
               onChange={(e) => setFabricIsPlaceholder(e.target.checked)}
-              className="accent-acid-lime"
+              className="accent-vx-accent"
             />
             Fabric is Placeholder
           </label>
@@ -531,7 +531,7 @@ function ProductEditorCard({
               type="checkbox"
               checked={priceIsPlaceholder}
               onChange={(e) => setPriceIsPlaceholder(e.target.checked)}
-              className="accent-acid-lime"
+              className="accent-vx-accent"
             />
             Price is Placeholder
           </label>
@@ -539,19 +539,19 @@ function ProductEditorCard({
       </div>
 
       <div>
-        <label className="block font-mono text-xs text-zinc-400 mb-1">Description</label>
+        <label className="block font-mono text-xs text-vx-muted mb-1">Description</label>
         <textarea
           rows={2}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full bg-charcoal border border-border-dark px-3 py-2 text-xs text-off-white resize-none"
+          className="w-full bg-vx-surface-elevated border border-vx-input-border px-3 py-2 text-xs text-vx-text resize-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={saving}
-        className="bg-acid-lime text-obsidian font-mono font-bold px-5 py-2 text-xs uppercase tracking-wider hover:bg-acid-lime-dark disabled:opacity-50"
+        className="bg-vx-accent text-vx-accent-ink font-mono font-bold px-5 py-2 text-xs uppercase tracking-wider hover:opacity-95 disabled:opacity-50"
       >
         {saving ? "Saving…" : "Update Product"}
       </button>
@@ -586,9 +586,9 @@ function VariantRowEditor({
   }
 
   return (
-    <tr className="border-b border-border-dark/60">
-      <td className="px-4 py-2 font-mono text-zinc-300">{variant.sku}</td>
-      <td className="px-4 py-2">
+    <tr className="border-b border-vx-divider">
+      <td className="px-4 py-2 font-mono text-vx-muted">{variant.sku}</td>
+      <td className="px-4 py-2 text-vx-text">
         {variant.color.name} · {variant.fit.name} · {variant.size.code}
       </td>
       <td className="px-4 py-2">
@@ -599,7 +599,7 @@ function VariantRowEditor({
           placeholder="Default"
           onChange={(e) => setOverrideMajor(e.target.value)}
           onBlur={() => commit()}
-          className="w-24 bg-charcoal border border-border-dark px-2 py-1 font-mono text-off-white"
+          className="w-24 bg-vx-surface-elevated border border-vx-input-border px-2 py-1 font-mono text-vx-text tabular-nums"
         />
       </td>
       <td className="px-4 py-2">
@@ -609,7 +609,7 @@ function VariantRowEditor({
           value={stockQty}
           onChange={(e) => setStockQty(e.target.value)}
           onBlur={() => commit()}
-          className="w-20 bg-charcoal border border-border-dark px-2 py-1 font-mono text-off-white"
+          className="w-20 bg-vx-surface-elevated border border-vx-input-border px-2 py-1 font-mono text-vx-text tabular-nums"
         />
       </td>
       <td className="px-4 py-2">
@@ -621,7 +621,9 @@ function VariantRowEditor({
             commit(next);
           }}
           className={`font-mono px-2 py-0.5 border ${
-            inStock ? "border-acid-lime text-acid-lime" : "border-red-700 text-red-400"
+            inStock
+              ? "border-vx-accent text-vx-accent font-bold"
+              : "border-red-600/60 text-red-700 dark:text-red-400"
           }`}
         >
           {inStock ? "In Stock" : "Out of Stock"}
@@ -645,9 +647,9 @@ function MeasurementRowEditor({
   const [isPlaceholder, setIsPlaceholder] = useState(row.isPlaceholder);
 
   return (
-    <tr className="border-b border-border-dark/60">
-      <td className="px-4 py-2 font-semibold">{row.fit.name}</td>
-      <td className="px-4 py-2 font-mono font-bold">{row.size.code}</td>
+    <tr className="border-b border-vx-divider">
+      <td className="px-4 py-2 font-semibold text-vx-heading">{row.fit.name}</td>
+      <td className="px-4 py-2 font-mono font-bold text-vx-heading">{row.size.code}</td>
       {[
         [chestCm, setChestCm],
         [lengthCm, setLengthCm],
@@ -661,7 +663,7 @@ function MeasurementRowEditor({
             min="1"
             value={val as string}
             onChange={(e) => (setter as (v: string) => void)(e.target.value)}
-            className="w-20 bg-charcoal border border-border-dark px-2 py-1 font-mono text-off-white"
+            className="w-20 bg-vx-surface-elevated border border-vx-input-border px-2 py-1 font-mono text-vx-text tabular-nums"
           />
         </td>
       ))}
@@ -670,7 +672,7 @@ function MeasurementRowEditor({
           type="checkbox"
           checked={isPlaceholder}
           onChange={(e) => setIsPlaceholder(e.target.checked)}
-          className="accent-acid-lime"
+          className="accent-vx-accent"
         />
       </td>
       <td className="px-4 py-2 text-right">
@@ -688,7 +690,7 @@ function MeasurementRowEditor({
               note: row.note,
             })
           }
-          className="font-mono text-acid-lime hover:underline"
+          className="font-mono text-vx-accent font-bold hover:underline"
         >
           Save
         </button>

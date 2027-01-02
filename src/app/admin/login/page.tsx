@@ -34,32 +34,34 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen vx-bg-admin text-off-white flex items-center justify-center p-4">
+    <div className="min-h-screen vx-bg-admin text-vx-text flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <span className="font-display font-black text-3xl tracking-tight text-acid-lime">
+          <span className="font-display font-black text-3xl tracking-tight text-vx-heading">
             VYBEX
           </span>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-400 mt-1">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-vx-muted mt-1">
             Admin &amp; Production Console
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="bg-charcoal border border-border-dark p-8 space-y-5"
+          className="bg-vx-surface border border-vx-divider p-8 space-y-5 shadow-editorial"
         >
-          <h1 className="font-display text-lg font-bold text-center">Sign In</h1>
+          <h1 className="font-display text-lg font-bold text-center text-vx-heading">
+            Sign In
+          </h1>
 
           {error && (
-            <div className="bg-red-950/70 border border-red-700 text-red-200 text-xs px-4 py-3">
+            <div className="bg-red-500/10 border border-red-500/60 text-red-700 dark:text-red-300 text-xs px-4 py-3">
               {error}
             </div>
           )}
 
           <div>
             <label
-              className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block font-mono text-[11px] uppercase tracking-wider text-vx-muted mb-1.5"
               htmlFor="email"
             >
               Email
@@ -71,14 +73,14 @@ export default function AdminLoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="w-full bg-obsidian border border-border-dark text-off-white px-3 py-2.5 text-sm placeholder:text-zinc-600 focus:outline-none focus:border-acid-lime"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2.5 text-sm placeholder:text-vx-muted/60 focus:outline-none focus:border-vx-accent"
               placeholder="admin@vybex.example"
             />
           </div>
 
           <div>
             <label
-              className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block font-mono text-[11px] uppercase tracking-wider text-vx-muted mb-1.5"
               htmlFor="password"
             >
               Password
@@ -90,7 +92,7 @@ export default function AdminLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="w-full bg-obsidian border border-border-dark text-off-white px-3 py-2.5 text-sm placeholder:text-zinc-600 focus:outline-none focus:border-acid-lime"
+              className="w-full bg-vx-surface-elevated border border-vx-input-border text-vx-text px-3 py-2.5 text-sm placeholder:text-vx-muted/60 focus:outline-none focus:border-vx-accent"
               placeholder="••••••••"
             />
           </div>
@@ -98,13 +100,13 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-acid-lime text-obsidian font-mono font-bold py-3 uppercase tracking-widest text-xs hover:bg-acid-lime-dark disabled:opacity-50 transition-colors"
+            className="w-full bg-vx-accent text-vx-accent-ink font-mono font-bold py-3 uppercase tracking-widest text-xs hover:opacity-95 disabled:opacity-50 transition-opacity"
           >
             {loading ? "Signing in…" : "Sign In"}
           </button>
         </form>
 
-        <p className="text-center text-zinc-500 font-mono text-[11px] mt-6">
+        <p className="text-center text-vx-muted font-mono text-[11px] mt-6">
           VYBEX Internal Operations — Authorized Personnel Only
         </p>
       </div>

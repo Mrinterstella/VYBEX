@@ -65,11 +65,13 @@ export default function AdminOrdersPage() {
   }, [fetchOrders]);
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="p-6 sm:p-8 space-y-6 text-vx-text">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-vx-divider pb-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Orders</h1>
-          <p className="font-mono text-xs text-zinc-400 mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-vx-heading">
+            Orders
+          </h1>
+          <p className="font-mono text-xs text-vx-muted mt-1">
             {loading ? "Loading…" : `${orders.length} order(s) matching filters`}
           </p>
         </div>
@@ -82,12 +84,12 @@ export default function AdminOrdersPage() {
           placeholder="Search ref, customer, phone, email, city…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="bg-obsidian border border-border-dark text-off-white px-3 py-2 text-sm placeholder:text-zinc-500 focus:outline-none focus:border-acid-lime w-72"
+          className="bg-vx-surface border border-vx-input-border text-vx-text px-3 py-2 text-sm placeholder:text-vx-muted/60 focus:outline-none focus:border-vx-accent w-72"
         />
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-obsidian border border-border-dark text-off-white px-3 py-2 text-sm focus:outline-none focus:border-acid-lime"
+          className="bg-vx-surface border border-vx-input-border text-vx-text px-3 py-2 text-sm focus:outline-none focus:border-vx-accent"
         >
           <option value="ALL">All Statuses</option>
           {ORDER_STATUSES.map((s) => (
@@ -96,22 +98,22 @@ export default function AdminOrdersPage() {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-xs font-mono text-zinc-300 cursor-pointer">
+        <label className="flex items-center gap-2 text-xs font-mono text-vx-text cursor-pointer">
           <input
             type="checkbox"
             checked={customOnly}
             onChange={(e) => setCustomOnly(e.target.checked)}
-            className="accent-acid-lime"
+            className="accent-vx-accent"
           />
           Custom print items only
         </label>
       </div>
 
       {/* Orders Table */}
-      <div className="bg-obsidian border border-border-dark overflow-x-auto">
+      <div className="bg-vx-surface border border-vx-divider overflow-x-auto">
         <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border-dark text-zinc-400 font-mono text-[11px] uppercase tracking-wider">
+          <thead className="bg-vx-surface-elevated">
+            <tr className="border-b border-vx-divider text-vx-muted font-mono text-[11px] uppercase tracking-wider">
               <th className="text-left px-4 py-3">Reference</th>
               <th className="text-left px-4 py-3">Customer</th>
               <th className="text-left px-4 py-3">Status</th>
@@ -122,16 +124,16 @@ export default function AdminOrdersPage() {
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-vx-divider">
             {loading ? (
               <tr>
-                <td colSpan={8} className="text-center py-12 text-zinc-500 font-mono text-xs">
+                <td colSpan={8} className="text-center py-12 text-vx-muted font-mono text-xs">
                   Loading orders…
                 </td>
               </tr>
             ) : orders.length === 0 ? (
               <tr>
-                <td colSpan={8} className="text-center py-12 text-zinc-500 font-mono text-xs">
+                <td colSpan={8} className="text-center py-12 text-vx-muted font-mono text-xs">
                   No orders found.
                 </td>
               </tr>
@@ -142,40 +144,40 @@ export default function AdminOrdersPage() {
                 return (
                   <tr
                     key={order.id}
-                    className="border-b border-border-dark/60 hover:bg-charcoal transition-colors"
+                    className="hover:bg-vx-surface-elevated/60 transition-colors"
                   >
-                    <td className="px-4 py-3.5 font-mono text-acid-lime font-bold">
+                    <td className="px-4 py-3.5 font-mono text-vx-heading font-bold">
                       {order.reference}
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="font-medium">{order.customerName}</div>
-                      <div className="text-xs text-zinc-400 font-mono">
+                      <div className="font-medium text-vx-text">{order.customerName}</div>
+                      <div className="text-xs text-vx-muted font-mono">
                         {order.customerPhone} · {order.city}
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
                       <span
                         className={`inline-block px-2 py-0.5 border font-mono text-[11px] uppercase ${
-                          meta?.badgeClass ?? "bg-graphite text-off-white border-border-dark"
+                          meta?.badgeClass ?? "bg-vx-surface-elevated text-vx-text border-vx-divider"
                         }`}
                       >
                         {meta?.label ?? order.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-zinc-300">
+                    <td className="px-4 py-3.5 font-mono text-xs text-vx-muted">
                       {order.paymentStatus}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-zinc-300">{units}</td>
-                    <td className="px-4 py-3.5 font-mono">
+                    <td className="px-4 py-3.5 font-mono text-vx-text tabular-nums">{units}</td>
+                    <td className="px-4 py-3.5 font-mono text-vx-heading tabular-nums">
                       {formatMoney(order.totalMinor, currencySymbol, currencyCode)}
                     </td>
-                    <td className="px-4 py-3.5 text-zinc-400 font-mono text-xs">
+                    <td className="px-4 py-3.5 text-vx-muted font-mono text-xs tabular-nums">
                       {new Date(order.createdAt).toLocaleDateString("en-IN")}
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="font-mono text-xs text-acid-lime hover:underline"
+                        className="font-mono text-xs text-vx-accent font-bold hover:underline"
                       >
                         Manage →
                       </Link>

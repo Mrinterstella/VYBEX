@@ -180,7 +180,7 @@ export function RealisticTeeStudio({
         <div
           className={`absolute overflow-hidden pointer-events-none ${
             isPrintArea || showPrintGuide
-              ? `border ${isDark ? "border-acid-lime/65" : "border-obsidian/45"}`
+              ? `border ${isDark ? "border-[#D4B475]/80" : "border-[#181512]/45"}`
               : ""
           }`}
           style={{ top: "24%", left: "29%", width: "42%", height: "48%" }}
@@ -208,7 +208,7 @@ export function RealisticTeeStudio({
                     <span
                       className="whitespace-nowrap px-1"
                       style={{
-                        fontFamily: l.fontFamily || "Space Grotesk",
+                        fontFamily: l.fontFamily || "DM Sans",
                         fontWeight: l.fontWeight ?? 400,
                         color: l.colorHex || (isDark ? "#f2f2ef" : "#1a1a1c"),
                         fontSize: `${Math.max(

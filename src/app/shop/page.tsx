@@ -28,20 +28,20 @@ export default async function ShopPage() {
   const code = business?.currencyCode ?? "INR";
 
   return (
-    <div className="vx-bg-gallery min-h-screen">
+    <div className="vx-bg-gallery min-h-screen text-vx-ink">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="mb-10 border-b border-border-light pb-8">
-        <div className="font-mono text-xs uppercase tracking-[0.2em] text-ash mb-2">VYBEX Studio</div>
-        <h1 className="font-display text-5xl font-bold text-obsidian">Shop All Tees</h1>
-        <p className="mt-3 text-ash max-w-2xl">
+      <div className="mb-10 border-b border-vx-border pb-8">
+        <div className="font-mono text-xs uppercase tracking-[0.2em] text-vx-muted mb-2">VYBEX Studio</div>
+        <h1 className="font-display text-5xl font-bold text-vx-heading">Shop All Tees</h1>
+        <p className="mt-3 text-vx-muted max-w-2xl">
           Cotton-based streetwear blanks available in Regular and Oversized fits, Obsidian Black and Off-White Bone. All prices are configurable placeholders — confirmed on WhatsApp before payment.
         </p>
       </div>
 
       {products.length === 0 ? (
         <div className="text-center py-24 space-y-4">
-          <p className="text-ash text-lg">No products in catalog yet.</p>
-          <p className="text-sm text-ash font-mono">Run <code>npm run db:seed</code> to populate the product catalog.</p>
+          <p className="text-vx-muted text-lg">No products in catalog yet.</p>
+          <p className="text-sm text-vx-muted font-mono">Run <code>npm run db:seed</code> to populate the product catalog.</p>
         </div>
       ) : (
         <div className="space-y-16">
@@ -54,7 +54,7 @@ export default async function ShopPage() {
           </ScrollReveal>
 
           <div className="space-y-6">
-            <div className="font-mono text-xs uppercase tracking-[0.2em] text-steel">
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-vx-muted">
               Full Lineup
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -79,13 +79,13 @@ export default async function ShopPage() {
         </div>
       )}
 
-      <div className="mt-16 border border-obsidian bg-obsidian text-off-white p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div className="mt-16 border border-vx-border-strong bg-vx-surface rounded-[var(--vx-radius)] text-vx-ink p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-editorial">
         <div>
-          <div className="font-mono text-xs uppercase tracking-[0.2em] text-acid-lime mb-1">Need More Pieces?</div>
-          <h2 className="font-display text-2xl font-bold">Bulk & Team Orders Available</h2>
-          <p className="text-sm text-zinc-400 mt-1">{CUSTOM_BULK_MIN_SHIRTS}+ shirts total minimum for custom bulk orders across mixed colours and sizes.</p>
+          <div className="font-mono text-xs uppercase tracking-[0.2em] text-vx-accent mb-1">Need More Pieces?</div>
+          <h2 className="font-display text-2xl font-bold text-vx-heading">Bulk &amp; Team Orders Available</h2>
+          <p className="text-sm text-vx-muted mt-1">{CUSTOM_BULK_MIN_SHIRTS}+ shirts total minimum for custom bulk orders across mixed colours and sizes.</p>
         </div>
-        <Link href="/bulk-orders" className="inline-flex items-center gap-2 border border-zinc-600 px-6 py-3 font-mono text-xs uppercase tracking-wider text-off-white hover:border-acid-lime hover:text-acid-lime transition-colors shrink-0">
+        <Link href="/bulk-orders" className="inline-flex items-center gap-2 bg-vx-accent text-vx-accent-ink px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity rounded-[var(--vx-radius)] shrink-0">
           Bulk Orders <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

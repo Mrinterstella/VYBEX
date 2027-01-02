@@ -12,8 +12,8 @@ const Continuous3DStudioGarment = dynamic(
     ssr: false,
     loading: () => (
       <div className="w-full h-full flex flex-col items-center justify-center gap-3">
-        <div className="w-9 h-9 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel">
+        <div className="w-8 h-8 border-2 border-vx-accent border-t-transparent rounded-full animate-spin" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-vx-muted">
           Loading 3D Garment Studio…
         </span>
       </div>

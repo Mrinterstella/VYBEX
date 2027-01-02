@@ -156,7 +156,11 @@ function isDestructiveButton(el: HTMLElement): boolean {
 function isEligibleButton(el: HTMLElement | null): el is HTMLElement {
   if (!el) return false;
   if (el.classList.contains("star-border") || el.closest(".star-border")) return false;
-  if (el.dataset.noStarBorder === "true") return false;
+  if (el.classList.contains("no-pill")) return false;
+  if (el.dataset.noStarBorder === "true" || el.closest('[data-no-star-border="true"]')) {
+    return false;
+  }
+  if (el.getAttribute("role") === "tab") return false;
   if ((el as HTMLButtonElement).disabled) return false;
   if (el.getAttribute("aria-disabled") === "true") return false;
   if (isDestructiveButton(el)) return false;
@@ -306,10 +310,14 @@ export function GlobalStarBorderEffect() {
         return false;
       }
       const r = activeEl.getBoundingClientRect();
-      if (r.width < 12 || r.height < 12) return false;
+      // Skip tiny icon/swatch buttons and oversized non-button containers
+      if (r.width < 34 || r.height < 26 || r.width > 560 || r.height > 120) {
+        return false;
+      }
       rect = { left: r.left, top: r.top, width: r.width, height: r.height };
-      const br = parseFloat(window.getComputedStyle(activeEl).borderTopLeftRadius) || 0;
-      radius = clamp(br, 0, Math.min(r.width, r.height) / 2);
+      const cs = window.getComputedStyle(activeEl);
+      const rawR = parseFloat(cs.borderTopLeftRadius) || 0;
+      radius = clamp(rawR, 0, Math.min(r.width, r.height) / 2);
       return true;
     };
 
